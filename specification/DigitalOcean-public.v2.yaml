@@ -3230,6 +3230,20 @@ paths:
     post:
       $ref: "resources/sandboxes/sandboxes_create.yml"
 
+  /v2/sandboxes/workspaces:
+    get:
+      $ref: "resources/sandboxes/sandboxes_workspaces_list.yml"
+
+    post:
+      $ref: "resources/sandboxes/sandboxes_workspaces_create.yml"
+
+  /v2/sandboxes/workspaces/{workspace_id}:
+    get:
+      $ref: "resources/sandboxes/sandboxes_workspaces_get.yml"
+
+    delete:
+      $ref: "resources/sandboxes/sandboxes_workspaces_delete.yml"
+
   /v2/sandboxes/templates:
     get:
       $ref: "resources/sandboxes/sandboxes_templates_list.yml"
