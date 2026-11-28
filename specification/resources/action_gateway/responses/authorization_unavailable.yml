@@ -1,0 +1,12 @@
+description: OAuth authorization is temporarily unavailable. Retry the same request.
+headers:
+  $ref: ../response_headers.yml
+content:
+  application/json:
+    schema:
+      type: object
+      properties:
+        message:
+          type: string
+          description: The reason authorization is unavailable.
+          example: OAuth provider authorization is temporarily unavailable
