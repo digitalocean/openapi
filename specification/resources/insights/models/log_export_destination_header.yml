@@ -1,0 +1,28 @@
+type: object
+description: A header stored on a log export destination, as returned by the API.
+properties:
+  name:
+    type: string
+    readOnly: true
+    maxLength: 256
+    description: The header name.
+    example: Authorization
+  value:
+    type: string
+    readOnly: true
+    description: >-
+      The header value. Returned only when `secret` is `false`; omitted for
+      secret headers.
+    example: tenant-1
+  secret:
+    type: boolean
+    readOnly: true
+    description: Whether the header was stored as a secret.
+    example: true
+  secret_configured:
+    type: boolean
+    readOnly: true
+    description: >-
+      `true` when `secret` is `true` and a value is stored. Always `false`
+      when `secret` is `false`.
+    example: true

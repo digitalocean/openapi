@@ -1,0 +1,35 @@
+type: object
+description: |
+  The request body for updating a log export destination. Omitted `name`,
+  `endpoint`, and `enabled` keep their stored values. `headers` always
+  replaces the stored list; a null or empty value clears all headers.
+properties:
+  name:
+    type: string
+    maxLength: 255
+    description: The new display name, unique within the team.
+    example: Production OTLP collector
+  endpoint:
+    type: string
+    maxLength: 2048
+    description: |
+      The HTTPS OTLP/HTTP base URL. The exporter appends `/v1/logs`, so the
+      URL must not include it. The scheme must be `https`, the URL must not
+      carry a user name or password, and the host must not be localhost, a
+      cluster-internal or DigitalOcean name, or a private, loopback,
+      link-local, or otherwise reserved IP address. Do not put credentials or
+      tokens in the URL; it is stored and returned in plaintext. Use headers
+      instead.
+    example: https://otlp.example.com/otlp
+  enabled:
+    type: boolean
+    description: The new enabled state.
+    example: true
+  headers:
+    type: array
+    maxItems: 20
+    description: >-
+      Replaces all headers. A null or empty value clears the list. For a
+      secret header, omit `value` to keep the stored secret.
+    items:
+      $ref: 'log_export_header_write.yml'

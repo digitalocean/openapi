@@ -1,0 +1,47 @@
+type: object
+description: |
+  A header to send with each export request, used when creating, updating, or
+  testing a destination.
+
+  Names and values must not contain CR or LF, and names must be unique within
+  a request, compared case-insensitively. A request may include at most 20
+  headers, and the JSON encoding of the headers, as stored, may not exceed
+  32768 bytes.
+required:
+  - name
+properties:
+  name:
+    type: string
+    maxLength: 256
+    description: The header name, such as `Authorization` or `X-Scope-OrgID`.
+    example: Authorization
+  value:
+    type: string
+    maxLength: 8192
+    description: |
+      The header value.
+
+      For a non-secret header, the value is stored and returned in plaintext.
+      On update, an omitted or empty value stores an empty string.
+
+      For a secret header, a non-empty value replaces the stored secret. On
+      update, an empty value keeps the existing secret with the same name, so
+      a header list read from the API can be edited and sent back without
+      losing credentials. An empty value is rejected on create, or on update
+      when the header name is new. The value `********` is always rejected.
+    example: Bearer example-token
+  secret:
+    type: boolean
+    default: false
+    description: >-
+      When `true`, the value is a credential and is never returned; reads
+      report only `secret_configured`. Setting `secret` to `false` for a
+      header that was previously secret replaces the stored secret with the
+      provided value.
+    example: true
+  secret_configured:
+    type: boolean
+    description: >-
+      Accepted and ignored on write, so a header list returned by the API can
+      be sent back unchanged.
+    example: true

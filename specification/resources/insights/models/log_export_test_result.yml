@@ -1,0 +1,11 @@
+type: object
+description: The result of sending a test payload to a destination.
+required:
+  - success
+properties:
+  success:
+    type: boolean
+    description: Whether the destination accepted the test payload.
+    example: false
+  error:
+    $ref: 'log_export_delivery_error.yml'

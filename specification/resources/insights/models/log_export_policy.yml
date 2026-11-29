@@ -1,0 +1,57 @@
+type: object
+description: >-
+  A log export policy. A policy selects a team's logs in one region and sends
+  them to a destination. A policy has no status of its own; see the status of
+  its destination.
+required:
+  - name
+  - destination_uuid
+  - region
+properties:
+  uuid:
+    type: string
+    format: uuid
+    readOnly: true
+    description: A unique identifier for the policy.
+    example: 3f2504e0-4f89-41d3-9a0c-0305e82c3301
+  name:
+    type: string
+    maxLength: 255
+    description: The policy's display name, unique within the team.
+    example: Production Droplet logs
+  destination_uuid:
+    type: string
+    format: uuid
+    description: The unique identifier of a destination in your team.
+    example: 7c9e6679-7425-40de-944b-e07fc1f90ae7
+  resource_urns:
+    type: array
+    maxItems: 100
+    description: >-
+      The resource URNs whose logs are exported. Empty selects all logs of the
+      team in the region.
+    items:
+      type: string
+    example:
+      - do:droplet:12345
+  region:
+    type: string
+    maxLength: 32
+    description: The region whose logs are exported. It cannot be changed after creation.
+    example: nyc1
+  enabled:
+    type: boolean
+    description: Whether logs are exported by this policy.
+    example: true
+  created_at:
+    type: string
+    format: date-time
+    readOnly: true
+    description: The time the policy was created.
+    example: '2026-11-20T09:45:00Z'
+  updated_at:
+    type: string
+    format: date-time
+    readOnly: true
+    description: The time the policy was last updated.
+    example: '2026-11-20T09:45:00Z'

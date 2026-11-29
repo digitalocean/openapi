@@ -1,0 +1,7 @@
+type: object
+description: The request body for testing a destination configuration that has not been created.
+required:
+  - destination_config
+properties:
+  destination_config:
+    $ref: 'log_export_destination_config.yml'

@@ -1,0 +1,62 @@
+operationId: insights_validate_logExportDestinationConfig
+
+summary: Test a Log Export Destination Configuration
+
+description: |
+  To send a test payload to a destination that has not been created yet, send
+  a POST request to `/v2/insights/log-export/destinations/test` with a
+  `destination_config`. The endpoint and headers are used for the test and are
+  not stored. The scope required is `insights:update`.
+
+  The endpoint must pass the same rules as the `endpoint` of a create request,
+  or the request returns `400`. A successful test does not guarantee that
+  creating the destination will succeed: the name is required, the team's
+  destination limit may be reached, and the endpoint must be unique among the
+  team's destinations.
+
+  A failed delivery is reported in the response body with `success` set to
+  `false` and an `error`; the HTTP status is still `200`. Tests are rate limited
+  per team and return `429` when the limit is reached.
+
+tags:
+  - Insights
+
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        $ref: 'models/log_export_destination_test_request.yml'
+      example:
+        destination_config:
+          endpoint: https://otlp.example.com/otlp
+          headers:
+            - name: Authorization
+              value: Bearer example-token
+              secret: true
+
+responses:
+  '200':
+    $ref: 'responses/log_export_test_response.yml'
+
+  '400':
+    $ref: '../../shared/responses/bad_request.yml'
+
+  '401':
+    $ref: '../../shared/responses/unauthorized.yml'
+
+  '429':
+    $ref: '../../shared/responses/too_many_requests.yml'
+
+  '500':
+    $ref: '../../shared/responses/server_error.yml'
+
+  default:
+    $ref: '../../shared/responses/unexpected_error.yml'
+
+x-codeSamples:
+  - $ref: 'examples/curl/insights_validate_logExportDestinationConfig.yml'
+
+security:
+  - bearer_auth:
+      - 'insights:update'

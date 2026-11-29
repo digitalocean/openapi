@@ -388,3 +388,135 @@ dashboards_sort_direction:
       - asc
       - desc
   example: desc
+
+log_export_destination_uuid:
+  in: path
+  name: uuid
+  description: A unique identifier for a log export destination.
+  required: true
+  schema:
+    type: string
+    format: uuid
+  example: 7c9e6679-7425-40de-944b-e07fc1f90ae7
+
+log_export_policy_uuid:
+  in: path
+  name: uuid
+  description: A unique identifier for a log export policy.
+  required: true
+  schema:
+    type: string
+    format: uuid
+  example: 3f2504e0-4f89-41d3-9a0c-0305e82c3301
+
+log_export_page:
+  in: query
+  name: pagination.page
+  required: false
+  description: Which 'page' of paginated results to return.
+  schema:
+    type: integer
+    minimum: 1
+    default: 1
+  example: 1
+
+log_export_per_page:
+  in: query
+  name: pagination.per_page
+  required: false
+  description: Number of items returned per page.
+  schema:
+    type: integer
+    minimum: 1
+    maximum: 200
+    default: 20
+  example: 20
+
+log_export_destinations_sort:
+  in: query
+  name: pagination.sort
+  required: false
+  description: >-
+    Field to sort by. Matched case-insensitively. Any other value is rejected
+    with `400`.
+  schema:
+    type: string
+    enum:
+      - name
+      - created_at
+      - updated_at
+  example: created_at
+
+log_export_policies_sort:
+  in: query
+  name: pagination.sort
+  required: false
+  description: >-
+    Field to sort by. Matched case-insensitively. Any other value is rejected
+    with `400`.
+  schema:
+    type: string
+    enum:
+      - name
+      - region
+      - created_at
+      - updated_at
+  example: created_at
+
+log_export_sort_direction:
+  in: query
+  name: pagination.sort_direction
+  required: false
+  description: Sort direction.
+  schema:
+    type: string
+    enum:
+      - asc
+      - desc
+  example: desc
+
+log_export_destinations_name:
+  in: query
+  name: name
+  required: false
+  description: Only return destinations whose name contains this value.
+  schema:
+    type: string
+  example: production
+
+log_export_policies_name:
+  in: query
+  name: name
+  required: false
+  description: Only return policies whose name contains this value.
+  schema:
+    type: string
+  example: production
+
+log_export_enabled:
+  in: query
+  name: enabled
+  required: false
+  description: Only return items with this enabled state.
+  schema:
+    type: boolean
+  example: true
+
+log_export_policies_destination_uuid:
+  in: query
+  name: destination_uuid
+  required: false
+  description: Only return policies that send to this destination.
+  schema:
+    type: string
+    format: uuid
+  example: 7c9e6679-7425-40de-944b-e07fc1f90ae7
+
+log_export_policies_region:
+  in: query
+  name: region
+  required: false
+  description: Only return policies for this region.
+  schema:
+    type: string
+  example: nyc1
