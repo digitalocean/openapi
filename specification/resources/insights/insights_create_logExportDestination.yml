@@ -13,7 +13,8 @@ description: |
 
   Destination names and endpoints are unique within a team; reusing either
   returns `409`. Reaching the team's destination limit returns `429` with
-  error `id` `log_export_destination_limit_reached`.
+  error `id` `log_export_destination_limit_reached`. Temporary header-
+  encryption failures return `503`.
 
   The response status is `200` and the body contains the created destination.
 
@@ -55,6 +56,21 @@ responses:
 
   '500':
     $ref: '../../shared/responses/server_error.yml'
+
+  '503':
+    description: >-
+      Header encryption is temporarily unavailable. Retry the request.
+    headers:
+      ratelimit-limit:
+        $ref: '../../shared/headers.yml#/ratelimit-limit'
+      ratelimit-remaining:
+        $ref: '../../shared/headers.yml#/ratelimit-remaining'
+      ratelimit-reset:
+        $ref: '../../shared/headers.yml#/ratelimit-reset'
+    content:
+      application/json:
+        schema:
+          $ref: '../../shared/models/error.yml'
 
   default:
     $ref: '../../shared/responses/unexpected_error.yml'
