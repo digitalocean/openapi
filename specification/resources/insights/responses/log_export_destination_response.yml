@@ -28,8 +28,6 @@ content:
               secret_configured: true
             - name: X-Scope-OrgID
               value: tenant-1
-              secret: false
-              secret_configured: false
           enabled: true
           status:
             delivery_status: DELIVERY_STATUS_ACTIVE

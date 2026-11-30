@@ -12,7 +12,8 @@ description: |
   secret values; they report `secret_configured` instead.
 
   Destination names and endpoints are unique within a team; reusing either
-  returns `409`. Reaching the team's destination limit returns `429`.
+  returns `409`. Reaching the team's destination limit returns `429` with
+  error `id` `log_export_destination_limit_reached`.
 
   The response status is `200` and the body contains the created destination.
 

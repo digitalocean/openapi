@@ -1,8 +1,13 @@
 type: object
 description: |
   The request body for updating a log export destination. Omitted `name`,
-  `endpoint`, and `enabled` keep their stored values. `headers` always
-  replaces the stored list; a null or empty value clears all headers.
+  `endpoint`, and `enabled` keep their stored values.
+
+  `headers` always replaces the stored list. A null, omitted, or empty
+  `headers` value clears every header, including secrets that cannot be
+  recovered from a later read. On every update that should keep headers,
+  send the full list again; for each secret, include `name` and
+  `secret: true` and omit `value` to keep the stored credential.
 properties:
   name:
     type: string
@@ -29,7 +34,8 @@ properties:
     type: array
     maxItems: 20
     description: >-
-      Replaces all headers. A null or empty value clears the list. For a
-      secret header, omit `value` to keep the stored secret.
+      Replaces all headers. A null, omitted, or empty value clears the list
+      (including secrets). For a secret header you intend to keep, omit
+      `value`.
     items:
       $ref: 'log_export_header_write.yml'

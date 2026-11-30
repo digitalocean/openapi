@@ -11,8 +11,9 @@ description: |
 
   Policy names are unique within a team; reusing one returns `409`. An unknown
   destination, or one owned by another team, returns `404`. Reaching the team's
-  policy limit, or the destination's per-destination policy limit, returns
-  `429`.
+  policy limit returns `429` with error `id` `log_export_policy_limit_reached`.
+  Reaching the destination's per-destination policy limit returns `429` with
+  error `id` `log_export_policies_per_destination_limit_reached`.
 
   The response status is `200` and the body contains the created policy.
 

@@ -6,7 +6,9 @@ properties:
   http_status:
     type: integer
     format: int32
-    description: The HTTP status the destination returned. `0` when no response arrived.
+    description: >-
+      The HTTP status the destination returned. Absent or `0` when no
+      response arrived. The gateway may omit `0`.
     example: 401
   message:
     type: string

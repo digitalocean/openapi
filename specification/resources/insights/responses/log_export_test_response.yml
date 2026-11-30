@@ -1,6 +1,7 @@
 description: >-
-  The result of the test. A failed delivery is reported with `success` set to
-  `false` and an `error`, not with an HTTP error status.
+  The result of the test. A failed delivery is reported in the body (often
+  without a `success` key, with `error` set), not with an HTTP error status.
+  Treat a missing `success` as `false`.
 
 headers:
   ratelimit-limit:
@@ -22,7 +23,6 @@ content:
       failure:
         summary: The destination rejected the test payload
         value:
-          success: false
           error:
             code: ERROR_CODE_AUTHENTICATION_FAILED
             http_status: 401

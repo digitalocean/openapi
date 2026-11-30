@@ -28,12 +28,15 @@ properties:
     readOnly: true
     description: >-
       The headers sent with each export request. Secret values are never
-      returned.
+      returned. When header decryption fails, the API returns an empty list
+      without an error; treat that as unavailable, not as deliberately empty.
     items:
       $ref: 'log_export_destination_header.yml'
   enabled:
     type: boolean
-    description: Whether logs are sent to this destination.
+    description: >-
+      Whether logs are sent to this destination. The gateway may omit
+      `false`; treat a missing value as `false`.
     example: true
   status:
     allOf:

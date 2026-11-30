@@ -9,9 +9,11 @@ description: |
   the `insights:update` scope.
 
   The test never changes the destination's delivery status. A failed delivery
-  is reported in the response body with `success` set to `false` and an
-  `error`; the HTTP status is still `200`. Tests are rate limited per team and
-  return `429` when the limit is reached.
+  is reported in the response body (often without a `success` key, with
+  `error` set); the HTTP status is still `200`. Treat a missing `success` as
+  `false`. A stored endpoint that no longer passes egress validation returns
+  `400`. Tests are rate limited per team and return `429` when the limit is
+  reached.
 
 tags:
   - Insights

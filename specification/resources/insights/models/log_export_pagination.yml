@@ -1,5 +1,8 @@
 type: object
 description: Page-based pagination metadata for a log export list.
+required:
+  - page
+  - per_page
 properties:
   page:
     type: integer

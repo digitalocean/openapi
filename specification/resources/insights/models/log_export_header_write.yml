@@ -4,9 +4,10 @@ description: |
   testing a destination.
 
   Names and values must not contain CR or LF, and names must be unique within
-  a request, compared case-insensitively. A request may include at most 20
-  headers, and the JSON encoding of the headers, as stored, may not exceed
-  32768 bytes.
+  a request, compared case-insensitively. Names must be valid HTTP tokens;
+  reserved names such as `Content-Type`, `Host`, and `Connection` are
+  rejected. A request may include at most 20 headers, and the JSON encoding
+  of the headers, as stored, may not exceed 32768 bytes.
 required:
   - name
 properties:

@@ -17,12 +17,15 @@ properties:
   secret:
     type: boolean
     readOnly: true
-    description: Whether the header was stored as a secret.
+    description: >-
+      Whether the header was stored as a secret. The gateway may omit
+      `false`; treat a missing value as `false`.
     example: true
   secret_configured:
     type: boolean
     readOnly: true
     description: >-
-      `true` when `secret` is `true` and a value is stored. Always `false`
-      when `secret` is `false`.
+      `true` when `secret` is `true` and a value is stored. Absent or
+      `false` when `secret` is `false` or no secret is stored. The gateway
+      may omit `false`; treat a missing value as `false`.
     example: true

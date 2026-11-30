@@ -6,13 +6,16 @@ description: |
   To update a log export destination, send a PUT request to
   `/v2/insights/log-export/destinations/{uuid}`.
 
-  Omitted `name`, `endpoint`, and `enabled` keep their stored values. `headers`
-  always replaces the stored list; a null or empty value clears all headers. To
-  keep a secret header, include it with its `name` and `secret` set to `true`
-  and omit `value`.
+  Omitted `name`, `endpoint`, and `enabled` keep their stored values.
+
+  `headers` always replaces the stored list. A null, omitted, or empty
+  `headers` value clears every header, including secrets. On every update that
+  should keep headers, send the full list again. To keep a secret header,
+  include it with its `name` and `secret` set to `true` and omit `value`.
 
   Changing the name or endpoint to one already used by another destination in
-  your team returns `409`.
+  your team returns `409`. A concurrent header update may also return `409`
+  (retry). Temporary header-encryption failures return `503`.
 
 tags:
   - Insights

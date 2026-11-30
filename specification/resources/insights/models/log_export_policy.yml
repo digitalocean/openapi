@@ -41,7 +41,9 @@ properties:
     example: nyc1
   enabled:
     type: boolean
-    description: Whether logs are exported by this policy.
+    description: >-
+      Whether logs are exported by this policy. The gateway may omit
+      `false`; treat a missing value as `false`.
     example: true
   created_at:
     type: string
