@@ -60,6 +60,14 @@ responses:
   '500':
     $ref: '../../shared/responses/server_error.yml'
 
+  '503':
+    description: >-
+      Header encryption is temporarily unavailable. Retry the request.
+    content:
+      application/json:
+        schema:
+          $ref: '../../shared/models/error.yml'
+
   default:
     $ref: '../../shared/responses/unexpected_error.yml'
 

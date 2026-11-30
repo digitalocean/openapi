@@ -14,9 +14,10 @@ description: |
   destination limit may be reached, and the endpoint must be unique among the
   team's destinations.
 
-  A failed delivery is reported in the response body with `success` set to
-  `false` and an `error`; the HTTP status is still `200`. Tests are rate limited
-  per team and return `429` when the limit is reached.
+  A failed delivery is reported in the response body (often without a
+  `success` key, with `error` set); the HTTP status is still `200`. Treat a
+  missing `success` as `false`. Tests are rate limited per team and return
+  `429` when the limit is reached.
 
 tags:
   - Insights
