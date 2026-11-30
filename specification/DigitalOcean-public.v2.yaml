@@ -2225,6 +2225,48 @@ paths:
     delete:
       $ref: "resources/insights/insights_delete_dashboard.yml"
 
+  /v2/insights/log-export/destinations:
+    get:
+      $ref: "resources/insights/insights_list_logExportDestinations.yml"
+
+    post:
+      $ref: "resources/insights/insights_create_logExportDestination.yml"
+
+  /v2/insights/log-export/destinations/test:
+    post:
+      $ref: "resources/insights/insights_validate_logExportDestinationConfig.yml"
+
+  /v2/insights/log-export/destinations/{uuid}:
+    get:
+      $ref: "resources/insights/insights_get_logExportDestination.yml"
+
+    put:
+      $ref: "resources/insights/insights_update_logExportDestination.yml"
+
+    delete:
+      $ref: "resources/insights/insights_delete_logExportDestination.yml"
+
+  /v2/insights/log-export/destinations/{uuid}/test:
+    post:
+      $ref: "resources/insights/insights_validate_logExportDestination.yml"
+
+  /v2/insights/log-export/policies:
+    get:
+      $ref: "resources/insights/insights_list_logExportPolicies.yml"
+
+    post:
+      $ref: "resources/insights/insights_create_logExportPolicy.yml"
+
+  /v2/insights/log-export/policies/{uuid}:
+    get:
+      $ref: "resources/insights/insights_get_logExportPolicy.yml"
+
+    put:
+      $ref: "resources/insights/insights_update_logExportPolicy.yml"
+
+    delete:
+      $ref: "resources/insights/insights_delete_logExportPolicy.yml"
+
   /v2/insights/notification-channels:
     get:
       $ref: "resources/insights/insights_list_notificationChannels.yml"

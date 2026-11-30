@@ -1,0 +1,12 @@
+type: object
+description: The delivery status of a log export destination across regions.
+properties:
+  delivery_status:
+    $ref: 'log_export_delivery_status.yml'
+  regions:
+    type: array
+    description: >-
+      The status in each region with an enabled policy for the destination.
+      Empty when the overall `delivery_status` is `DELIVERY_STATUS_DISABLED`.
+    items:
+      $ref: 'log_export_region_status.yml'
