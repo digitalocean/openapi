@@ -478,7 +478,39 @@ provider_summary:
         HTTPS page at the provider where a team creates that OAuth client, such as its developer console or
         setup guide. Empty unless `auth_types` contains `user_oauth_app` and the provider declares one.
       example: https://developer.atlassian.com/console/myapps/
+    api_key_setup:
+      $ref: '#/provider_api_key_setup'
   description: Describes a catalog provider and how to authenticate to it.
+
+provider_api_key_setup:
+  type: object
+  nullable: true
+  description: >-
+    Display-only guidance for creating a team-supplied API key at the provider (where to create it, what the
+    provider calls it, and short steps). `null` unless `auth_types` contains `user_token` and the provider
+    declares setup guidance.
+  properties:
+    setup_url:
+      type: string
+      format: uri
+      description: >-
+        Absolute HTTPS page at the provider where a user creates the API key or token. Empty if not declared.
+      example: https://docs.turso.tech/api-reference/authentication
+    token_name:
+      type: string
+      description: >-
+        What the provider calls the key or token in its own UI or documentation (for example, `Platform API
+        token` or `Personal access token`). Empty if not declared.
+      example: Platform API token
+    steps:
+      type: array
+      description: Ordered, concise plain-text instructions for creating the key at the provider.
+      items:
+        type: string
+      example:
+        - Sign in with the Turso CLI (`turso auth login`).
+        - Mint an organization-scoped token with `turso auth api-tokens mint <token-name> --org <organization-slug>`.
+        - Copy the returned token (it is shown only once) and paste it here.
 
 list_providers_response:
   type: object
