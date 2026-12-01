@@ -1,0 +1,56 @@
+type: object
+description: >-
+  A log export destination: an OTLP/HTTP endpoint that receives exported logs.
+required:
+  - name
+  - endpoint
+properties:
+  uuid:
+    type: string
+    format: uuid
+    readOnly: true
+    description: A unique identifier for the destination.
+    example: 7c9e6679-7425-40de-944b-e07fc1f90ae7
+  name:
+    type: string
+    maxLength: 255
+    description: The destination's display name, unique within the team.
+    example: Production OTLP collector
+  endpoint:
+    type: string
+    maxLength: 2048
+    description: >-
+      The HTTPS OTLP/HTTP base URL. It is stored and returned in plaintext, so
+      do not put credentials in it; use headers instead.
+    example: https://otlp.example.com/otlp
+  headers:
+    type: array
+    readOnly: true
+    description: >-
+      The headers sent with each export request. Secret values are never
+      returned. When header decryption fails, the API returns an empty list
+      without an error; treat that as unavailable, not as deliberately empty.
+    items:
+      $ref: 'log_export_destination_header.yml'
+  enabled:
+    type: boolean
+    description: >-
+      Whether logs are sent to this destination. The gateway may omit
+      `false`; treat a missing value as `false`.
+    example: true
+  status:
+    allOf:
+      - $ref: 'log_export_destination_status.yml'
+    readOnly: true
+  created_at:
+    type: string
+    format: date-time
+    readOnly: true
+    description: The time the destination was created.
+    example: '2026-11-20T09:30:00Z'
+  updated_at:
+    type: string
+    format: date-time
+    readOnly: true
+    description: The time the destination was last updated.
+    example: '2026-11-20T09:30:00Z'

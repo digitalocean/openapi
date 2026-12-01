@@ -1,0 +1,15 @@
+type: object
+description: |
+  The result of sending a test payload to a destination.
+
+  The gateway omits false and zero values. When the test fails, `success` is
+  typically absent and `error` is set; treat a missing `success` as `false`.
+properties:
+  success:
+    type: boolean
+    description: >-
+      Whether the destination accepted the test payload. Absent means
+      `false`.
+    example: true
+  error:
+    $ref: 'log_export_delivery_error.yml'

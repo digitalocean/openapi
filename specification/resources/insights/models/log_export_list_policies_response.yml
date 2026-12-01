@@ -1,0 +1,12 @@
+type: object
+description: Response body for listing log export policies.
+required:
+  - pagination
+properties:
+  policies:
+    type: array
+    description: The requested page of policies. Omitted when the page is empty.
+    items:
+      $ref: 'log_export_policy.yml'
+  pagination:
+    $ref: 'log_export_pagination.yml'

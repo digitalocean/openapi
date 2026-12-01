@@ -1,0 +1,31 @@
+type: object
+description: |
+  The request body for updating a log export policy. Omitted `name`,
+  `destination_uuid`, and `enabled` keep their stored values. The region
+  cannot be changed. `resource_urns` always replaces the stored list; a null
+  or empty value selects all logs of the team in the policy's region.
+properties:
+  name:
+    type: string
+    maxLength: 255
+    description: The new display name, unique within the team.
+    example: Production Droplet logs
+  destination_uuid:
+    type: string
+    format: uuid
+    description: The unique identifier of a new destination in your team.
+    example: 7c9e6679-7425-40de-944b-e07fc1f90ae7
+  enabled:
+    type: boolean
+    description: The new enabled state.
+    example: true
+  resource_urns:
+    type: array
+    maxItems: 100
+    description: >-
+      Replaces all resource URNs. A null or empty value selects all logs of the
+      team in the policy's region.
+    items:
+      type: string
+    example:
+      - do:droplet:12345

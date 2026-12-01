@@ -1,0 +1,49 @@
+operationId: insights_list_logExportDestinations
+
+summary: List Log Export Destinations
+
+description: |
+  To list the log export destinations in your team, send a GET request to
+  `/v2/insights/log-export/destinations`.
+
+  Results are paginated with `pagination.page` and `pagination.per_page`
+  (default `20`, maximum `200`) and can be sorted with `pagination.sort`
+  (`name`, `created_at`, or `updated_at`) and `pagination.sort_direction`.
+  Optionally filter by `name` (substring match) and `enabled`.
+
+tags:
+  - Insights
+
+parameters:
+  - $ref: 'parameters.yml#/log_export_page'
+  - $ref: 'parameters.yml#/log_export_per_page'
+  - $ref: 'parameters.yml#/log_export_destinations_sort'
+  - $ref: 'parameters.yml#/log_export_sort_direction'
+  - $ref: 'parameters.yml#/log_export_destinations_name'
+  - $ref: 'parameters.yml#/log_export_enabled'
+
+responses:
+  '200':
+    $ref: 'responses/log_export_list_destinations_response.yml'
+
+  '400':
+    $ref: '../../shared/responses/bad_request.yml'
+
+  '401':
+    $ref: '../../shared/responses/unauthorized.yml'
+
+  '429':
+    $ref: '../../shared/responses/too_many_requests.yml'
+
+  '500':
+    $ref: '../../shared/responses/server_error.yml'
+
+  default:
+    $ref: '../../shared/responses/unexpected_error.yml'
+
+x-codeSamples:
+  - $ref: 'examples/curl/insights_list_logExportDestinations.yml'
+
+security:
+  - bearer_auth:
+      - 'insights:read'
