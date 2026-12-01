@@ -4,8 +4,9 @@ summary: Create a Workspace
 
 description: |
   Create a persistent workspace of the given size. A workspace is a durable
-  disk that outlives any one sandbox. Attach it to a sandbox by passing its ID
-  as `workspace_id` when you create the sandbox.
+  disk that outlives any one sandbox. A successful create responds
+  `201 Created`, with `Location` set to the new workspace. Attach it to a
+  sandbox by passing its ID as `workspace_id` when you create the sandbox.
 
 tags:
   - Sandboxes
@@ -25,9 +26,6 @@ requestBody:
 responses:
   '201':
     $ref: 'responses/workspace_created.yml'
-
-  '200':
-    $ref: 'responses/workspace.yml'
 
   '400':
     description: The body is not valid JSON, or it contains an unknown field.
