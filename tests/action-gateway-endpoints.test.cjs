@@ -600,3 +600,49 @@ test('connection PATCH and MCP server OpenAPI PUT operations bundle cleanly with
     validate(operation.requestBody.content['application/json'].schema, JSON.parse(payload[1]));
   }
 });
+
+test('all action-gateway operations and schemas stay SDK-safe and free of internal leaks', () => {
+  const grpcCode = /\b(?:INVALID_ARGUMENT|FAILED_PRECONDITION|PERMISSION_DENIED|NOT_FOUND|ALREADY_EXISTS|UNAUTHENTICATED|RESOURCE_EXHAUSTED)\b/;
+  const internalLeak = /\b(?:details\.oauth|http_lookup|PublicToolDefinition|HealthSnapshot|CreateOutputViewRequest|CreateSessionRequest|RegisterMcpServerRequest|action_infra_[a-z0-9_]+)\b/;
+  const visited = new Set();
+  const problems = [];
+
+  const visit = (node, where) => {
+    if (!node || typeof node !== 'object') return;
+    if (node.$ref) {
+      if (visited.has(node.$ref)) return;
+      visited.add(node.$ref);
+      visit(deref(node), node.$ref);
+      return;
+    }
+    if (Array.isArray(node.enum) && node.enum.includes('')) {
+      problems.push(`empty enum value breaks AutoRest client generation at ${where}`);
+    }
+    for (const key of ['summary', 'description']) {
+      if (typeof node[key] !== 'string') continue;
+      const text = node[key];
+      if (text.includes('``')) problems.push(`double-backtick markdown at ${where}.${key}`);
+      const code = text.match(grpcCode);
+      if (code) problems.push(`raw gRPC status code (${code[0]}) at ${where}.${key}`);
+      const leak = text.match(internalLeak);
+      if (leak) problems.push(`internal identifier (${leak[0]}) at ${where}.${key}`);
+    }
+    for (const [key, child] of Object.entries(node)) {
+      if (child && typeof child === 'object') visit(child, `${where}.${key}`);
+    }
+  };
+
+  for (const [path, methods] of Object.entries(spec.paths)) {
+    if (!path.startsWith(prefix)) continue;
+    for (const [method, operation] of Object.entries(methods)) {
+      if (!['get', 'post', 'put', 'patch', 'delete'].includes(method)) continue;
+      const where = `${method.toUpperCase()} ${path}`;
+      if (!operation.summary || !operation.summary.trim()) problems.push(`missing summary at ${where}`);
+      if (operation.summary && operation.summary.trim().includes('\n')) problems.push(`multi-line summary at ${where}`);
+      if (!operation.description || !operation.description.trim()) problems.push(`missing description at ${where}`);
+      visit(operation, where);
+    }
+  }
+
+  assert.deepEqual(problems, []);
+});
