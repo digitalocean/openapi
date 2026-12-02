@@ -115,10 +115,6 @@ mcp_server:
       example: ''
     access_mode:
       type: string
-      enum:
-        - ''
-        - none
-        - no_auth
       readOnly: true
       description: >-
         How callers reach an unauthenticated server: `none` (per-user connection) or `no_auth` (no
