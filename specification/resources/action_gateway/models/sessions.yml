@@ -42,6 +42,23 @@ session_policy:
             description: 'Required: allow, ask, or deny.'
       description: Rules for specific tools or toolbelts.
 
+session_oauth_apps:
+  type: object
+  maxProperties: 100
+  additionalProperties:
+    type: string
+    minLength: 1
+    maxLength: 36
+    description: ID of a registered OAuth client credential for this provider.
+  description: >-
+    Maps catalog provider names to the OAuth apps users authorize on their first
+    tool call. A nonempty map requires an actor ID. Each credential must be an
+    active OAuth client accessible to the endpoint or session owner and use the
+    DigitalOcean-hosted callback. An existing connection keeps its credential.
+    Omitting a provider keeps its default authorization flow.
+  example:
+    github: example-credential-id
+
 session_cache:
   type: object
   additionalProperties: false
@@ -196,6 +213,8 @@ session:
       properties:
         cache:
           $ref: '#/session_cache'
+        oauthApps:
+          $ref: '#/session_oauth_apps'
       example:
         preloadTools:
           - exa_web_search
@@ -280,6 +299,8 @@ session_create:
       properties:
         cache:
           $ref: '#/session_cache'
+        oauthApps:
+          $ref: '#/session_oauth_apps'
       example:
         preloadTools:
           - exa_web_search

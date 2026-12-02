@@ -101,6 +101,8 @@ endpoint_config:
       example: Prefer primary sources and cite URLs.
     cache:
       $ref: sessions.yml#/session_cache
+    oauthApps:
+      $ref: sessions.yml#/session_oauth_apps
 
 endpoint_network:
   type: object
