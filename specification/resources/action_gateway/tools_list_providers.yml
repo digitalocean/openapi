@@ -28,6 +28,7 @@ responses:
             credential_parameters: []
             oauth_client_setup_url: https://developer.atlassian.com/console/myapps/
             oauth_redirect_url: https://cloud.digitalocean.com/api/v1/security/connectlinks/callback
+            api_key_setup: null
           - name: jira
             display_name: Jira
             description: Jira issue tracking tools.
@@ -51,6 +52,25 @@ responses:
             credential_parameters: []
             oauth_client_setup_url: https://developer.atlassian.com/console/myapps/
             oauth_redirect_url: https://cloud.digitalocean.com/api/v1/security/connectlinks/callback
+            api_key_setup: null
+          - name: turso
+            display_name: Turso
+            description: Managed SQLite-compatible database platform built on libSQL.
+            auth_type: user_token
+            scopes: []
+            connection_parameters: []
+            auth_types:
+            - user_token
+            credential_parameters: []
+            oauth_client_setup_url: ''
+            oauth_redirect_url: ''
+            api_key_setup:
+              setup_url: https://docs.turso.tech/api-reference/authentication
+              token_name: Platform API token
+              steps:
+              - Sign in with the Turso CLI (`turso auth login`).
+              - Mint an organization-scoped token with `turso auth api-tokens mint <token-name> --org <organization-slug>`.
+              - Copy the returned token (it is shown only once) and paste it here.
   '401':
     $ref: ../../shared/responses/unauthorized.yml
   '429':
