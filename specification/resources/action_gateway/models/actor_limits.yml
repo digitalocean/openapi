@@ -5,6 +5,7 @@ limit_category:
     - LIMIT_CATEGORY_WEB_FETCH_REQUESTS_PER_MINUTE
     - LIMIT_CATEGORY_NATIVE_TOOL_CALLS_REQUESTS_PER_MINUTE
     - LIMIT_CATEGORY_NON_NATIVE_TOOL_CALLS_REQUESTS_PER_MINUTE
+    - LIMIT_CATEGORY_BRIGHTDATA_WEB_TOOLS_REQUESTS_PER_MINUTE
   example: LIMIT_CATEGORY_WEB_SEARCH_REQUESTS_PER_MINUTE
 
 limit_override:
@@ -49,6 +50,11 @@ tool_quotas:
       format: uint64
       example: '600'
       description: Calls per minute to all other tools.
+    brightdata_web_tools_requests_per_minute:
+      type: string
+      format: uint64
+      example: '120'
+      description: Calls per minute to Bright Data web tools.
 
 get_actor_limits_response:
   type: object

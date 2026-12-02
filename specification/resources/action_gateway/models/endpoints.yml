@@ -70,6 +70,19 @@ endpoint_policy:
             enum: [allow, ask, deny]
             description: Action when the rule matches.
             example: allow
+          connectionId:
+            type: string
+            description: >-
+              Optional, endpoint versions only. Narrows the rule to calls through this connection
+              (must belong to the endpoint actor or `additional_connection_ids`). `tool` may be `*`
+              for all tools on that connection's provider. Requires multiple connections enabled.
+            example: 39f9f768-a7f9-4c91-9557-3328c53dd054
+          connectionProvider:
+            type: string
+            readOnly: true
+            description: >-
+              Output only. Provider slug (or MCP `serverRef`) of `connectionId` when `tool` is `*`.
+            example: jira
       example: []
 
 endpoint_config:
@@ -175,6 +188,22 @@ endpoint_version_spec:
       pattern: '^([A-Za-z0-9._-]{1,64})?$'
       description: Actor whose provider connections are used. Omitted or empty means no actor.
       example: alice
+    connection_selection:
+      type: string
+      enum: [single, multiple]
+      description: >-
+        Account selection mode: `single` (default) or `multiple`. Requires `actor_id` and multiple
+        connections enabled on your account.
+      example: single
+    additional_connection_ids:
+      type: array
+      maxItems: 1000
+      description: >-
+        Extra connection IDs in your team (owned by you or shared with your team) added alongside
+        the actor's own connections. Requires `actor_id` and multiple connections enabled.
+      items:
+        type: string
+      example: []
     policy:
       $ref: '#/endpoint_policy'
     tools:
@@ -228,6 +257,23 @@ endpoint_version:
       type: string
       description: Actor binding shared by every version of the endpoint; empty means no actor.
       example: alice
+    connection_selection:
+      type: string
+      enum: [connectionSelectionUnspecified, single, multiple]
+      description: Account selection mode for this version (`single` or `multiple`).
+      example: single
+    additional_connection_ids:
+      type: array
+      description: Extra connection IDs explicitly added alongside the actor's own connections.
+      items:
+        type: string
+      example: []
+    connection_access_contract_version:
+      type: integer
+      minimum: 0
+      readOnly: true
+      description: Output-only contract version for multi-account selection (0 when unused).
+      example: 0
     policy:
       $ref: '#/endpoint_policy'
     tools:
@@ -315,6 +361,13 @@ endpoint:
         - $ref: '#/endpoint_version'
     insights:
       $ref: '#/endpoint_insights'
+    logs_locked:
+      type: boolean
+      readOnly: true
+      description: >-
+        True while your team requires logs on every endpoint. `insights.logs` is then true even if
+        this endpoint was stored with logs off.
+      example: false
     mcp_url:
       type: string
       format: uri

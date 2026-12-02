@@ -115,7 +115,8 @@ output_view_create:
       type: string
       pattern: '^[a-z][a-z0-9_-]{0,63}$'
       description: >-
-        View name. Must match `^`[a-z]``[a-z0-9_-]`{0,63}$` and be unique per tool version within your team.
+        View name. Must match `^[a-z][a-z0-9_-]{0,63}$` and be unique per tool version within your
+        team.
       example: titles-and-urls
     description:
       type: string
@@ -139,8 +140,8 @@ output_view_create:
 output_view_preview:
   type: object
   description: >-
-    Carries the same fields as CreateOutputViewRequest. name and description are optional here: when present
-    they are validated as on create, so a form can preview before the view is named.
+    Uses the same fields as creating an output view, except `name` and `description` are optional
+    and validated when provided.
   required:
     - fields
   properties:

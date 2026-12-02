@@ -1,0 +1,7 @@
+lang: cURL
+source: |-
+  curl -X PUT \
+    -H "Content-Type: application/json" \
+    -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+    -d '{"spec":"eyJvcGVuYXBpIjoiMy4xLjAiLCJpbmZvIjp7InRpdGxlIjoiQ1JNIiwidmVyc2lvbiI6IjEuMCJ9LCJzZXJ2ZXJzIjpbeyJ1cmwiOiJodHRwczovL2FwaS5leGFtcGxlLmNvbSJ9XSwicGF0aHMiOnt9fQ==","description":"Internal CRM API tools."}' \
+    "https://api.digitalocean.com/v2/action-gateway/mcp-servers/crm/openapi"
