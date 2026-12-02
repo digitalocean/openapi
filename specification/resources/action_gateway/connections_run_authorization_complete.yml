@@ -1,0 +1,70 @@
+operationId: connections_run_authorization_complete
+summary: Complete Authorization on Your Own Domain
+description: |-
+  Call this from your backend when the provider returns the user to your callback. Verify that
+  the returned state matches the value in the user's server-side session. Use the connection ID
+  saved in that session and send the state with either the provider's code or its error.
+
+  A successful exchange activates a pending connection. A provider error such as `access_denied`
+  ends the pending flow and returns an expired connection. Completing or canceling a file pick
+  on an active Google Drive connection leaves it active.
+
+  On HTTP 503, retry the same request. If authorization expired or the provider rejected the
+  code, call `POST /v2/action-gateway/connections/{id}/authorization/start` for a new flow.
+tags:
+- Action Gateway
+parameters:
+- $ref: parameters.yml#/connection_id
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        $ref: models/connections.yml#/connection_authorization_complete
+      examples:
+        approved:
+          summary: User approved access
+          value:
+            state: example-state
+            code: example-code
+        denied:
+          summary: User declined access
+          value:
+            state: example-state
+            error: access_denied
+responses:
+  '200':
+    description: Returns the resulting connection status.
+    headers:
+      $ref: response_headers.yml
+    content:
+      application/json:
+        schema:
+          $ref: models/connections.yml#/connection_authorization_complete_response
+        example:
+          connection:
+            id: 39f9f768-a7f9-4c91-9557-3328c53dd054
+            provider: github
+            user_id: user-123
+            status: active
+  '400':
+    $ref: ../../shared/responses/bad_request.yml
+  '401':
+    $ref: ../../shared/responses/unauthorized.yml
+  '403':
+    $ref: ../../shared/responses/forbidden.yml
+  '404':
+    $ref: ../../shared/responses/not_found.yml
+  '429':
+    $ref: ../../shared/responses/too_many_requests.yml
+  '500':
+    $ref: ../../shared/responses/server_error.yml
+  '503':
+    $ref: responses/authorization_unavailable.yml
+  default:
+    $ref: ../../shared/responses/unexpected_error.yml
+x-codeSamples:
+- $ref: examples/curl/connections_run_authorization_complete.yml
+security:
+- bearer_auth:
+  - action_gateway:create
