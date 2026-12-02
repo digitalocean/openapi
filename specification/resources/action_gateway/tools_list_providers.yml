@@ -1,11 +1,14 @@
 operationId: tools_list_providers
 summary: List Providers
 description: >-
-  Returns the active catalog providers with at least one released tool, sorted by display name, with the
-  credential kinds each accepts and the parameters a connection or team credential needs. Your team's
-  MCP servers are listed separately under `/v2/action-gateway/mcp-servers`.
+  Returns active catalog providers with at least one released tool, their supported authentication
+  types, and any parameters required for connections or credentials. Sorted by display name by
+  default, or use `sort=featured`. Team MCP servers are listed under
+  `/v2/action-gateway/mcp-servers`.
 tags:
 - Action Gateway
+parameters:
+- $ref: parameters.yml#/catalog_sort
 responses:
   '200':
     description: The request was successful.

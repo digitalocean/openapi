@@ -61,6 +61,18 @@ actor_id:
     type: string
   example: alice
 
+default_only:
+  name: default_only
+  in: query
+  required: false
+  description: >-
+    When true, returns only your own default endpoint (the one with `is_default: true`), at most
+    one entry. Combines with other filters.
+  schema:
+    type: boolean
+    default: false
+  example: true
+
 search_query:
   name: query
   in: query

@@ -1,13 +1,14 @@
 operationId: connections_delete
 summary: Delete a Connection
 description: >-
-  Marks the connection revoked and returns it; for an OAuth connection, its stored tokens are deleted
-  first. Creating a connection for the same provider and `user_id` later reuses the same ID. Only the
-  user who created the connection can delete it; for anyone else it is 404.
+  Marks the connection revoked and returns it. Stored OAuth tokens and per-user MCP API keys are
+  deleted. Protected connections require `force=true` (returns 400 otherwise). Only the creator can
+  delete a connection; otherwise returns 404.
 tags:
 - Action Gateway
 parameters:
 - $ref: parameters.yml#/connection_id
+- $ref: parameters.yml#/connection_force
 responses:
   '200':
     description: The connection was revoked.

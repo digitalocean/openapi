@@ -24,10 +24,12 @@ mcp_server:
         - none
         - secret
         - connection
+        - user_api_key
       example: secret
       description: >-
-        How requests to the server authenticate: none, secret (a key or token sent in the Authorization header),
-        or connection (each user's own OAuth authorization).
+        How requests to the server authenticate: `none`, `secret` (key or token in Authorization
+        header), `connection` (per-user OAuth), or `user_api_key` (per-user API key on OpenAPI
+        servers).
     credentialRef:
       type: string
       description: >-
@@ -94,9 +96,62 @@ mcp_server:
       type: string
       format: uint64
       description: >-
-        How long a user's authorization is reused before re-consent. Echoed so a team can read the window without
-        re-registering to discover it.
+        How long a user's authorization is reused before re-consent.
       example: '0'
+    network:
+      $ref: '#/mcp_server_network'
+    scope:
+      type: string
+      enum:
+        - team
+        - user
+      readOnly: true
+      description: 'Who can use the server: `team` or `user`.'
+      example: user
+    credential_id:
+      type: string
+      readOnly: true
+      description: ID of the provider credential the server uses.
+      example: ''
+    access_mode:
+      type: string
+      enum:
+        - ''
+        - none
+        - no_auth
+      readOnly: true
+      description: >-
+        How callers reach an unauthenticated server: `none` (per-user connection) or `no_auth` (no
+        connection needed). Empty for authenticated servers.
+      example: ''
+    discoveries_per_minute:
+      type: integer
+      minimum: 0
+      readOnly: true
+      description: >-
+        Per-team, per-vendor cap on discovery operations per minute for this server's root domain.
+        Zero means the environment default.
+      example: 0
+
+mcp_server_network:
+  type: object
+  nullable: true
+  description: VPC identity required by a private MCP server.
+  properties:
+    vpc:
+      type: object
+      description: Route through a VPC.
+      properties:
+        vpc_uuid:
+          type: string
+          format: uuid
+          description: UUID of a VPC owned by your team.
+          example: 5a4981aa-9653-4bd1-bef5-d6bff52042e4
+        region:
+          type: string
+          readOnly: true
+          description: VPC region, set by DigitalOcean.
+          example: nyc3
 
 mcp_server_create:
   type: object
@@ -109,11 +164,12 @@ mcp_server_create:
       pattern: '^[a-z][a-z0-9-]{0,63}$'
       example: docs
       description: >-
-        Identifier for the server, unique within your team. Must match `^`[a-z]``[a-z0-9-]`{0,63}$`.
+        Identifier for the server, unique within your team. Must match `^[a-z][a-z0-9-]{0,63}$`.
     endpoint:
       type: string
       description: >-
-        HTTPS URL of the server's MCP endpoint. Its host must resolve only to public IP addresses. Required.
+        URL of the server's MCP endpoint. Public servers require HTTPS resolving only to public
+        IPs. Unauthenticated VPC servers may use HTTP to a private IP literal. Required.
       example: https://mcp.example.com/mcp
     transport:
       type: string
@@ -130,9 +186,9 @@ mcp_server_create:
         - connection
       default: none
       description: >-
-        How requests to the server authenticate: none (the default), secret, or connection. With secret, the
-        value from `credentialRef` or `api_key` is sent in the Authorization header, prefixed with "Bearer "
-        unless it already contains a space.
+        How requests to the server authenticate: `none` (default), `secret`, or `connection`. With
+        `secret`, `credentialRef` or `api_key` is sent in the Authorization header (prefixed with
+        `Bearer ` unless it already contains a space).
       example: secret
     description:
       type: string
@@ -142,8 +198,8 @@ mcp_server_create:
     credentialRef:
       type: string
       description: >-
-        For `credentialRefSource` secret: a reference to a secret your team stores with DigitalOcean. Must match
-        `^`[A-Za-z0-9]``[A-Za-z0-9:/_.-]`{0,254}$`. Set exactly one of `credentialRef` and `api_key`.
+        For `credentialRefSource: secret`: reference to a secret stored with DigitalOcean. Must
+        match `^[A-Za-z0-9][A-Za-z0-9:/_.-]{0,254}$`. Set either `credentialRef` or `api_key`.
       example: ''
     api_key:
       type: string
@@ -192,6 +248,39 @@ mcp_server_create:
         decides how often a user is sent back through consent. Set it no longer than the provider's own
         token lifetime, so the prompt arrives before a tool call fails against an expired token.
       example: '86400'
+    network:
+      $ref: '#/mcp_server_network'
+    scope:
+      type: string
+      enum:
+        - team
+        - user
+      description: >-
+        `team` (requires team owner role) or `user`. Defaults to `team` for owners and `user` for
+        other members.
+      example: user
+    credential_id:
+      type: string
+      description: >-
+        Optional ID of another MCP server's credential to reuse instead of creating one. Must match
+        `scope` and `credentialRefSource`.
+      example: ''
+    access_mode:
+      type: string
+      enum:
+        - none
+        - no_auth
+      description: >-
+        For public servers with `credentialRefSource: none`: `none` (default; per-user connection)
+        or `no_auth` (no connection required).
+      example: none
+    discoveries_per_minute:
+      type: integer
+      minimum: 0
+      description: >-
+        Optional per-team, per-vendor cap on discovery operations per minute for this server's root
+        domain. Zero or omitted uses the environment default.
+      example: 0
   description: Describes an MCP server to register.
 
 mcp_server_update:
@@ -202,7 +291,95 @@ mcp_server_update:
       maxLength: 1024
       description: Replaces the stored description; empty clears it. At most 1024 characters.
       example: Internal documentation and runbook search.
-  description: Carries the editable fields of a registered server.
+    discoveries_per_minute:
+      type: integer
+      minimum: 0
+      description: >-
+        Per-vendor discovery rate limit for this server's root domain. Omit to keep the current
+        value; 0 resets to the environment default.
+      example: 30
+  description: Editable fields of a registered MCP server.
+
+mcp_server_openapi_upsert:
+  type: object
+  required:
+    - spec
+  properties:
+    spec:
+      type: string
+      format: byte
+      description: >-
+        Base64-encoded OpenAPI 3.1 JSON document (max 1 MiB). Server URL must be HTTPS resolving
+        only to public IPs and keep the same scheme, host, and port on update.
+      example: eyJvcGVuYXBpIjoiMy4xLjAiLCJpbmZvIjp7InRpdGxlIjoiQ1JNIiwidmVyc2lvbiI6IjEuMCJ9LCJzZXJ2ZXJzIjpbeyJ1cmwiOiJodHRwczovL2FwaS5leGFtcGxlLmNvbSJ9XSwicGF0aHMiOnt9fQ==
+    description:
+      type: string
+      maxLength: 1024
+      description: Optional description shown on the catalog card. At most 1024 characters.
+      example: Internal CRM API tools.
+    credentialRefSource:
+      type: string
+      enum:
+        - none
+        - secret
+        - user_api_key
+        - connection
+      default: none
+      description: >-
+        How tool calls authenticate: `none` (default), `secret`, `user_api_key`, or `connection`
+        (per-user OAuth). Immutable once scoped.
+      example: secret
+    credentialRef:
+      type: string
+      description: 'For `secret`: reference to a secret stored with DigitalOcean. Set either this or `api_key`.'
+      example: ''
+    api_key:
+      type: string
+      writeOnly: true
+      description: 'For `secret`: bearer token stored by DigitalOcean. Write-only. Set either this or `credentialRef`.'
+      example: sk_live_example
+    scope:
+      type: string
+      enum:
+        - team
+        - user
+      description: '`team` (owner role required) or `user`. Immutable on update.'
+      example: user
+    oauthClientId:
+      type: string
+      description: OAuth client ID. Required on creation with `connection`; immutable.
+      example: ''
+    oauthClientSecret:
+      type: string
+      writeOnly: true
+      description: OAuth client secret. Required on creation with `connection`; write-only.
+      example: ''
+    oauthScopes:
+      type: array
+      items:
+        type: string
+      description: OAuth scopes for `connection` (1-64). Omit to use all scopes from the document.
+      example: []
+    oauthAuthorizationTtlSeconds:
+      type: string
+      format: uint64
+      description: User authorization reuse window in seconds for `connection` (0 = 30 days).
+      example: '0'
+  description: Creates or updates an OpenAPI-sourced MCP server.
+
+upsert_mcp_server_openapi_response:
+  type: object
+  description: Returns the OpenAPI-sourced MCP server and its discovered tools.
+  properties:
+    mcpServer:
+      description: The created or updated MCP server.
+      allOf:
+        - $ref: '#/mcp_server'
+    tools:
+      type: array
+      description: Tools derived from the OpenAPI document, sorted by name.
+      items:
+        $ref: '#/mcp_server_tool'
 
 mcp_server_resync:
   type: object
@@ -320,8 +497,13 @@ resync_mcp_server_response:
     authorization:
       description: >-
         Set when discovery could not run because `user_id` has no authorized connection to this server yet.
-        It carries the remedy — send the user to `connect_url` — so the caller acts on this response rather
-        than parsing the server's `syncError`.
+        Send the user to `connect_url` to complete consent.
       allOf:
         - $ref: 'connections.yml#/connection_authorization'
+    reconnect_connection_id:
+      type: string
+      description: >-
+        Connection ID to reconnect with `force=true` when an existing grant needs fresh consent.
+        Empty otherwise.
+      example: ''
   description: Reports the result of a discovery.

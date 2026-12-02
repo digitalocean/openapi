@@ -32,9 +32,14 @@ toolkit:
     provider_kind:
       type: string
       description: >-
-        Classifies the provider, for example `managed_api` or `byo_mcp` (one of your team's MCP servers).
-        It is the same value as PublicToolDefinition.provider_kind for the provider's tools.
+        Classifies the provider, for example `managed_api` or `byo_mcp` (one of your team's MCP
+        servers). Matches `providerKind` on the provider's tools.
       example: managed_api
+    tool_count:
+      type: integer
+      format: int32
+      description: Number of released tools offered by this provider.
+      example: 4
 
 list_toolkits_response:
   type: object
@@ -273,50 +278,9 @@ tool_definition:
     providerKind:
       type: string
       description: >-
-        Classifies the provider: native, `managed_api`, `customer_mcp`, sandbox, or `byo_mcp` (one of your team's
-        MCP servers).
+        Classifies the provider: `native`, `managed_api`, `customer_mcp`, `sandbox`, or `byo_mcp`
+        (one of your team's MCP servers).
       example: managed_api
-
-http_lookup:
-  type: object
-  nullable: true
-  description: >-
-    Calls `url` with the exchanged access token, selects an entry of the JSON
-    array response, and extracts `extractField` from it.
-  properties:
-    method:
-      type: string
-      example: GET
-    url:
-      type: string
-      example: https://api.atlassian.com/oauth/token/accessible-resources
-    matchField:
-      type: string
-      example: url
-    matchValue:
-      type: string
-      example: ''
-    match_value_parameter:
-      type: string
-      description: A connection parameter whose value is matched against `matchField`.
-      example: site_url
-    caseInsensitive:
-      type: boolean
-      example: true
-    trimTrailingSlash:
-      type: boolean
-      example: true
-    extractField:
-      type: string
-      example: id
-    baseUrlTemplate:
-      type: string
-      example: https://api.atlassian.com/ex/jira/{value}
-    requiredScopes:
-      type: array
-      items:
-        type: string
-      example: []
 
 list_tools_response:
   type: object
@@ -401,6 +365,59 @@ connection_parameter_spec:
       type: string
       description: Optional RE2 expression matched against the whole normalized value.
       example: ''
+    discovered_after_authorization:
+      type: boolean
+      description: True when the value is read from the provider after sign-in; do not prompt for it before sign-in.
+      example: false
+    choices:
+      type: array
+      description: >-
+        Values the provider reported for this connection. Set only in `required_parameters` when
+        the provider reported more than one value.
+      items:
+        type: object
+        properties:
+          value:
+            type: string
+            description: Value to store in `connection_parameters`.
+            example: https://example.atlassian.net
+          label:
+            type: string
+            description: Display label; equals `value` when the provider reported no name.
+            example: Example Site
+
+provider_scope:
+  type: object
+  description: One OAuth scope and the tools that require it.
+  properties:
+    scope:
+      type: string
+      description: Provider OAuth scope name.
+      example: write:jira-work
+    tools:
+      type: array
+      description: Catalog tool slugs requiring this scope, sorted.
+      items:
+        type: string
+      example:
+        - jira_create_issue
+
+provider_base_url_region:
+  type: object
+  description: One hosted region supported by a provider.
+  properties:
+    key:
+      type: string
+      description: Region key for `connection_parameters.region` with DigitalOcean OAuth.
+      example: eu
+    label:
+      type: string
+      description: Human-readable region name.
+      example: European Union
+    base_url:
+      type: string
+      description: HTTPS origin for a provider credential's `base_url`. Empty for the provider's default host.
+      example: https://api.eu.example.com
 
 provider_summary:
   type: object
@@ -478,6 +495,37 @@ provider_summary:
         HTTPS page at the provider where a team creates that OAuth client, such as its developer console or
         setup guide. Empty unless `auth_types` contains `user_oauth_app` and the provider declares one.
       example: https://developer.atlassian.com/console/myapps/
+    vpc_connections:
+      type: boolean
+      description: True when the provider accepts a connection-scoped VPC destination.
+      example: false
+    scope_tools:
+      type: array
+      description: Tools requiring each scope, in the same order as `scopes`.
+      items:
+        $ref: '#/provider_scope'
+    base_url_regions:
+      type: array
+      description: Regions the provider hosts teams in. Empty unless the provider declares regions.
+      items:
+        $ref: '#/provider_base_url_region'
+    oauth_client_setup_steps:
+      type: array
+      description: >-
+        Ordered plain-text steps for configuring this provider's OAuth client. Render as plain
+        text, never HTML.
+      items:
+        type: string
+      example: []
+    default_scopes:
+      type: array
+      description: >-
+        Scopes requested when a new OAuth connection omits `scopes`. Empty means the provider uses
+        all `scopes` by default.
+      items:
+        type: string
+      example:
+        - write:jira-work
   description: Describes a catalog provider and how to authenticate to it.
 
 list_providers_response:
@@ -487,8 +535,8 @@ list_providers_response:
       type: array
       items:
         $ref: '#/provider_summary'
-      description: Providers sorted by display name.
-  description: Lists the catalog providers.
+      description: Active catalog providers, sorted by display name or featured order.
+  description: Lists active catalog providers.
 
 tool_search_result:
   type: object
@@ -714,8 +762,8 @@ get_tool_health_response:
         stale:
           type: boolean
           description: >-
-            Means the same as HealthSnapshot.stale, for the history series. The series is refreshed independently,
-            so a fresh snapshot can accompany an older history and vice versa.
+            Same meaning as `snapshot.stale`, for the history series. The series is refreshed
+            independently, so a fresh snapshot can accompany an older history and vice versa.
           example: false
         points:
           type: array
