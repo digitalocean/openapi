@@ -118,6 +118,39 @@ properties:
     example:
       APP_ENV: production
 
+  entrypoint:
+    type: array
+    maxItems: 128
+    items:
+      type: string
+      minLength: 1
+      maxLength: 4096
+    description: >-
+      Replaces the container image's `ENTRYPOINT`. Only valid with
+      `source.oci_ref` and fixed at create. Rejected with
+      `source.checkpoint_id`, because a restored MicroVM keeps its origin's
+      entrypoint. Setting `entrypoint` without `command` also drops the
+      image's `CMD`, as with `docker run --entrypoint`. Up to 128 non-empty
+      elements, each up to 4096 bytes and 64 KiB in total. Not returned in
+      responses. Do not put secrets here; use `environment` instead.
+    example:
+      - /bin/sh
+      - -c
+
+  command:
+    type: array
+    maxItems: 128
+    items:
+      type: string
+      minLength: 1
+      maxLength: 4096
+    description: >-
+      Replaces the container image's `CMD`, the arguments passed to the
+      entrypoint. Set it alone to keep the image's `ENTRYPOINT`. Follows the
+      same rules and limits as `entrypoint`.
+    example:
+      - exec nginx -g 'daemon off;'
+
   tags:
     type: array
     items:

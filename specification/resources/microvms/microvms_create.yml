@@ -43,6 +43,22 @@ requestBody:
             tags:
               - example
 
+        With an Entrypoint and Command:
+          value:
+            name: example-custom-command
+            region: mkc1
+            size:
+              cpu: 1
+              memory: 2048
+            source:
+              oci_ref: docker.io/library/nginx:latest
+            http_port: 80
+            entrypoint:
+              - /bin/sh
+              - -c
+            command:
+              - exec nginx -g 'daemon off;'
+
         From a Checkpoint:
           value:
             name: example-from-checkpoint
