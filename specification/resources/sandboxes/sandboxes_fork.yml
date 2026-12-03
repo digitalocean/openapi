@@ -13,9 +13,9 @@ description: |
   The response is `201` when at least one fork started; a fork that failed to
   start is an `error` entry in its position in `forks`.
 
-  The source sandbox must be ready or paused, must be on a microVM cell, must
-  not be locked, must not have a workspace, must have been created through
-  this API, and must have a network that can be copied to the forks.
+  The source sandbox must be ready or paused, must not be locked, must not
+  have a workspace, and must have a network that can be copied to the forks. A sandbox that was not created through this API is
+  reported as not found.
 
 tags:
   - Sandboxes
@@ -36,9 +36,6 @@ requestBody:
 
 responses:
   '201':
-    $ref: 'responses/sandbox_forked.yml'
-
-  '200':
     $ref: 'responses/sandbox_forked.yml'
 
   '400':
@@ -71,8 +68,8 @@ responses:
   '409':
     description: >-
       The sandbox cannot be forked in its current state: it is not ready or
-      paused, is locked, has a workspace, was not created through this API, is
-      not on a microVM cell, or its network cannot be copied to the forks.
+      paused, is locked, has a workspace, or its network cannot be copied to
+      the forks.
     headers:
       ratelimit-limit:
         $ref: '../../shared/headers.yml#/ratelimit-limit'
