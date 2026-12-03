@@ -99,14 +99,10 @@ mcp_server:
       example: '0'
     oauth_client_registration:
       type: string
-      enum:
-        - ''
-        - dynamic
-        - manual
       description: >-
         How the OAuth client was registered: `dynamic` (discovered and registered automatically using OAuth
-        Dynamic Client Registration) or `manual` (client credentials supplied at registration). Empty unless
-        `credentialRefSource` is connection.
+        Dynamic Client Registration) or `manual` (client credentials supplied at registration). An empty string
+        unless `credentialRefSource` is connection.
       example: ''
 
 mcp_server_create:
@@ -202,7 +198,9 @@ mcp_server_create:
       description: >-
         For `credentialRefSource` connection: the scopes to request from each user, up to 64 of them. Required
         (1 to 64 scopes) for manual OAuth setup. Optional when using automatic OAuth Dynamic Client Registration;
-        when omitted, scopes are taken from the server's OAuth metadata.
+        when omitted, scopes are taken from the server's OAuth metadata, and registration fails if the server
+        advertises none. For automatic registration each entry is a single scope of at most 256 characters,
+        and the scopes joined by spaces total at most 4096 characters.
     oauth_authorization_ttl_seconds:
       type: string
       format: uint64
