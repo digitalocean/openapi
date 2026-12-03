@@ -1,0 +1,36 @@
+type: object
+description: The request body for creating a log export destination.
+required:
+  - name
+  - endpoint
+properties:
+  name:
+    type: string
+    minLength: 1
+    maxLength: 255
+    description: The destination's display name, unique within the team.
+    example: Production OTLP collector
+  endpoint:
+    type: string
+    minLength: 1
+    maxLength: 2048
+    description: |
+      The HTTPS OTLP/HTTP base URL. The exporter appends `/v1/logs`, so the
+      URL must not include it. The scheme must be `https`, the URL must not
+      carry a user name or password, and the host must not be localhost, a
+      cluster-internal or DigitalOcean name, or a private, loopback,
+      link-local, or otherwise reserved IP address. Do not put credentials or
+      tokens in the URL; it is stored and returned in plaintext. Use headers
+      instead.
+    example: https://otlp.example.com/otlp
+  headers:
+    type: array
+    maxItems: 20
+    description: The headers to send with each export request.
+    items:
+      $ref: 'log_export_header_write.yml'
+  enabled:
+    type: boolean
+    default: true
+    description: Whether logs are sent to this destination.
+    example: true

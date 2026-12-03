@@ -1,0 +1,12 @@
+type: object
+description: Response body for listing log export destinations.
+required:
+  - pagination
+properties:
+  destinations:
+    type: array
+    description: The requested page of destinations. Omitted when the page is empty.
+    items:
+      $ref: 'log_export_destination.yml'
+  pagination:
+    $ref: 'log_export_pagination.yml'
