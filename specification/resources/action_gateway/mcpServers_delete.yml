@@ -36,6 +36,7 @@ responses:
             oauth_authorize_url: ''
             oauth_scopes: []
             oauth_authorization_ttl_seconds: '0'
+            oauth_client_registration: ''
   '401':
     $ref: ../../shared/responses/unauthorized.yml
   '404':
