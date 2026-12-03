@@ -41,8 +41,31 @@ properties:
       Start the sandbox from a `COMPLETE` snapshot of your team (see the
       sandbox snapshot endpoints). The sandbox resumes the captured memory and
       boot disk. `size_slug` must match the snapshot's source sandbox.
-      `env_vars` must be empty: the snapshot keeps its environment.
+      `env_vars` must be empty: the snapshot keeps its environment. Cannot be
+      combined with `workspace_id` or `mounts`.
     example: 0192d8f5-3c1e-7b4a-9d2e-5a6f7c8b9e10
 
   network:
     $ref: 'sandbox_network.yml'
+
+  workspace_id:
+    type: string
+    description: >-
+      Attach a persistent workspace to the sandbox. The workspace must belong
+      to your team and be available, and a workspace attaches to one sandbox at
+      a time. Create one with `POST /v2/sandboxes/workspaces`. Cannot be
+      combined with `restore_from_snapshot_id`.
+    example: 44444444-5555-4666-8777-888888888888
+
+  mounts:
+    type: array
+    maxItems: 8
+    description: >-
+      Optional Spaces/S3 FUSE mounts attached after the sandbox boots and
+      before create returns. Cap 8. Your team must be enrolled for S3 mounts.
+      Cannot be combined with `restore_from_snapshot_id`. When network or
+      deny-all egress is set, mount endpoint hosts are unioned into the
+      allowlist. Credentials are used only for the mount and are never echoed
+      on get.
+    items:
+      $ref: 'sandbox_mount.yml'

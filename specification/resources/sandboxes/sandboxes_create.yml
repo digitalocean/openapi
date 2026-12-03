@@ -6,6 +6,11 @@ description: |
   Create a sandbox from a template. A successful create responds `201 Created`,
   with `Location` set to the new sandbox.
 
+  Optionally restore from a `COMPLETE` snapshot (`restore_from_snapshot_id`),
+  attach a persistent workspace (`workspace_id`), set create-time egress
+  (`network`), or attach Spaces/S3 FUSE mounts (`mounts`). Snapshot restore
+  cannot be combined with `workspace_id` or `mounts`.
+
 tags:
   - Sandboxes
 
@@ -21,6 +26,27 @@ requestBody:
             template: base
             size_slug: s-1vcpu-2gb
             allow_internet_access: true
+        Create From Snapshot:
+          value:
+            template: base
+            size_slug: s-1vcpu-2gb
+            restore_from_snapshot_id: 0192d8f5-3c1e-7b4a-9d2e-5a6f7c8b9e10
+        Create With Workspace:
+          value:
+            template: base
+            size_slug: s-1vcpu-2gb
+            workspace_id: 44444444-5555-4666-8777-888888888888
+        Create With S3 Mount:
+          value:
+            template: base
+            size_slug: s-1vcpu-2gb
+            mounts:
+              - path: /workspace/data
+                bucket: my-bucket
+                endpoint: https://nyc3.digitaloceanspaces.com
+                read_only: true
+                access_key: DO00EXAMPLEACCESSKEY
+                secret_key: example-secret-key
 
 responses:
   '201':

@@ -1,0 +1,15 @@
+type: object
+
+description: The body of a fork request.
+
+required:
+  - count
+
+properties:
+  count:
+    type: integer
+    format: int32
+    minimum: 1
+    maximum: 4
+    description: How many forks to start, 1 to 4.
+    example: 2
