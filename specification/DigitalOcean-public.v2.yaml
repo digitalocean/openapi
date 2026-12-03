@@ -697,8 +697,8 @@ tags:
     description: |-
       Sandboxes are isolated microVMs that run your code. By sending requests
       to the `/v2/sandboxes` endpoints, you can create, list, retrieve, pause,
-      resume, and delete sandboxes; start, list, signal, write stdin to, and
-      attach to commands inside a sandbox; start exec sessions with streaming
+      resume, fork, roll back, and delete sandboxes; start, list, signal,
+      write stdin to, and attach to commands inside a sandbox; start exec sessions with streaming
       output, resize, and stdin; upload, download, list, and manage files;
       create, list, update, and delete team custom templates and poll their
       builds; and create, list, retrieve, and delete sandbox snapshots.
@@ -3276,6 +3276,14 @@ paths:
   /v2/sandboxes/{sandbox_id}/resume:
     post:
       $ref: "resources/sandboxes/sandboxes_resume.yml"
+
+  /v2/sandboxes/{sandbox_id}/fork:
+    post:
+      $ref: "resources/sandboxes/sandboxes_fork.yml"
+
+  /v2/sandboxes/{sandbox_id}/rollback:
+    post:
+      $ref: "resources/sandboxes/sandboxes_rollback.yml"
 
   /v2/sandboxes/{sandbox_id}/snapshots:
     post:

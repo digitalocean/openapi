@@ -1,0 +1,12 @@
+type: object
+
+description: >-
+  The outcome of one fork: the new sandbox, or why it did not start. Exactly
+  one of `sandbox` and `error` is set.
+
+properties:
+  sandbox:
+    $ref: 'forked_sandbox.yml'
+
+  error:
+    $ref: 'sandbox_fork_error.yml'
