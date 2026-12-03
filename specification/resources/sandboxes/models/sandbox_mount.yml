@@ -1,0 +1,48 @@
+type: object
+
+description: >-
+  One Spaces/S3 FUSE mount attached during create. Credentials are used only
+  for the mount and are never written into the guest environment or returned
+  on get. Paths must be plain absolute paths below `/workspace`.
+
+properties:
+  path:
+    type: string
+    description: >-
+      Absolute guest path the mount appears at, for example `/workspace/data`.
+      Must be a plain path below `/workspace`; cannot be `/workspace` itself.
+    example: /workspace/data
+
+  bucket:
+    type: string
+    description: Object-storage bucket name only (not a path or prefix).
+    example: my-bucket
+
+  prefix:
+    type: string
+    description: Optional folder inside the bucket, for example `data/2026`.
+    example: data/2026
+
+  endpoint:
+    type: string
+    description: >-
+      Storage endpoint as an `https://` URL, for example
+      `https://nyc3.digitaloceanspaces.com`. May name the bucket in the host or
+      first path segment; that form is normalized before mount.
+    example: https://nyc3.digitaloceanspaces.com
+
+  read_only:
+    type: boolean
+    description: When true, the mount is read-only.
+    example: true
+
+  access_key:
+    type: string
+    description: Access key for the bucket. Sensitive; never echoed on get.
+    example: DO00EXAMPLEACCESSKEY
+
+  secret_key:
+    type: string
+    description: Secret key for the bucket. Sensitive; never echoed on get.
+    format: password
+    example: example-secret-key

@@ -1,0 +1,16 @@
+type: object
+
+description: >-
+  Why one fork did not start. It has the same `id` and `message` as an error
+  body.
+
+properties:
+  id:
+    type: string
+    description: A short, stable ID for the error, for example `too_many_requests`.
+    example: too_many_requests
+
+  message:
+    type: string
+    description: A message that explains the error.
+    example: The team is at its sandbox limit.

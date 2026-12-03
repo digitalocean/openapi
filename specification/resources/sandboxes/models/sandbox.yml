@@ -36,3 +36,15 @@ properties:
     readOnly: true
     description: The time the sandbox was created, in ISO 8601 format.
     example: "2026-11-20T12:00:00Z"
+
+  restored_from_snapshot_id:
+    type: string
+    readOnly: true
+    description: The snapshot the sandbox was started from, if any.
+    example: 33333333-4444-4555-8666-777777777777
+
+  workspace_id:
+    type: string
+    readOnly: true
+    description: The persistent workspace attached to the sandbox, if any.
+    example: 44444444-5555-4666-8777-888888888888
