@@ -51,6 +51,7 @@ responses:
             oauth_authorize_url: ''
             oauth_scopes: &id001 []
             oauth_authorization_ttl_seconds: '0'
+            oauth_client_registration: ''
           tools:
           - name: get_page
             toolSlug: docs_get_page
@@ -92,6 +93,7 @@ responses:
             oauth_authorize_url: ''
             oauth_scopes: *id001
             oauth_authorization_ttl_seconds: '0'
+            oauth_client_registration: ''
           tools: []
           pending: true
           authorization: null

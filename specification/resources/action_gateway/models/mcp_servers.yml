@@ -97,6 +97,17 @@ mcp_server:
         How long a user's authorization is reused before re-consent. Echoed so a team can read the window without
         re-registering to discover it.
       example: '0'
+    oauth_client_registration:
+      type: string
+      enum:
+        - ''
+        - dynamic
+        - manual
+      description: >-
+        How the OAuth client was registered: `dynamic` (discovered and registered automatically using OAuth
+        Dynamic Client Registration) or `manual` (client credentials supplied at registration). Empty unless
+        `credentialRefSource` is connection.
+      example: ''
 
 mcp_server_create:
   type: object
@@ -155,24 +166,33 @@ mcp_server_create:
     oauth_client_id:
       type: string
       description: >-
-        Required for `credentialRefSource` connection: the client ID of your team's OAuth client for the server.
-        Each user of the server then authorizes individually.
+        For `credentialRefSource` connection: the client ID of your team's OAuth client for the server. Supply
+        this together with `oauth_client_secret`, `oauth_authorize_url`, `oauth_token_url`, and `oauth_scopes`
+        for manual setup. Omit all four client and endpoint fields for a public server to discover OAuth metadata
+        and register a client automatically using OAuth Dynamic Client Registration (RFC 7591). Each user of
+        the server then authorizes individually.
       example: ''
     oauth_client_secret:
       type: string
       writeOnly: true
-      description: Required for `credentialRefSource` connection. Write-only; no response returns it.
+      description: >-
+        For `credentialRefSource` connection: the client secret for manual OAuth setup. Write-only; no response
+        returns it. Omit together with `oauth_client_id`, `oauth_authorize_url`, and `oauth_token_url` to use
+        automatic OAuth Dynamic Client Registration on a public server.
       example: ''
     oauth_authorize_url:
       type: string
       description: >-
-        Required for `credentialRefSource` connection: the OAuth authorization endpoint. It must use the endpoint's
-        scheme and port, on the endpoint's host or another host under the same registrable domain.
+        For `credentialRefSource` connection: the OAuth authorization endpoint for manual setup. Omit together
+        with `oauth_client_id`, `oauth_client_secret`, and `oauth_token_url` to discover endpoints automatically
+        on a public server.
       example: ''
     oauth_token_url:
       type: string
       description: >-
-        Required for `credentialRefSource` connection: the OAuth token endpoint, under the same rules as `oauth_authorize_url`.
+        For `credentialRefSource` connection: the OAuth token endpoint for manual setup. Omit together with
+        `oauth_client_id`, `oauth_client_secret`, and `oauth_authorize_url` to discover endpoints automatically
+        on a public server.
       example: ''
     oauth_scopes:
       type: array
@@ -180,7 +200,9 @@ mcp_server_create:
         type: string
       example: []
       description: >-
-        Required for `credentialRefSource` connection: the scopes to request from each user, 1 to 64 of them.
+        For `credentialRefSource` connection: the scopes to request from each user, up to 64 of them. Required
+        (1 to 64 scopes) for manual OAuth setup. Optional when using automatic OAuth Dynamic Client Registration;
+        when omitted, scopes are taken from the server's OAuth metadata.
     oauth_authorization_ttl_seconds:
       type: string
       format: uint64
