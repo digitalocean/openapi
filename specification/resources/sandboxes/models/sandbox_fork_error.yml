@@ -7,9 +7,7 @@ description: >-
 properties:
   id:
     type: string
-    description: >-
-      A short, stable ID for the error: `too_many_requests`, `not_found`,
-      `conflict`, `timeout` or `internal`.
+    description: A short, stable ID for the error, for example `too_many_requests`.
     example: too_many_requests
 
   message:
