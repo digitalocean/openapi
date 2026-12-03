@@ -49,6 +49,18 @@ pid:
     format: int64
   example: 42
 
+wait:
+  in: query
+  name: wait
+  required: false
+  description: >-
+    When true, block until the process exits and fill `stdout`, `stderr`, and
+    `exit_code` in the response. Example:
+    `POST /v2/sandboxes/{id}/commands?wait=true`.
+  schema:
+    type: boolean
+  example: false
+
 template_id:
   in: path
   name: template_id
