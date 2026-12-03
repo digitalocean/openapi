@@ -3,14 +3,19 @@ operationId: sandboxes_create_command
 summary: Start a Sandbox Command
 
 description: |
-  Start a command and return its `pid`. The process keeps running after this
-  call returns. Use the attach stream to read output.
+  Start a command and return its `pid`. By default the process keeps running
+  after this call returns; use the attach stream to read output.
+
+  Pass `wait=true` to block until the process exits. The response then also
+  includes `stdout`, `stderr`, `exit_code`, and truncation / timeout flags.
+  Each stream is capped at 1 MiB and encoded as base64 over HTTP JSON.
 
 tags:
   - Sandboxes
 
 parameters:
   - $ref: 'parameters.yml#/sandbox_id'
+  - $ref: 'parameters.yml#/wait'
 
 requestBody:
   required: true
@@ -26,6 +31,14 @@ requestBody:
               - "-lc"
               - "echo hello"
             cwd: /workspace
+        Start And Wait:
+          value:
+            cmd: bash
+            args:
+              - "-lc"
+              - "echo hello"
+            cwd: /workspace
+            timeout_seconds: "30"
 
 responses:
   '200':
