@@ -1,0 +1,59 @@
+operationId: sandboxes_post_files_download_cancel
+
+summary: Cancel a File Download
+
+description: |
+  Stop a download that is pending or in progress and discard what was staged. A
+  download that already completed, failed or was canceled is left as it is:
+  `aborted` is false and `status` is its current state, so canceling twice is
+  safe. The body is optional.
+
+tags:
+  - Sandboxes
+
+parameters:
+  - $ref: 'parameters.yml#/sandbox_id'
+  - $ref: 'parameters.yml#/transfer_id'
+
+requestBody:
+  required: false
+  content:
+    application/json:
+      schema:
+        $ref: 'models/file_transfer_cancel.yml'
+      examples:
+        Cancel Download:
+          value:
+            reason: no longer needed
+
+responses:
+  '200':
+    $ref: 'responses/file_download_canceled.yml'
+
+  '400':
+    $ref: 'responses/errors.yml#/bad_request'
+
+  '401':
+    $ref: '../../shared/responses/unauthorized.yml'
+
+  '403':
+    $ref: 'responses/errors.yml#/forbidden'
+
+  '404':
+    $ref: 'responses/errors.yml#/not_found'
+
+  '429':
+    $ref: '../../shared/responses/too_many_requests.yml'
+
+  '500':
+    $ref: '../../shared/responses/server_error.yml'
+
+  default:
+    $ref: '../../shared/responses/unexpected_error.yml'
+
+x-codeSamples:
+  - $ref: 'examples/curl/sandboxes_files_download_cancel.yml'
+
+security:
+  - bearer_auth:
+      - 'sandbox:update'

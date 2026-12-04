@@ -1,0 +1,36 @@
+type: object
+
+description: The body of a start-file-upload request.
+
+required:
+  - path
+
+properties:
+  path:
+    type: string
+    description: >-
+      Where to write the file in the sandbox. With `is_archive`, the directory
+      to extract the tar archive into.
+    example: /workspace/data/big.bin
+
+  is_archive:
+    type: boolean
+    description: >-
+      The uploaded bytes are an uncompressed tar archive to extract at `path`.
+    example: false
+
+  size_bytes:
+    type: integer
+    format: int64
+    description: >-
+      The size of the file in bytes, from 0 to 50 GiB. When given, the commit
+      checks the uploaded size against it, and `part_urls` is filled in the
+      response when the file needs at most 1000 parts.
+    example: 33554432
+
+  sha256:
+    type: string
+    description: >-
+      The lowercase hex SHA-256 of the whole file. The sandbox checks it after
+      the copy.
+    example: 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08

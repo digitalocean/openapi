@@ -1,0 +1,9 @@
+type: object
+
+description: The body of a cancel-file-upload or cancel-file-download request.
+
+properties:
+  reason:
+    type: string
+    description: The reason the transfer was canceled.
+    example: no longer needed
