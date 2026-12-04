@@ -1,0 +1,18 @@
+type: object
+
+description: The body of a start-file-download request.
+
+required:
+  - path
+
+properties:
+  path:
+    type: string
+    description: The file or directory in the sandbox to download.
+    example: /workspace/data/big.bin
+
+  as_archive:
+    type: boolean
+    description: >-
+      Export `path` as a tar archive. Required to download a directory.
+    example: false
