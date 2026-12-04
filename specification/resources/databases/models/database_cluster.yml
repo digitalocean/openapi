@@ -188,8 +188,9 @@ properties:
     writeOnly: true
     description: >-
       Storage autoscaling configuration to apply when creating the cluster. If omitted, storage autoscaling is not
-      configured. Responses return the configuration in `autoscale`. To change the configuration of an existing cluster,
-      send a PUT request to `/v2/databases/$DATABASE_ID/autoscale`.
+      configured, except on Advanced Edition clusters (the `advanced_pg` and `advanced_mysql` engines), where it is
+      enabled with an 80% threshold and 10 GiB increments. Responses return the configuration in `autoscale`. To change
+      the configuration of an existing cluster, send a PUT request to `/v2/databases/$DATABASE_ID/autoscale`.
   do_settings:
     allOf:
     - $ref: './do_settings.yml'
