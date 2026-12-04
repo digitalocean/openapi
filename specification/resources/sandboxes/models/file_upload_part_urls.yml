@@ -1,0 +1,19 @@
+type: object
+
+description: The body of a create-upload-part-URLs request.
+
+required:
+  - part_numbers
+
+properties:
+  part_numbers:
+    type: array
+    description: >-
+      The parts to mint URLs for. Part numbers start at 1 and go up to 10000;
+      request at most 1000 at a time.
+    items:
+      type: integer
+      format: int32
+    example:
+      - 1
+      - 2

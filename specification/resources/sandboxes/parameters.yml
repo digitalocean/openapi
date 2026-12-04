@@ -118,26 +118,14 @@ file_path_optional:
     type: string
   example: /workspace
 
-as_archive:
-  in: query
-  name: as_archive
-  required: false
-  description: >-
-    When true, send the path as a tar archive. Required to download a
-    directory.
+transfer_id:
+  in: path
+  name: transfer_id
+  description: The ID of the file upload or download, from the call that started it.
+  required: true
   schema:
-    type: boolean
-  example: false
-
-is_archive:
-  in: query
-  name: is_archive
-  required: false
-  description: >-
-    When true, the request body is a tar archive to extract at `path`.
-  schema:
-    type: boolean
-  example: false
+    type: string
+  example: 44444444-5555-4666-8777-888888888888
 
 list_depth:
   in: query
@@ -150,14 +138,3 @@ list_depth:
     type: integer
     format: int64
   example: 1
-
-x_content_sha256:
-  in: header
-  name: X-Content-Sha256
-  required: false
-  description: >-
-    Lowercase hex SHA-256 of the upload body. The sandbox checks it after the
-    write.
-  schema:
-    type: string
-  example: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855

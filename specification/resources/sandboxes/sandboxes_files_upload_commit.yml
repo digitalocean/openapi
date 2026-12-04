@@ -1,0 +1,71 @@
+operationId: sandboxes_post_files_upload_commit
+
+summary: Commit a File Upload
+
+description: |
+  Finish an upload after every part has been sent to storage. The parts are
+  joined, then copied into the sandbox in the background: the response is 202.
+  Poll Retrieve a File Upload until `status` is `completed` or `failed`.
+
+  The optional `sha256` is the lowercase hex SHA-256 of the whole file. If it
+  was also given when the upload was started, the two must match. Retrying an
+  accepted commit is safe.
+
+tags:
+  - Sandboxes
+
+parameters:
+  - $ref: 'parameters.yml#/sandbox_id'
+  - $ref: 'parameters.yml#/transfer_id'
+
+requestBody:
+  required: false
+  content:
+    application/json:
+      schema:
+        $ref: 'models/file_upload_commit.yml'
+      examples:
+        Commit Upload:
+          value:
+            sha256: 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
+
+responses:
+  '202':
+    $ref: 'responses/file_upload_committed.yml'
+
+  '400':
+    $ref: 'responses/errors.yml#/bad_request'
+
+  '401':
+    $ref: '../../shared/responses/unauthorized.yml'
+
+  '403':
+    $ref: 'responses/errors.yml#/forbidden'
+
+  '404':
+    $ref: 'responses/errors.yml#/not_found'
+
+  '409':
+    $ref: 'responses/errors.yml#/transfer_conflict'
+
+  '413':
+    $ref: 'responses/errors.yml#/payload_too_large'
+
+  '429':
+    $ref: '../../shared/responses/too_many_requests.yml'
+
+  '500':
+    $ref: '../../shared/responses/server_error.yml'
+
+  '503':
+    $ref: 'responses/errors.yml#/service_unavailable'
+
+  default:
+    $ref: '../../shared/responses/unexpected_error.yml'
+
+x-codeSamples:
+  - $ref: 'examples/curl/sandboxes_files_upload_commit.yml'
+
+security:
+  - bearer_auth:
+      - 'sandbox:update'

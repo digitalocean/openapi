@@ -3322,8 +3322,16 @@ paths:
       $ref: "resources/sandboxes/sandboxes_exec_stdin.yml"
 
   /v2/sandboxes/{sandbox_id}/files/download:
-    get:
+    post:
       $ref: "resources/sandboxes/sandboxes_files_download.yml"
+
+  /v2/sandboxes/{sandbox_id}/files/download/{transfer_id}:
+    get:
+      $ref: "resources/sandboxes/sandboxes_files_download_get.yml"
+
+  /v2/sandboxes/{sandbox_id}/files/download/{transfer_id}/cancel:
+    post:
+      $ref: "resources/sandboxes/sandboxes_files_download_cancel.yml"
 
   /v2/sandboxes/{sandbox_id}/files/exists:
     get:
@@ -3352,6 +3360,22 @@ paths:
   /v2/sandboxes/{sandbox_id}/files/upload:
     post:
       $ref: "resources/sandboxes/sandboxes_files_upload.yml"
+
+  /v2/sandboxes/{sandbox_id}/files/upload/{transfer_id}:
+    get:
+      $ref: "resources/sandboxes/sandboxes_files_upload_get.yml"
+
+  /v2/sandboxes/{sandbox_id}/files/upload/{transfer_id}/cancel:
+    post:
+      $ref: "resources/sandboxes/sandboxes_files_upload_cancel.yml"
+
+  /v2/sandboxes/{sandbox_id}/files/upload/{transfer_id}/commit:
+    post:
+      $ref: "resources/sandboxes/sandboxes_files_upload_commit.yml"
+
+  /v2/sandboxes/{sandbox_id}/files/upload/{transfer_id}/part-upload-urls:
+    post:
+      $ref: "resources/sandboxes/sandboxes_files_upload_part_urls.yml"
 
   /v2/security/scans:
     get:
