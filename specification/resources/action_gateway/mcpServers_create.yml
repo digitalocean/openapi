@@ -7,8 +7,11 @@ description: >-
   and resolve only to public IP addresses. When `credentialRefSource` is `connection`, omit `oauth_client_id`,
   `oauth_client_secret`, `oauth_authorize_url`, and `oauth_token_url` to discover OAuth metadata and register
   a client automatically via OAuth Dynamic Client Registration (RFC 7591), or supply those fields for manual
-  setup. The number of servers per team is limited (10 by default); registering beyond it returns 429.
-  Returns 409 when `serverRef` is already in use.
+  setup. Automatic registration fails when the server's OAuth metadata cannot be discovered or its
+  authorization server cannot issue a compatible client; the error message says which, and the request can
+  be retried with the client fields supplied. The number of servers per team is limited (10 by default);
+  registering beyond it returns 429, as does automatic registration when OAuth metadata discovery or
+  client registration is rate limited. Returns 409 when `serverRef` is already in use.
 tags:
 - Action Gateway
 requestBody:
