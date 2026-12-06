@@ -1,0 +1,24 @@
+type: object
+description: The delivery status of a log export destination in one region.
+properties:
+  region:
+    type: string
+    maxLength: 32
+    description: The region slug.
+    example: nyc1
+  delivery_status:
+    $ref: 'log_export_delivery_status.yml'
+  error:
+    $ref: 'log_export_delivery_error.yml'
+  last_success_at:
+    type: string
+    format: date-time
+    description: The time of the last successful delivery, at 1-minute resolution.
+    example: '2026-11-20T10:15:00Z'
+  last_report_at:
+    type: string
+    format: date-time
+    description: >-
+      The time the region last reported for the destination. The region reports
+      while it exports to the destination, even with no logs to send.
+    example: '2026-11-20T10:16:00Z'

@@ -693,6 +693,17 @@ tags:
       An action object is returned. These objects hold the current status of the
       requested action.
 
+  - name: Sandboxes
+    description: |-
+      Sandboxes are isolated microVMs that run your code. By sending requests
+      to the `/v2/sandboxes` endpoints, you can create, list, retrieve, pause,
+      resume, fork, roll back, and delete sandboxes; start, list, signal,
+      write stdin to, and attach to commands inside a sandbox; start exec
+      sessions with streaming output, resize, and stdin; upload, download,
+      list, and manage files;
+      create, list, update, and delete team custom templates and poll their
+      builds; and create, list, retrieve, and delete sandbox snapshots.
+
   - name: Security
     description: |-
       Security endpoints for CSPM scans, scan findings, settings, and Secrets Manager.
@@ -894,6 +905,7 @@ x-tagGroups:
       - Reserved IPs
       - Reserved IPv6
       - Reserved IPv6 Actions
+      - Sandboxes
       - Security
       - Signals
       - Sizes
@@ -2214,6 +2226,48 @@ paths:
     delete:
       $ref: "resources/insights/insights_delete_dashboard.yml"
 
+  /v2/insights/log-export/destinations:
+    get:
+      $ref: "resources/insights/insights_list_logExportDestinations.yml"
+
+    post:
+      $ref: "resources/insights/insights_create_logExportDestination.yml"
+
+  /v2/insights/log-export/destinations/test:
+    post:
+      $ref: "resources/insights/insights_validate_logExportDestinationConfig.yml"
+
+  /v2/insights/log-export/destinations/{uuid}:
+    get:
+      $ref: "resources/insights/insights_get_logExportDestination.yml"
+
+    put:
+      $ref: "resources/insights/insights_update_logExportDestination.yml"
+
+    delete:
+      $ref: "resources/insights/insights_delete_logExportDestination.yml"
+
+  /v2/insights/log-export/destinations/{uuid}/test:
+    post:
+      $ref: "resources/insights/insights_validate_logExportDestination.yml"
+
+  /v2/insights/log-export/policies:
+    get:
+      $ref: "resources/insights/insights_list_logExportPolicies.yml"
+
+    post:
+      $ref: "resources/insights/insights_create_logExportPolicy.yml"
+
+  /v2/insights/log-export/policies/{uuid}:
+    get:
+      $ref: "resources/insights/insights_get_logExportPolicy.yml"
+
+    put:
+      $ref: "resources/insights/insights_update_logExportPolicy.yml"
+
+    delete:
+      $ref: "resources/insights/insights_delete_logExportPolicy.yml"
+
   /v2/insights/notification-channels:
     get:
       $ref: "resources/insights/insights_list_notificationChannels.yml"
@@ -3164,6 +3218,140 @@ paths:
   /v2/byoip_prefixes/{byoip_prefix_uuid}/ips:
     get:
       $ref: "resources/byoip_prefixes/byoip_prefix_list_resources.yml"
+
+
+  /v2/sandboxes:
+    get:
+      $ref: "resources/sandboxes/sandboxes_list.yml"
+
+    post:
+      $ref: "resources/sandboxes/sandboxes_create.yml"
+
+  /v2/sandboxes/templates:
+    get:
+      $ref: "resources/sandboxes/sandboxes_templates_list.yml"
+
+    post:
+      $ref: "resources/sandboxes/sandboxes_templates_create.yml"
+
+  /v2/sandboxes/templates/{template_id}:
+    get:
+      $ref: "resources/sandboxes/sandboxes_templates_get.yml"
+
+    put:
+      $ref: "resources/sandboxes/sandboxes_templates_update.yml"
+
+    delete:
+      $ref: "resources/sandboxes/sandboxes_templates_delete.yml"
+
+  /v2/sandboxes/templates/{template_id}/builds:
+    get:
+      $ref: "resources/sandboxes/sandboxes_templates_builds_list.yml"
+
+  /v2/sandboxes/templates/{template_id}/builds/{build_id}:
+    get:
+      $ref: "resources/sandboxes/sandboxes_templates_builds_get.yml"
+
+  /v2/sandboxes/snapshots:
+    get:
+      $ref: "resources/sandboxes/sandboxes_snapshots_list.yml"
+
+  /v2/sandboxes/snapshots/{snapshot_id}:
+    get:
+      $ref: "resources/sandboxes/sandboxes_snapshots_get.yml"
+
+    delete:
+      $ref: "resources/sandboxes/sandboxes_snapshots_delete.yml"
+
+  /v2/sandboxes/{sandbox_id}:
+    get:
+      $ref: "resources/sandboxes/sandboxes_get.yml"
+
+    delete:
+      $ref: "resources/sandboxes/sandboxes_delete.yml"
+
+  /v2/sandboxes/{sandbox_id}/pause:
+    post:
+      $ref: "resources/sandboxes/sandboxes_pause.yml"
+
+  /v2/sandboxes/{sandbox_id}/resume:
+    post:
+      $ref: "resources/sandboxes/sandboxes_resume.yml"
+
+  /v2/sandboxes/{sandbox_id}/fork:
+    post:
+      $ref: "resources/sandboxes/sandboxes_fork.yml"
+
+  /v2/sandboxes/{sandbox_id}/rollback:
+    post:
+      $ref: "resources/sandboxes/sandboxes_rollback.yml"
+
+  /v2/sandboxes/{sandbox_id}/snapshots:
+    post:
+      $ref: "resources/sandboxes/sandboxes_snapshots_create.yml"
+
+  /v2/sandboxes/{sandbox_id}/commands:
+    get:
+      $ref: "resources/sandboxes/sandboxes_commands_list.yml"
+
+    post:
+      $ref: "resources/sandboxes/sandboxes_commands_start.yml"
+
+  /v2/sandboxes/{sandbox_id}/commands/{pid}/signal:
+    post:
+      $ref: "resources/sandboxes/sandboxes_commands_signal.yml"
+
+  /v2/sandboxes/{sandbox_id}/commands/{pid}/stdin:
+    post:
+      $ref: "resources/sandboxes/sandboxes_commands_stdin.yml"
+
+  /v2/sandboxes/{sandbox_id}/commands/{pid}/stream:
+    get:
+      $ref: "resources/sandboxes/sandboxes_commands_attach.yml"
+
+  /v2/sandboxes/{sandbox_id}/exec:
+    post:
+      $ref: "resources/sandboxes/sandboxes_exec_start.yml"
+
+  /v2/sandboxes/{sandbox_id}/exec/{exec_id}/resize:
+    post:
+      $ref: "resources/sandboxes/sandboxes_exec_resize.yml"
+
+  /v2/sandboxes/{sandbox_id}/exec/{exec_id}/stdin:
+    post:
+      $ref: "resources/sandboxes/sandboxes_exec_stdin.yml"
+
+  /v2/sandboxes/{sandbox_id}/files/download:
+    get:
+      $ref: "resources/sandboxes/sandboxes_files_download.yml"
+
+  /v2/sandboxes/{sandbox_id}/files/exists:
+    get:
+      $ref: "resources/sandboxes/sandboxes_files_exists.yml"
+
+  /v2/sandboxes/{sandbox_id}/files/info:
+    get:
+      $ref: "resources/sandboxes/sandboxes_files_info.yml"
+
+  /v2/sandboxes/{sandbox_id}/files/list:
+    get:
+      $ref: "resources/sandboxes/sandboxes_files_list.yml"
+
+  /v2/sandboxes/{sandbox_id}/files/make-directory:
+    post:
+      $ref: "resources/sandboxes/sandboxes_files_make_directory.yml"
+
+  /v2/sandboxes/{sandbox_id}/files/move:
+    post:
+      $ref: "resources/sandboxes/sandboxes_files_move.yml"
+
+  /v2/sandboxes/{sandbox_id}/files/remove:
+    post:
+      $ref: "resources/sandboxes/sandboxes_files_remove.yml"
+
+  /v2/sandboxes/{sandbox_id}/files/upload:
+    post:
+      $ref: "resources/sandboxes/sandboxes_files_upload.yml"
 
   /v2/security/scans:
     get:

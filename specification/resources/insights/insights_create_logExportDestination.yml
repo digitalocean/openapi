@@ -1,0 +1,83 @@
+operationId: insights_create_logExportDestination
+
+summary: Create a Log Export Destination
+
+description: |
+  To create a log export destination, send a POST request to
+  `/v2/insights/log-export/destinations` with a `name` and an `endpoint`. A
+  destination is an OTLP/HTTP endpoint that receives exported logs; add a
+  log export policy to choose which logs are sent to it.
+
+  Header values marked `secret` are write-only. Subsequent reads never return
+  secret values; they report `secret_configured` instead.
+
+  Destination names and endpoints are unique within a team; reusing either
+  returns `409`. Reaching the team's destination limit returns `429` with
+  error `id` `log_export_destination_limit_reached`. Temporary header-
+  encryption failures return `503`.
+
+  The response status is `200` and the body contains the created destination.
+
+tags:
+  - Insights
+
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        $ref: 'models/log_export_destination_create_request.yml'
+      example:
+        name: Production OTLP collector
+        endpoint: https://otlp.example.com/otlp
+        headers:
+          - name: Authorization
+            value: Bearer example-token
+            secret: true
+          - name: X-Scope-OrgID
+            value: tenant-1
+        enabled: true
+
+responses:
+  '200':
+    $ref: 'responses/log_export_destination_response.yml'
+
+  '400':
+    $ref: '../../shared/responses/bad_request.yml'
+
+  '401':
+    $ref: '../../shared/responses/unauthorized.yml'
+
+  '409':
+    $ref: '../../shared/responses/conflict.yml'
+
+  '429':
+    $ref: '../../shared/responses/too_many_requests.yml'
+
+  '500':
+    $ref: '../../shared/responses/server_error.yml'
+
+  '503':
+    description: >-
+      Header encryption is temporarily unavailable. Retry the request.
+    headers:
+      ratelimit-limit:
+        $ref: '../../shared/headers.yml#/ratelimit-limit'
+      ratelimit-remaining:
+        $ref: '../../shared/headers.yml#/ratelimit-remaining'
+      ratelimit-reset:
+        $ref: '../../shared/headers.yml#/ratelimit-reset'
+    content:
+      application/json:
+        schema:
+          $ref: '../../shared/models/error.yml'
+
+  default:
+    $ref: '../../shared/responses/unexpected_error.yml'
+
+x-codeSamples:
+  - $ref: 'examples/curl/insights_create_logExportDestination.yml'
+
+security:
+  - bearer_auth:
+      - 'insights:create'

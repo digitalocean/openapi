@@ -1,0 +1,23 @@
+type: string
+description: |
+  The delivery state of a log export destination.
+
+  * `DELIVERY_STATUS_ACTIVE`: The last delivery succeeded.
+  * `DELIVERY_STATUS_ERROR`: Delivery is failing; see `error` for the reason.
+    It stays until a delivery in the region succeeds.
+  * `DELIVERY_STATUS_PENDING`: No delivery has been attempted in this region
+    yet. It stays pending until the first delivery.
+  * `DELIVERY_STATUS_STALE`: The region has not reported for the destination
+    recently, so its last reported state is no longer shown.
+  * `DELIVERY_STATUS_DISABLED`: The destination is disabled, or no region has
+    an enabled policy for it. Only returned as the overall destination status,
+    never for a single region.
+  * `DELIVERY_STATUS_UNSPECIFIED`: The status is not set.
+enum:
+  - DELIVERY_STATUS_UNSPECIFIED
+  - DELIVERY_STATUS_ACTIVE
+  - DELIVERY_STATUS_ERROR
+  - DELIVERY_STATUS_PENDING
+  - DELIVERY_STATUS_STALE
+  - DELIVERY_STATUS_DISABLED
+example: DELIVERY_STATUS_ACTIVE

@@ -1,0 +1,29 @@
+description: >-
+  The result of the test. A failed delivery is reported in the body (often
+  without a `success` key, with `error` set), not with an HTTP error status.
+  Treat a missing `success` as `false`.
+
+headers:
+  ratelimit-limit:
+    $ref: '../../../shared/headers.yml#/ratelimit-limit'
+  ratelimit-remaining:
+    $ref: '../../../shared/headers.yml#/ratelimit-remaining'
+  ratelimit-reset:
+    $ref: '../../../shared/headers.yml#/ratelimit-reset'
+
+content:
+  application/json:
+    schema:
+      $ref: '../models/log_export_test_result.yml'
+    examples:
+      success:
+        summary: The destination accepted the test payload
+        value:
+          success: true
+      failure:
+        summary: The destination rejected the test payload
+        value:
+          error:
+            code: ERROR_CODE_AUTHENTICATION_FAILED
+            http_status: 401
+            message: The destination rejected the credentials.
