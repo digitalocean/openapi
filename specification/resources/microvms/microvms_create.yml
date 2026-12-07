@@ -15,7 +15,8 @@ description: |
   `GET /v2/microvms/{microvm_id}` until `state` is `running`. A MicroVM created from a
   checkpoint is usually returned already `running`.
 
-  All settings are fixed at creation. There is no update endpoint.
+  Most settings are fixed at creation. To change the name, tags, or idle timeout
+  later, send a PATCH request to `/v2/microvms/{microvm_id}`.
 
 tags:
   - MicroVMs
