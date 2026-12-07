@@ -1,0 +1,8 @@
+lang: bash
+source: |-
+  curl -X PATCH \
+    -H "Content-Type: application/json" \
+    -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+    -d '{"name":"my-refactor-session","keep_warm":false}' \
+    "https://api.digitalocean.com/v2/harness-runtime/sessions/{session_id}"
+label: cURL (preferences)

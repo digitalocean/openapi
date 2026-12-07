@@ -947,7 +947,9 @@ session:
         User-assignable display name, unique per team among non-terminal sessions. Usable in place
         of session_id by clients (doctl / Console resolve it to the id via the ListSessions ?name=
         filter; the {session_id} path stays UUID-only). Supplied via the environment-spec metadata.name,
-        or auto-generated ("session-<agent-type>-<date-time>") when omitted.
+        or auto-generated ("session-<agent-type>-<date-time>") when omitted. Can be changed later
+        with PATCH /v2/harness-runtime/sessions/{session_id}, after which the old name no longer
+        resolves.
       example: demo-agent
     parent_session_id:
       type: string
@@ -994,14 +996,15 @@ session:
       type: boolean
       description: >-
         Session is exempt from idle auto-pause (manifest keep_warm, or the agent-kind default:
-        hermes sessions keep warm). It still accepts a manual pause. Omitted when false.
+        hermes sessions keep warm). It still accepts a manual pause. Can be turned on or off later
+        with PATCH /v2/harness-runtime/sessions/{session_id}. Omitted when false.
       example: false
     resume_on_topoff:
       type: boolean
       description: >-
         Session consents to being resumed automatically when the team's prepayment balance is
         restored after a low-balance pause. Defaults to false at create time; may be toggled later
-        via PATCH /v2/harness-runtime/sessions/{session_id} (resume_on_topoff only). Only a session paused
+        via PATCH /v2/harness-runtime/sessions/{session_id}. Only a session paused
         with reason low_balance whose latest run did not complete is ever resumed automatically - a
         session the customer paused themselves, or one that idled out, stays paused regardless. Not
         an environment-spec field, and forks do not inherit it. Omitted when false.
@@ -2175,6 +2178,31 @@ patch_session_request:
       description: >-
         Whether this session resumes automatically after it is paused for low balance and your
         team's prepaid balance is topped up. Applies to this session only. Can't be combined with
+        `manifest_yaml`.
+      example: false
+    name:
+      type: string
+      minLength: 1
+      maxLength: 64
+      description: >-
+        A new name for the session. Use 1 to 64 letters, digits, `-`, `.`, and `_`, starting and
+        ending with a letter or a digit, and not in the form of a UUID (`400` otherwise). The name
+        must be unique among your team's live sessions (`409` otherwise), and it can't be emptied.
+        You can rename a session in any state except destroyed, failed, or being destroyed. The new
+        name takes effect at once, so `GET /v2/harness-runtime/sessions?name=` finds the session
+        under the new name only. The agent config the session was created from keeps its own name.
+        Renaming must be enabled for your team (`403` otherwise). Can't be combined with
+        `manifest_yaml`.
+      example: my-refactor-session
+    keep_warm:
+      type: boolean
+      description: >-
+        Whether the session is exempt from idle auto-pause, replacing the value set when the session
+        was created. Setting it to `true` doesn't resume a paused session and doesn't stop a pause
+        that is already running; setting it to `false` starts a full idle timeout from the time of
+        the request, and a running agent turn still defers the pause. Returns `409` when the session
+        has `idle_timeout_seconds` set. A fork of the session inherits the current value. Changing
+        `keep_warm` must be enabled for your team (`403` otherwise). Can't be combined with
         `manifest_yaml`.
       example: false
     manifest_yaml:
