@@ -31,10 +31,7 @@ properties:
     example: https://0192f3a4-7b3c-7def-8234-567890abcdef.nyc3.sandbox.ondigitalocean.com
 
   state:
-    allOf:
-      - $ref: 'ingress_url_state.yml'
-    description: The publish state of the URL.
-    readOnly: true
+    $ref: 'ingress_url_state.yml'
 
   created_at:
     type: string
