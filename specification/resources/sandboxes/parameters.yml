@@ -7,6 +7,20 @@ sandbox_id:
     type: string
   example: 01a0ef1a-d873-793d-ae6a-5dd6239be62a
 
+ingress_port:
+  in: query
+  name: port
+  required: true
+  description: >-
+    The sandbox port to publish. Must be one of the sandbox's `ingress_ports`.
+  schema:
+    type: integer
+    format: int64
+    minimum: 1024
+    maximum: 65535
+    example: 8080
+  example: 8080
+
 page_size:
   in: query
   name: page_size

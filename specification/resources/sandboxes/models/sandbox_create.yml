@@ -54,3 +54,23 @@ properties:
       must be `WORKSPACE_STATE_AVAILABLE`. Create one with
       `POST /v2/sandboxes/workspaces`.
     example: 44444444-5555-4666-8777-888888888888
+
+  ingress_ports:
+    type: array
+    description: >-
+      Optional. Guest ports the sandbox may publish as preview URLs (see
+      `GET /v2/sandboxes/{sandbox_id}/ingress`). Empty or omitted takes the
+      default preview ports (8642, 8080, 9090, 8000, 9000); a non-empty list
+      replaces them. At most 5, each 1024–65535, no duplicates. Ports the
+      platform uses inside the sandbox (4317, 4318, 8443, 9100, 9101, 9119,
+      18000, 49983, 50051) are refused. Fixed for the life of the sandbox.
+      The `openhands` template publishes none.
+    maxItems: 5
+    items:
+      type: integer
+      format: int64
+      minimum: 1024
+      maximum: 65535
+    example:
+      - 8080
+      - 3000

@@ -1,0 +1,14 @@
+type: string
+description: >-
+  The publish state of a preview URL. There is no failed state: the platform
+  retries until the URL is ready.
+
+  - `INGRESS_URL_STATE_PENDING`: The URL is being published and does not serve
+    requests yet.
+  - `INGRESS_URL_STATE_READY`: The URL serves requests.
+enum:
+  - INGRESS_URL_STATE_UNSPECIFIED
+  - INGRESS_URL_STATE_PENDING
+  - INGRESS_URL_STATE_READY
+default: INGRESS_URL_STATE_UNSPECIFIED
+example: INGRESS_URL_STATE_READY
