@@ -1,0 +1,44 @@
+type: object
+
+description: An HTTPS preview URL for one port of a sandbox.
+
+properties:
+  ingress_url_id:
+    type: string
+    description: The ID of the preview URL.
+    readOnly: true
+    example: 3f2a1b0c-9d8e-7f6a-5b4c-3d2e1f0a9b8c
+
+  sandbox_id:
+    type: string
+    description: The ID of the sandbox the URL routes to.
+    readOnly: true
+    example: 01a0ef1a-d873-793d-ae6a-5dd6239be62a
+
+  port:
+    type: integer
+    format: int64
+    description: The sandbox port the URL routes to.
+    readOnly: true
+    example: 8080
+
+  url:
+    type: string
+    description: >-
+      The URL, for example
+      `https://0192f3a4-7b3c-7def-8234-567890abcdef.nyc3.sandbox.ondigitalocean.com`.
+    readOnly: true
+    example: https://0192f3a4-7b3c-7def-8234-567890abcdef.nyc3.sandbox.ondigitalocean.com
+
+  state:
+    allOf:
+      - $ref: 'ingress_url_state.yml'
+    description: The publish state of the URL.
+    readOnly: true
+
+  created_at:
+    type: string
+    format: date-time
+    description: The time the URL was created.
+    readOnly: true
+    example: "2026-12-07T12:00:00Z"

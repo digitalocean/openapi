@@ -702,9 +702,10 @@ tags:
       sessions with streaming output, resize, and stdin; upload, download,
       list, and manage files;
       create, list, update, and delete team custom templates and poll their
-      builds; create, list, retrieve, and delete sandbox snapshots; and create,
+      builds; create, list, retrieve, and delete sandbox snapshots; create,
       list, retrieve, and delete persistent workspaces that outlive any one
-      sandbox and attach to a sandbox on create.
+      sandbox and attach to a sandbox on create; and retrieve HTTPS preview
+      URLs for guest ports published on create (`ingress_ports`).
 
   - name: Security
     description: |-
@@ -3285,6 +3286,10 @@ paths:
 
     delete:
       $ref: "resources/sandboxes/sandboxes_delete.yml"
+
+  /v2/sandboxes/{sandbox_id}/ingress:
+    get:
+      $ref: "resources/sandboxes/sandboxes_get_ingress.yml"
 
   /v2/sandboxes/{sandbox_id}/pause:
     post:
