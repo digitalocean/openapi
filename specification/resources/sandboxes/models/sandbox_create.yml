@@ -40,7 +40,8 @@ properties:
     description: >-
       Start the sandbox from a `COMPLETE` snapshot of your team (see the
       sandbox snapshot endpoints). The sandbox resumes the captured memory and
-      boot disk. `size_slug` must match the snapshot's source sandbox.
+      boot disk. `template` and `size_slug` must match the snapshot's source
+      sandbox.
       `env_vars` must be empty: the snapshot keeps its environment.
     example: 0192d8f5-3c1e-7b4a-9d2e-5a6f7c8b9e10
 
