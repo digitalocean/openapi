@@ -1011,9 +1011,11 @@ session:
       description: >-
         Why this session is paused. Present only when status is SESSION_STATUS_PAUSED; omitted
         otherwise. Known values: manual (the customer paused the session), idle (inactivity
-        auto-pause), zero_balance (prepay gate; stored rows may still say low_balance), trigger
-        (a reuse trigger paused the session after a firing). Clients should treat an unrecognized
-        value as an opaque reason string.
+        auto-pause), zero_balance (prepay gate; stored rows may still say low_balance),
+        low_credit_balance (the account's credit balance fell to or below the low-balance
+        threshold; a new input or approval resumes the session), trigger (a reuse trigger paused
+        the session after a firing). Clients should treat an unrecognized value as an opaque
+        reason string.
       example: manual
     idle_timeout_seconds:
       type: integer
