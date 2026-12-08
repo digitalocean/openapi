@@ -9,7 +9,11 @@ description: |
   delete it like any snapshot, and deleting it does not affect the forks. A
   fork request that starts no sandbox leaves no snapshot.
 
-  Retries create new forks: there is no idempotency key. `count` is 1 to 4.
+  Without an `Idempotency-Key`, a retry creates new forks. With one, a retry
+  within 24 hours with the same key and body returns the forks the first
+  request started, with the same `201`; a fork deleted since then is an
+  `error` entry in its position. If every fork was deleted, the retry forks
+  again. `count` is 1 to 4.
   The response is `201` when at least one fork started; a fork that failed to
   start is an `error` entry in its position in `forks`.
 
@@ -22,6 +26,7 @@ tags:
 
 parameters:
   - $ref: 'parameters.yml#/sandbox_id'
+  - $ref: 'parameters.yml#/idempotency_key'
 
 requestBody:
   required: true
@@ -69,7 +74,9 @@ responses:
     description: >-
       The sandbox cannot be forked in its current state: it is not ready or
       paused, is locked, has a workspace, or its network cannot be copied to
-      the forks.
+      the forks. Or (`idempotency_in_progress`) the first request with this
+      `Idempotency-Key` is still running: retry in a moment with the same key
+      and body.
     headers:
       ratelimit-limit:
         $ref: '../../shared/headers.yml#/ratelimit-limit'
@@ -85,6 +92,9 @@ responses:
           id: conflict
           message: The sandbox cannot be forked in its current state.
           request_id: 4851a473-1621-42ea-b2f9-5071c0ea8414
+
+  '422':
+    $ref: 'responses/errors.yml#/idempotency_key_reused'
 
   '429':
     $ref: 'responses/errors.yml#/too_many_requests_team_limit'
