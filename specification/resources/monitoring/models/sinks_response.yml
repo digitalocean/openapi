@@ -3,7 +3,7 @@ required:
   - urn
 properties:
   destination:
-    $ref: '../models/destination.yml'
+    $ref: '../models/destination_omit_credentials.yml'
   resources:
     type: array
     description: "List of resources identified by their URNs."
