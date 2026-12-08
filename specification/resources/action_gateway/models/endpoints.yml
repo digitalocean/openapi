@@ -376,12 +376,12 @@ endpoint_create:
     insights:
       $ref: '#/endpoint_insights'
     owning_user_id:
+      type: string
+      format: uuid
       description: >-
         Account UUID of the active team member who will own the endpoint.
         Defaults to the caller. Creating for another member requires
         action_gateway:admin; an invalid or inactive team member returns 400.
-      allOf:
-        - $ref: '#/owning_user_id'
     is_default:
       type: boolean
       description: >-
