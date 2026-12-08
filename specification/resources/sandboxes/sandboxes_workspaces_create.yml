@@ -8,8 +8,16 @@ description: |
   `201 Created`, with `Location` set to the new workspace. Attach it to a
   sandbox by passing its ID as `workspace_id` when you create the sandbox.
 
+  To make retries safe, send an `Idempotency-Key`. Within 24 hours, a retry
+  with the same key and body returns the workspace the first request created,
+  with the same `201`. If that workspace was deleted, the retry creates a new
+  one.
+
 tags:
   - Sandboxes
+
+parameters:
+  - $ref: 'parameters.yml#/idempotency_key'
 
 requestBody:
   required: true
@@ -48,10 +56,10 @@ responses:
     $ref: 'responses/errors.yml#/forbidden'
 
   '409':
-    $ref: 'responses/errors.yml#/conflict'
+    $ref: 'responses/errors.yml#/conflict_or_idempotency_in_progress'
 
   '422':
-    $ref: 'responses/errors.yml#/unprocessable_entity'
+    $ref: 'responses/errors.yml#/unprocessable_entity_or_idempotency_key_reused'
 
   '429':
     $ref: '../../shared/responses/too_many_requests.yml'

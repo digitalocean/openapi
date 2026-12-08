@@ -9,11 +9,16 @@ description: |
   current ones. Running commands end and in-flight file transfers are
   cancelled. A sandbox with a workspace cannot be rolled back.
 
+  To make retries safe, send an `Idempotency-Key`. Within 24 hours, a retry
+  with the same key and body returns the rolled-back sandbox instead of
+  rolling it back again.
+
 tags:
   - Sandboxes
 
 parameters:
   - $ref: 'parameters.yml#/sandbox_id'
+  - $ref: 'parameters.yml#/idempotency_key'
 
 requestBody:
   required: true
@@ -75,7 +80,10 @@ responses:
           request_id: 4851a473-1621-42ea-b2f9-5071c0ea8414
 
   '409':
-    description: Another operation on the sandbox is in progress. Retry after it completes.
+    description: >-
+      Another operation on the sandbox is in progress, or
+      (`idempotency_in_progress`) the first request with this
+      `Idempotency-Key` is still running. Retry after it completes.
     headers:
       ratelimit-limit:
         $ref: '../../shared/headers.yml#/ratelimit-limit'
@@ -91,6 +99,9 @@ responses:
           id: conflict
           message: Another operation on the sandbox is in progress.
           request_id: 4851a473-1621-42ea-b2f9-5071c0ea8414
+
+  '422':
+    $ref: 'responses/errors.yml#/idempotency_key_reused'
 
   '429':
     $ref: '../../shared/responses/too_many_requests.yml'
