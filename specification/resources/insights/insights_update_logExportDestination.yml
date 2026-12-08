@@ -1,0 +1,86 @@
+operationId: insights_update_logExportDestination
+
+summary: Update a Log Export Destination
+
+description: |
+  To update a log export destination, send a PUT request to
+  `/v2/insights/log-export/destinations/{uuid}`.
+
+  Omitted `name`, `endpoint`, and `enabled` keep their stored values.
+
+  `headers` always replaces the stored list. A null, omitted, or empty
+  `headers` value clears every header, including secrets. On every update that
+  should keep headers, send the full list again. To keep a secret header,
+  include it with its `name` and `secret` set to `true` and omit `value`.
+
+  Changing the name or endpoint to one already used by another destination in
+  your team returns `409`. A concurrent header update may also return `409`
+  (retry). Temporary header-encryption failures return `503`.
+
+tags:
+  - Insights
+
+parameters:
+  - $ref: 'parameters.yml#/log_export_destination_uuid'
+
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        $ref: 'models/log_export_destination_update_request.yml'
+      example:
+        name: Production OTLP collector
+        enabled: true
+        headers:
+          - name: Authorization
+            secret: true
+          - name: X-Scope-OrgID
+            value: tenant-2
+
+responses:
+  '200':
+    $ref: 'responses/log_export_destination_response.yml'
+
+  '400':
+    $ref: '../../shared/responses/bad_request.yml'
+
+  '401':
+    $ref: '../../shared/responses/unauthorized.yml'
+
+  '404':
+    $ref: '../../shared/responses/not_found.yml'
+
+  '409':
+    $ref: '../../shared/responses/conflict.yml'
+
+  '429':
+    $ref: '../../shared/responses/too_many_requests.yml'
+
+  '500':
+    $ref: '../../shared/responses/server_error.yml'
+
+  '503':
+    description: >-
+      Header encryption is temporarily unavailable. Retry the request.
+    headers:
+      ratelimit-limit:
+        $ref: '../../shared/headers.yml#/ratelimit-limit'
+      ratelimit-remaining:
+        $ref: '../../shared/headers.yml#/ratelimit-remaining'
+      ratelimit-reset:
+        $ref: '../../shared/headers.yml#/ratelimit-reset'
+    content:
+      application/json:
+        schema:
+          $ref: '../../shared/models/error.yml'
+
+  default:
+    $ref: '../../shared/responses/unexpected_error.yml'
+
+x-codeSamples:
+  - $ref: 'examples/curl/insights_update_logExportDestination.yml'
+
+security:
+  - bearer_auth:
+      - 'insights:update'

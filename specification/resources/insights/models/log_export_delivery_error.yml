@@ -1,0 +1,18 @@
+type: object
+description: Describes why delivery to a log export destination failed.
+properties:
+  code:
+    $ref: 'log_export_error_code.yml'
+  http_status:
+    type: integer
+    format: int32
+    description: >-
+      The HTTP status the destination returned. Absent or `0` when no
+      response arrived. The gateway may omit `0`.
+    example: 401
+  message:
+    type: string
+    description: >-
+      A fixed message for the error code. The destination's response body is
+      never exposed.
+    example: The destination rejected the credentials.

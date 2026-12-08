@@ -1,0 +1,77 @@
+type: object
+
+description: The body of a create-sandbox request.
+
+required:
+  - template
+  - size_slug
+
+properties:
+  template:
+    type: string
+    description: The name of the template to create the sandbox from.
+    example: base
+
+  size_slug:
+    type: string
+    description: The size of the sandbox, as a size slug. It must be an enabled size.
+    example: s-1vcpu-2gb
+
+  allow_internet_access:
+    type: boolean
+    description: >-
+      Let the sandbox reach the internet. When unset or true and `network` is
+      omitted, egress is unrestricted. When false and `network` is omitted, the
+      sandbox can reach only the platform file-transfer host. It cannot be false
+      when `network.allow_hosts`, `network.allow_ips`, or `network.vpc_uuid` is
+      set.
+    example: true
+
+  env_vars:
+    type: object
+    additionalProperties:
+      type: string
+    description: Environment variables for the sandbox. The values are secrets.
+    example:
+      MY_KEY: my-value
+
+  restore_from_snapshot_id:
+    type: string
+    description: >-
+      Start the sandbox from a `COMPLETE` snapshot of your team (see the
+      sandbox snapshot endpoints). The sandbox resumes the captured memory and
+      boot disk. `template` and `size_slug` must match the snapshot's source
+      sandbox.
+      `env_vars` must be empty: the snapshot keeps its environment.
+    example: 0192d8f5-3c1e-7b4a-9d2e-5a6f7c8b9e10
+
+  network:
+    $ref: 'sandbox_network.yml'
+
+  workspace_id:
+    type: string
+    description: >-
+      The ID of a persistent workspace to attach to the sandbox. The workspace
+      must be `WORKSPACE_STATE_AVAILABLE`. Create one with
+      `POST /v2/sandboxes/workspaces`.
+    example: 44444444-5555-4666-8777-888888888888
+
+  ingress_ports:
+    type: array
+    description: >-
+      Optional. Guest ports the sandbox may publish as preview URLs (see
+      `GET /v2/sandboxes/{sandbox_id}/ingress`). Empty or omitted takes the
+      default preview ports (8642, 8080, 9090, 8000, 9000); a non-empty list
+      replaces them. At most 5, each 1024–65535, no duplicates. Ports the
+      platform uses inside the sandbox (4317, 4318, 8443, 9100, 9101, 9119,
+      18000, 49983, 50051) are refused. Fixed for the life of the sandbox.
+      The `openhands` template publishes none.
+    maxItems: 5
+    items:
+      type: integer
+      format: int64
+      minimum: 1024
+      maximum: 65535
+    example:
+      - 8080
+      - 3000

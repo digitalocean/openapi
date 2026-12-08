@@ -1,0 +1,42 @@
+type: object
+
+description: >-
+  A sandbox that a fork started. It is shown once, when the fork starts. Read
+  the sandbox itself with retrieve a sandbox.
+
+required:
+  - sandbox_id
+  - state
+  - snapshot_id
+
+properties:
+  sandbox_id:
+    type: string
+    readOnly: true
+    description: The ID of the new sandbox.
+    example: 02b1f02b-e984-7a4e-bf7b-6ee7340cf73b
+
+  state:
+    $ref: 'sandbox_state.yml'
+
+  size_slug:
+    type: string
+    readOnly: true
+    description: The size of the new sandbox, as a size slug.
+    example: s-1vcpu-2gb
+
+  created_at:
+    type: string
+    format: date-time
+    readOnly: true
+    description: The time the new sandbox was created, in ISO 8601 format.
+    example: "2026-11-20T12:00:00Z"
+
+  snapshot_id:
+    type: string
+    readOnly: true
+    description: >-
+      The snapshot every fork of this request started from. You own it: it
+      counts against your snapshot quota until you delete it like any
+      snapshot, and deleting it does not affect the forks.
+    example: 33333333-4444-4555-8666-777777777777

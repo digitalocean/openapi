@@ -1,15 +1,282 @@
 operationId: harness_update_session
-summary: PatchSession updates an existing session (session-scoped settings or live config).
-description: >-
-  Partial update of an existing session. Send exactly one of: `resume_on_topoff` (session-scoped
-  consent), or `manifest_yaml` (live config update of `tools`, `env` and `secrets`). The two cannot be
-  combined, and `{}` is 400. With `manifest_yaml`, absent sections are untouched; `model` and
-  `permissions` return 501. A config update that changes something returns 202 with outcome ACCEPTED and
-  the session in SESSION_STATUS_UPDATING (update state APPLYING): poll GET on the session every 2-5
-  seconds until the status leaves UPDATING, then read `session.update` (APPLIED, APPLIED_RESTARTED or
-  FAILED). A tools-only update usually finishes in seconds; env and secret changes restart the agent and
-  can take about two minutes. A manifest that changes nothing returns 200 with outcome UNCHANGED.
-  Terminal sessions (DESTROYED, FAILED) cannot be patched.
+summary: Update a session's settings.
+description: |-
+  Updates the settings of an existing session. Changes apply to this session only; the agent
+  config the session was created from is not modified.
+
+  Each request makes one of two kinds of update, and the two can't be combined:
+
+  - **Session preferences**: set `name`, `keep_warm`, or `resume_on_topoff`, in any combination.
+    Applied immediately; returns `200`.
+  - **Session settings**: set `manifest_yaml` to a partial manifest that holds only the sections
+    to change. Applied in the background; returns `202`.
+
+  An empty body (`{}`) returns `400`.
+
+  ### Renaming a session
+
+  `name` renames the session. The name must be unique among your team's live sessions, and the
+  rename takes effect at once: `GET /v2/harness-runtime/sessions?name=` finds the session under
+  the new name only, and the old name is free for another session. Everything else keeps the name
+  the session was created with: the agent config, the billing records of the session, and the
+  `X-Session-Name` header the sandbox sends on outbound requests.
+
+  ### Keeping a session warm
+
+  `keep_warm` turns the session's exemption from idle auto-pause on or off, whatever the manifest
+  or the agent set when the session was created. Setting it to `false` starts a full idle timeout
+  from the time of the request, so the session pauses after that much inactivity. Setting it to
+  `true` stops the next auto-pause, but it doesn't resume a session that is already paused (use
+  `POST /v2/harness-runtime/sessions/{session_id}/resume`) and doesn't stop a pause that is
+  already running. A session with `idle_timeout_seconds` set can't be made warm (`409`), the same
+  as at creation. A fork of the session inherits the current value.
+
+  Renaming a session and changing `keep_warm` must be enabled for your team (`403` otherwise).
+
+  ### Updatable session settings
+
+  | Section | What it changes | Agent restart |
+  | --- | --- | --- |
+  | `tools` | The session's Action Gateway tools (`do.actions` entries). Custom MCP servers too, where the session's `mutability.custom_tools` is `true`. | No (LangGraph: yes). A custom MCP server change: when it alters the agent's environment |
+  | `env` | Environment variables (name and value). | Yes |
+  | `env.HARNESS_INFERENCE_MODEL` | The model, for sessions that use DigitalOcean Serverless Inference. | Yes |
+  | `env.MODEL`, `env.OPENAI_MODEL`, `env.ANTHROPIC_MODEL` | The model, for sessions that use their own OpenAI-compatible or Anthropic endpoint. | Yes |
+  | `secrets` | Plain secrets (name and value). | Yes |
+  | `secrets` (URL-bound) | URL-bound secrets: value, `url`, and `scheme`. | No |
+  | `secrets` (OAuth) | The provider connection an OAuth secret uses (`actor`). | Yes |
+  | `egress` | The hosts and IP addresses the session can reach (`allow_hosts` and `allow_ips`). | No |
+  | `permissions` | The permission policy: the default action and the full rules list. What can change depends on the agent; see below. | No (LangGraph: yes for `do.actions` rules or `default`) |
+  | `skills` | The full list of inline skills. Supported on `claude-code`, `codex`, and `opencode`; see below. | No |
+
+  Sections you omit are not changed. Each section you include replaces that section in full; see
+  `manifest_yaml` for the exact rules.
+
+  ### Changing the model
+
+  You change a session's model through `env`; a top-level `model` section returns `400`. The key
+  to set depends on the model endpoint the session was created with:
+
+  | Session created with | Model endpoint | `env` key that sets the model |
+  | --- | --- | --- |
+  | `HARNESS_INFERENCE_MODEL`, and none of the keys below | DigitalOcean Serverless Inference | `HARNESS_INFERENCE_MODEL` |
+  | `OPENAI_BASE_URL` | Your OpenAI-compatible endpoint | `MODEL`, or `OPENAI_MODEL` |
+  | `ANTHROPIC_BASE_URL`, or an `ANTHROPIC_API_KEY` secret | Your Anthropic endpoint, or the Anthropic API | `ANTHROPIC_MODEL`, or `MODEL` |
+
+  A session keeps the model endpoint it was created with. Its provider and base URL can't be
+  changed (`422`). The provider API key (`OPENAI_API_KEY` or `ANTHROPIC_API_KEY`) can be rotated
+  but not added, removed, or moved to another URL or scheme (`422`). See `manifest_yaml` for the
+  rules.
+
+  The following can't be changed on an existing session: the egress VPC (`vpc_uuid` and
+  `subnet_uuid`, `422`) and platform-managed model keys. To use a different VPC, create a new
+  session.
+
+  ### Custom MCP servers
+
+  A custom MCP server (`name` and `url`) in `tools` can be added, modified, or removed on a running
+  session only where the session's `mutability.custom_tools` is `true`, and `mutability.tools` is
+  `true` too. Read `mutability` from the session (`GET /v2/agents/sessions/{session_id}`). Where
+  `custom_tools` is `false`, the request returns `409` and the message ends with
+  `(update_unsupported)`. The flag is `false` for every agent until its custom-server update is
+  supported, and a session created before an agent was enabled keeps reading `false`; create a new
+  session to change its custom MCP servers.
+
+  Include the session's other custom MCP servers exactly as they are, because `tools` replaces the
+  whole list. The agent restarts when the change alters its environment (a server added, removed or
+  moved, or a changed credential), and the update then ends `APPLIED_RESTARTED`. A change that
+  doesn't, such as editing the `tools` allowlist of an existing server, ends `APPLIED`.
+
+  A server with `auth` that is added, moved to another `url`, or given another secret slot must carry
+  its credential in the same request, so a credential never goes to a destination the request did
+  not name. Either send the secret's value in `secrets` (a plain secret), or use a URL-bound secret
+  whose `url` covers the server's URL: the same host, a path prefix of the server's path, and the
+  default port. A URL-bound secret needs that coverage even when you send its value. Otherwise the
+  request returns `400`. A server whose `url` differs only in the case of the scheme or host is the
+  same server. A new server host under an egress allowlist also needs `mutability.egress` to be
+  `true`.
+
+  ### Switching an OAuth connection
+
+  An OAuth secret that names a provider connection with `actor` can move to another connection of
+  the same provider while the session runs. `actor` is the connection's `user_id`; see
+  [`GET /v2/harness-runtime/auth/{provider}/connections`](#operation/harness_list_provider_connections).
+  Send the secret with `source`, `provider`, and the new `actor`, and keep every other secret as
+  `{}`. Leaving out `provider` or `actor` returns `400`. See `manifest_yaml` for an example.
+
+  The platform first checks that you can use the new connection: it must be active and owned by
+  you. Another team member's connection returns `400`, even when it is active. Switching back to
+  the connection the agent config names skips this check, so any team member can do it. If the
+  platform can't reach its connection service to check, the request returns `503`; retry it. The
+  platform then gives the session that connection's token and restarts the agent, so the next
+  `git` operation uses the new connection. Sending the connection the secret already uses returns
+  `200` with `outcome` set to `UNCHANGED`.
+
+  The switch applies to this session only:
+
+  - New sessions from the same agent config still start on the connection the config names.
+  - A rollback, or a fork from a checkpoint, uses the connection the session had when the
+    checkpoint was taken.
+  - The switch changes only the token in the session. Action Gateway tools (`do.actions` entries)
+    keep using the connection Action Gateway picks for the session, so `git` and those tools can
+    act as different accounts.
+  - A token the agent already read stays valid with the provider until the old connection is
+    revoked.
+
+  Switching OAuth connections must be enabled for your team (`403` otherwise). The following
+  still require a new session (`422`): adding or removing an OAuth secret, changing its provider,
+  and switching an OAuth secret that was created without `actor`.
+
+  ### URL-bound secrets and egress
+
+  URL-bound secret and `egress` changes take effect on the session's next outbound connection.
+  An update that changes only URL-bound secrets and `egress` doesn't restart the agent and ends in
+  `APPLIED`. Connections that are already open stay open, including connections to a host that
+  the update removed.
+
+  These updates have the following additional requirements:
+
+  - URL-bound secret and egress updates must be enabled for your team. Otherwise, the request
+    returns `403`.
+  - The session must have been created with a URL-bound secret or an egress allowlist. A session
+    created with unrestricted egress and no URL-bound secrets can't gain either one: the update
+    ends in `FAILED` with `error` set to `requires_new_session`.
+  - Changing `egress`, or adding a URL-bound secret for a host the session can't reach yet,
+    requires that the session's agent runtime supports egress updates. Sessions created before
+    egress updates were available don't support them (`409`).
+
+  See `manifest_yaml` for the format of each change.
+
+  ### Changing permissions
+
+  `permissions` replaces the whole policy: `default` and the full `rules` list. A rule you leave
+  out is removed. Use the same fields as when you create the session. `permissions: {}` removes
+  the policy, so the agent goes back to its built-in default, as long as every rule it removes is
+  one the agent can change (see below). `permissions: null` returns `400`.
+
+  Rules are checked in the order you list them, and the last rule that matches wins. The order is
+  part of the policy, so moving a rule counts as a change and is applied like any other.
+
+  The agent is not restarted; the new rules apply from its next tool call once the update is
+  `APPLIED`. On `langgraph`, a change to `do.actions/<tool>` rules or `default` restarts the
+  agent, as a `tools` change does.
+
+  Only sessions created after live permissions updates were released can change `permissions`.
+  An older session returns `409`; create a new session instead.
+
+  What can change depends on the session's agent:
+
+  - `claude-code`, `opencode`: `default` and `bash`, `file.read`, `file.write`, `mcp`, and
+    `do.actions/<tool>` rules, with `allow`, `ask`, or `deny`.
+  - `openhands`: `default` and `bash`, `file.read`, `file.write`, and `web.fetch` rules. Not
+    `mcp` or `do.actions/<tool>` rules. While the session uses `do.actions` tools, `default`
+    can't change: the change would move the session to a new Action Gateway endpoint, which
+    `openhands` can't pick up while running.
+  - `codex`: `default` and `bash` and `do.actions/<tool>` rules, with `allow`, `ask`, or `deny`.
+    Not `file.read`, `file.write`, `web.fetch`, or `mcp` rules.
+  - `hermes`, `langgraph`: `do.actions/<tool>` rules with `allow` or `deny`, and `default` set to
+    `allow` or `deny`. Not `ask`, and no other rule types.
+  - `crewai`, `cursor`, and any other agent: nothing.
+
+  `permissions.filesystem` and `permissions.network` can't be changed on any agent. If your
+  `permissions` section leaves them out, the session keeps the ones it has; if it sets them to
+  something different, the request returns `409`.
+
+  Only the differences from the current policy are checked: rules you add, remove, change, or
+  move, and a changed `default`. Rules you keep as they are never cause a refusal. A removed rule
+  is checked like an added one, so a rule of a type the agent can't change can't be removed
+  either: every `permissions` section you send has to keep it, and `permissions: {}` returns
+  `409` while the policy has one. For example, `{}` returns `409` on a `codex` session with a
+  `file.read` rule, or on a `hermes` session with a `bash` rule.
+
+  If any change can't be applied on the session's agent, the request returns `409` and nothing is
+  applied, including changes to other sections. The error message names the unsupported changes
+  and what the agent can change. Remove them and send the update again. For example:
+
+  ```
+  permissions can't change live on hermes for: bash rule "rm -rf *" (only do.actions allow/deny rules and an allow or deny default action can change on this agent). Remove these changes and send the update again (update_unsupported)
+  ```
+
+  If the agent itself refuses a change after the request is accepted, the update ends `FAILED`
+  with `session.update.reverted` set to `true`, and `session.update.detail` says to remove the
+  permission changes the agent can't take and send the update again.
+
+  ### Changing skills
+
+  `skills` replaces the session's whole list of inline skills. Send every skill the session
+  should keep, with the same fields as when you create the session: `name`, `description`,
+  `instructions`, and optionally `license`, `metadata`, and `allowed_tools`. A skill you leave
+  out is removed. `skills: []` removes every skill, and `skills: null` returns `400`. The list is
+  checked with the same rules and limits as at session creation: at most 32 skills, and at most
+  512 KiB for all skills together (`400` otherwise). `manifest_yaml` itself can be at most 1 MiB
+  and the request body at most 2 MiB (`413` otherwise). The same skills in a different order are
+  not a change.
+
+  The agent is not restarted, so the conversation continues. The agent reloads its skills, and
+  the new list is in use once the update is `APPLIED`. `session.update.changes.skills` names the
+  skills added, removed, or changed, never their content.
+
+  Changing `skills` is supported on `claude-code`, `codex`, and `opencode` sessions. On any other
+  agent, or on a session created before live updates were available, a manifest with a `skills`
+  section returns `409`, even if the list matches the session's skills. Changing `skills` must be
+  enabled for your team (see Requirements below).
+
+  If the agent refuses the new skills after the request is accepted, the update ends `FAILED`
+  with `error` set to `update_failed` and `session.update.reverted` set to `true`, and the
+  session keeps its previous skills. This happens when a skill has the same name as one the
+  session's repository already provides: rename the skill and send the update again on the same
+  session. Only when the session's agent can't reload skills while it runs does the update end
+  with `error` set to `requires_new_session`. If the same update also changes
+  `permissions`, the platform can't tell which of the two the agent refused: the update ends
+  `FAILED` with `error` set to `update_failed`, and sending the `permissions` and `skills` changes
+  as separate updates shows which one the agent can't take.
+
+  ### Tracking an update
+
+  1. A request that changes the session settings returns `202` with `outcome` set to `ACCEPTED`.
+     The session status becomes `SESSION_STATUS_UPDATING`.
+  2. Poll [`GET /v2/harness-runtime/sessions/{session_id}`](#operation/harness_get_session)
+     every 2 to 5 seconds until the status is `SESSION_STATUS_READY`, or `SESSION_STATUS_PAUSED`
+     if the session was paused when you sent the update. The session returns to that status
+     whether the update succeeded or failed.
+  3. Read `session.update.state`:
+     - `APPLIED`: the update is live.
+     - `APPLIED_RESTARTED`: the update is live and the agent was restarted to apply it.
+     - `FAILED`: the update did not take effect. `session.update.detail` explains why, and
+       `session.update.reverted` is `true` if the previous settings were restored.
+
+  Tool, URL-bound secret, `egress`, `permissions`, and `skills` updates usually finish within a
+  few seconds, except on `langgraph`, where a `tools` update or a `permissions` change to
+  `default` or `do.actions/<tool>` rules restarts the agent. Updates to `env` (including the
+  model) or plain secrets, and OAuth connection switches, restart the agent and can take up to
+  about two minutes.
+
+  If the request matches the session's current settings, it returns `200` with `outcome` set to
+  `UNCHANGED` and nothing is applied.
+
+  ### Versioning
+
+  Each accepted update is recorded with its own `update_id` and the manifest hashes before and
+  after the change (`session.update.previous_hash` and `session.update.manifest_hash`). When an
+  update fails, the session is rolled back to its previous settings and `session.update.reverted`
+  is `true`. Once a session's settings differ from its agent config, the session reports
+  `config_drifted: true`, `config_diff` lists the changed entries, and `manifest` holds the
+  settings the session now runs with (without secret values).
+
+  ### Requirements
+
+  - The session status must be `SESSION_STATUS_READY`, `SESSION_STATUS_DETACHED`, or
+    `SESSION_STATUS_PAUSED`. A paused session is resumed to apply the update and paused again
+    afterwards, unless it was paused for zero balance. Any other status returns `409`, including
+    `SESSION_STATUS_PROVISIONING`, `SESSION_STATUS_UPDATING`, a session paused for zero balance,
+    and a destroyed or failed session. A locked session returns `423`.
+  - The session must be idle: no agent turn running and no approval pending (`409`).
+  - Session settings updates must be enabled for your team. Changing `permissions` must also be
+    enabled for your team; if it isn't, a request whose manifest includes a `permissions`
+    section returns `403`, even if the section matches the session's policy. Likewise, changing
+    `skills` must be enabled for your team; if it isn't, a request whose manifest includes a
+    `skills` section returns `403`, even if the list matches the session's skills.
+  - Not every agent runtime supports every section, or every `permissions` change (see Changing
+    permissions above). An unsupported change returns `409`, and nothing is applied.
 tags:
 - Harness Runtime
 parameters:
@@ -27,10 +294,14 @@ requestBody:
     application/json:
       schema:
         $ref: models/definitions.yml#/patch_session_request
-  description: 'PATCH body: either resume_on_topoff or manifest_yaml (not both).'
+  description: >-
+    Set the session preferences (`name`, `keep_warm`, `resume_on_topoff`) or `manifest_yaml`, not
+    both.
 responses:
   '200':
-    description: Updated session snapshot, or outcome UNCHANGED when a manifest changes nothing.
+    description: >-
+      The session was updated (`name`, `keep_warm`, or `resume_on_topoff`), or the requested
+      session settings match the current ones and nothing was applied (`outcome` is `UNCHANGED`).
     headers: &id001
       ratelimit-limit:
         $ref: ../../shared/headers.yml#/ratelimit-limit
@@ -43,14 +314,31 @@ responses:
         schema:
           $ref: models/definitions.yml#/patch_session_response
   '202':
-    description: Config update accepted and applying; the session is SESSION_STATUS_UPDATING. Poll the session until the status changes.
+    description: >-
+      The session settings update was accepted and is being applied. The session status is
+      `SESSION_STATUS_UPDATING`. Poll the session until the status is `SESSION_STATUS_READY`, or
+      `SESSION_STATUS_PAUSED` if the session was paused when you sent the update, then read
+      `session.update` to see whether the update was applied.
     headers: *id001
     content:
       application/json:
         schema:
           $ref: models/definitions.yml#/patch_session_response
   '400':
-    description: 'Malformed body, invalid YAML, unknown field or manifest section, invalid values, both properties set, or no recognized patchable properties.'
+    description: >-
+      The request is invalid. For example: the body is empty or not valid JSON, `manifest_yaml` is
+      not valid YAML, a field or manifest section is not recognized, a value is invalid, or both a
+      session preference (`name`, `keep_warm`, `resume_on_topoff`) and `manifest_yaml` are set. An
+      empty `name`, a `name` with characters that aren't allowed, and a `name` in the form of a
+      UUID also return `400`. A top-level `model` section (set the model in
+      `env` instead), `permissions: null`, and `skills: null` also return `400`, as do a malformed
+      model name and a `skills` list that isn't valid (for example, a duplicate or badly formed
+      skill name, a missing `description` or `instructions`, more than 32 skills, or more than
+      512 KiB of skills in total). A
+      URL-bound secret moved to a new host or path, or to `scheme: raw`, without `value` returns
+      `400`. An OAuth secret switched to a connection you can't use also returns `400`: no
+      connection has that `actor`, or the connection is pending, expired, revoked, or another team
+      member's. So does an OAuth connection switch that leaves out `provider` or `actor`.
     headers: *id001
     content:
       application/json:
@@ -59,7 +347,16 @@ responses:
   '401':
     $ref: ../../shared/responses/unauthorized.yml
   '403':
-    description: Session belongs to another team, or the team is not enrolled in the config-update feature (manifest_yaml only).
+    description: >-
+      You don't have access to this session, or session settings updates are not enabled for your
+      team (`manifest_yaml`, `name`, and `keep_warm`; `resume_on_topoff` is always allowed). A
+      request with `name` or `keep_warm` from a team that isn't enabled returns `403` whether or
+      not the session exists. A URL-bound secret or `egress` change also returns `403` when
+      URL-bound secret and egress updates are not enabled for your team, a manifest with a
+      `permissions` section returns `403` when permission updates are not enabled for your team,
+      a manifest with a `skills` section returns `403` when skills updates are not enabled for
+      your team, and an OAuth connection switch returns `403` when switching OAuth connections is
+      not enabled for your team.
     headers: *id001
     content:
       application/json:
@@ -68,28 +365,55 @@ responses:
   '404':
     $ref: ../../shared/responses/not_found.yml
   '409':
-    description: Session is in a terminal state, not running, paused for zero balance, already updating, busy, or does not support the change (for example env and secrets on a non-hermes session). The message says which.
+    description: >-
+      The session can't be updated right now. For example, it is still provisioning, already
+      updating, running an agent turn, waiting on an approval, paused for zero balance, or
+      destroyed. A `name` that another live session of your team already has returns `409`, as
+      does `keep_warm` set to `true` on a session that has `idle_timeout_seconds`. A session
+      settings update also returns `409` when its agent runtime doesn't support the change
+      (including an `egress` change on a
+      session that doesn't support egress updates, and a custom MCP server change on a session
+      whose `mutability.custom_tools` is `false`). After a rollback or fork, a URL-bound secret
+      that was moved off its agent config's URL also returns `409` until you send its value again.
+      For a `permissions` change the agent can't apply, the message names the unsupported changes
+      and ends with `(update_unsupported)`; nothing is applied, so remove them and send the update
+      again. A session created before live permissions updates were released can't change
+      `permissions`; create a new session. A session forked from a checkpoint whose agent still
+      reaches Action Gateway through its parent session can't take an update involving
+      `do.actions` tools, including an OAuth connection switch on a session that has them; the
+      message ends with `(fork_update_unsupported)`, and you need a new session. A manifest with a
+      `skills` section on an agent that can't take skills while it runs, or on a session created
+      before live updates were available, also returns `409` and ends with `(update_unsupported)`,
+      even if the list matches the session's skills. The error message gives the reason.
+    headers: *id001
+    content:
+      application/json:
+        schema:
+          $ref: models/definitions.yml#/error
+  '413':
+    description: >-
+      The request body exceeds 2 MiB, or `manifest_yaml` exceeds 1 MiB. A long `skills` list is
+      the most likely cause; the error message gives the limit.
     headers: *id001
     content:
       application/json:
         schema:
           $ref: models/definitions.yml#/error
   '422':
-    description: The change needs a new session (requires_new_session).
+    description: >-
+      The change can only be made by creating a new session. For example: changing a reserved
+      platform key or a mount-only secret; adding or removing an OAuth secret, changing its provider, or switching one that was
+      created without `actor`; changing `vpc_uuid` or `subnet_uuid` in `egress`; adding, removing,
+      or changing `HARNESS_INFERENCE_MODEL` on a session that doesn't use DigitalOcean Serverless
+      Inference; changing a session's model provider or base URL; or adding, removing, or moving
+      the provider API key of a session that uses its own endpoint.
     headers: *id001
     content:
       application/json:
         schema:
           $ref: models/definitions.yml#/error
   '423':
-    description: This session is unavailable; contact support.
-    headers: *id001
-    content:
-      application/json:
-        schema:
-          $ref: models/definitions.yml#/error
-  '501':
-    description: '`model` or `permissions` sent in manifest_yaml; not supported yet.'
+    description: The session is unavailable. Contact support.
     headers: *id001
     content:
       application/json:
@@ -97,12 +421,25 @@ responses:
           $ref: models/definitions.yml#/error
   '500':
     $ref: ../../shared/responses/server_error.yml
+  '503':
+    description: >-
+      A service the update depends on is unavailable. For example, an OAuth connection switch
+      couldn't reach the connection service to check the new connection. The session wasn't
+      changed; retry the request.
+    headers: *id001
+    content:
+      application/json:
+        schema:
+          $ref: models/definitions.yml#/error
   '429':
     $ref: ../../shared/responses/too_many_requests.yml
   default:
     $ref: ../../shared/responses/unexpected_error.yml
 x-codeSamples:
 - $ref: examples/curl/agents_update_session.yml
+- $ref: examples/curl/agents_update_session_preferences.yml
+- $ref: examples/curl/agents_update_session_permissions.yml
+- $ref: examples/curl/agents_update_session_skills.yml
 security:
 - bearer_auth:
   - agent_harness_session:manage

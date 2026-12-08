@@ -1,0 +1,31 @@
+type: object
+description: |
+  A destination configuration to test before the destination is created.
+  Only `endpoint` and `headers` are used to send the test payload; `name` and
+  `enabled` are accepted for parity with a destination and have no effect.
+required:
+  - endpoint
+properties:
+  name:
+    type: string
+    maxLength: 255
+    description: The destination's display name. Ignored by the test.
+    example: Production OTLP collector
+  endpoint:
+    type: string
+    minLength: 1
+    maxLength: 2048
+    description: >-
+      The HTTPS OTLP/HTTP endpoint URL to test. It is not stored. It is
+      validated by the same rules as the `endpoint` of a create request.
+    example: https://otlp.example.com/otlp
+  headers:
+    type: array
+    maxItems: 20
+    description: The headers to send with the test request. They are not stored.
+    items:
+      $ref: 'log_export_header_write.yml'
+  enabled:
+    type: boolean
+    description: Ignored by the test.
+    example: true

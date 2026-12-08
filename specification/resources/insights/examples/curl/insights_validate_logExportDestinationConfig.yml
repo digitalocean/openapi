@@ -1,0 +1,7 @@
+lang: cURL
+source: |-
+  curl -X POST \
+    -H "Content-Type: application/json" \
+    -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+    -d '{"destination_config":{"endpoint":"https://otlp.example.com/otlp","headers":[{"name":"Authorization","value":"Bearer example-token","secret":true}]}}' \
+    "https://api.digitalocean.com/v2/insights/log-export/destinations/test"

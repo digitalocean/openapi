@@ -1,0 +1,24 @@
+type: string
+description: |
+  Classifies a delivery or test failure.
+
+  * `ERROR_CODE_AUTHENTICATION_FAILED`: The destination returned `401`.
+  * `ERROR_CODE_FORBIDDEN`: The destination returned `403`.
+  * `ERROR_CODE_TIMEOUT`: The destination did not respond in time.
+  * `ERROR_CODE_DESTINATION_ERROR`: The destination returned another error
+    response.
+  * `ERROR_CODE_TLS_ERROR`: The TLS handshake with the destination failed.
+  * `ERROR_CODE_DNS_ERROR`: The destination hostname did not resolve.
+  * `ERROR_CODE_CONNECTION_FAILED`: A connection to the destination could not
+    be established.
+  * `ERROR_CODE_UNSPECIFIED`: The error code is not set.
+enum:
+  - ERROR_CODE_UNSPECIFIED
+  - ERROR_CODE_AUTHENTICATION_FAILED
+  - ERROR_CODE_FORBIDDEN
+  - ERROR_CODE_TIMEOUT
+  - ERROR_CODE_DESTINATION_ERROR
+  - ERROR_CODE_TLS_ERROR
+  - ERROR_CODE_DNS_ERROR
+  - ERROR_CODE_CONNECTION_FAILED
+example: ERROR_CODE_AUTHENTICATION_FAILED

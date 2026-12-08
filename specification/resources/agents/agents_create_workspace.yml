@@ -70,15 +70,20 @@ responses:
           $ref: models/definitions.yml#/error
   '409':
     description: >-
-      The team's workspace count or total size limit is reached, or a create with this
-      Idempotency-Key is still in progress or created a workspace that is being deleted.
+      Branch on the error `id`. Permanent until the team frees capacity: `workspace_quota_exceeded`
+      (the team's workspace count or total size limit is reached; the message says which). Transient,
+      retry in a moment with the same Idempotency-Key: `idempotency_in_progress` (the first request
+      with this key is still running) or `idempotency_resource_deleting` (the key belongs to a
+      workspace that is being deleted).
     headers: *id001
     content:
       application/json:
         schema:
           $ref: models/definitions.yml#/error
   '422':
-    description: The Idempotency-Key was already used with a different body.
+    description: >-
+      `idempotency_key_reused`: the Idempotency-Key was already used with a different body.
+      Permanent for this key; send the new request with a new key.
     headers: *id001
     content:
       application/json:
