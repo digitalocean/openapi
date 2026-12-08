@@ -114,6 +114,16 @@ kubernetes_node_pool_base:
       description: The maximum number of nodes that this node pool can be
         auto-scaled to. The value will be `0` if `auto_scale` is set to `false`.
 
+    spot_reclaimed_at:
+      type: string
+      format: date-time
+      readOnly: true
+      description: A time value given in ISO8601 combined date and time format
+        that indicates the earliest time the spot node pool may be reclaimed.
+        The pool is guaranteed not to be reclaimed before this time; reclaim
+        may occur at or after it. Included only when the node pool is being
+        reclaimed.
+
     nodes:
       type: array
       readOnly: true
