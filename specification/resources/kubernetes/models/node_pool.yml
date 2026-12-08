@@ -118,6 +118,7 @@ kubernetes_node_pool_base:
       type: string
       format: date-time
       readOnly: true
+      example: "2026-03-08T15:04:05Z"
       description: A time value given in ISO8601 combined date and time format
         that indicates the earliest time the spot node pool may be reclaimed.
         The pool is guaranteed not to be reclaimed before this time; reclaim
