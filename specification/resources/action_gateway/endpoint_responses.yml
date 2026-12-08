@@ -50,6 +50,42 @@ endpoint_name_taken:
         id: endpoint_name_taken
         message: endpoint name is already in use
 
+cross_user_create_forbidden:
+  description: >-
+    Configuring an endpoint for another team member without action_gateway:admin
+    is forbidden. The message is "Configuring endpoints for another team member
+    requires action_gateway:admin." The response uses the gateway's generic
+    forbidden envelope and id.
+  headers:
+    $ref: response_headers.yml
+  content:
+    application/json:
+      schema:
+        $ref: ../../shared/models/error.yml
+      example:
+        id: forbidden
+        message: Configuring endpoints for another team member requires action_gateway:admin.
+
+endpoint_create_conflict:
+  description: >-
+    The endpoint name is already used in the team (endpoint_name_taken), or the
+    target owner already has a default endpoint (endpoint_default_already_exists).
+  headers:
+    $ref: response_headers.yml
+  content:
+    application/json:
+      schema:
+        $ref: ../../shared/models/error.yml
+      examples:
+        name_taken:
+          value:
+            id: endpoint_name_taken
+            message: endpoint name is already in use
+        default_exists:
+          value:
+            id: endpoint_default_already_exists
+            message: this user already has a default endpoint
+
 endpoint_creation_limited:
   description: >-
     The API rate limit or your team's endpoint limit was exceeded. A rate-limit

@@ -2,8 +2,9 @@ operationId: endpointVersions_create_promotion
 summary: Promote an Endpoint Version
 description: >-
   Copies a live version's configuration into a new, higher-numbered head version
-  and sets promoted_from_version_number. Existing versions never change. Only the
-  endpoint owner may promote. An inaccessible endpoint returns 404
+  and sets promoted_from_version_number. Existing versions never change. The
+  owner or a caller with action_gateway:admin may promote without changing
+  ownership. An inaccessible endpoint returns 404
   endpoint_not_found, and a deleted, unknown, or different endpoint's version
   returns 404 endpoint_version_not_found.
   The new version always has a new identity and number, even for identical

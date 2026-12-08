@@ -1,0 +1,34 @@
+operationId: actionGatewaySettings_get
+summary: Get Action Gateway Endpoint Settings
+description: >-
+  Returns whether the team requires customer logs on every Action Gateway
+  endpoint. While the requirement is enabled, an endpoint cannot disable
+  insights.logs and responses report effective logging enabled.
+tags:
+- Action Gateway
+responses:
+  '200':
+    description: The team's endpoint settings.
+    headers:
+      $ref: response_headers.yml
+    content:
+      application/json:
+        schema:
+          $ref: models/endpoints.yml#/team_endpoint_settings
+        example:
+          endpoint_logs_required: true
+  '400':
+    $ref: ../../shared/responses/bad_request.yml
+  '401':
+    $ref: ../../shared/responses/unauthorized.yml
+  '429':
+    $ref: ../../shared/responses/too_many_requests.yml
+  '500':
+    $ref: ../../shared/responses/server_error.yml
+  'default':
+    $ref: ../../shared/responses/unexpected_error.yml
+x-codeSamples:
+- $ref: examples/curl/settings_get.yml
+security:
+- bearer_auth:
+  - action_gateway:read

@@ -22,6 +22,16 @@ endpoint_create:
       logs: true
       traces: false
 
+default_endpoint_create:
+  summary: Pre-create another team member's default endpoint
+  value:
+    owning_user_id: 2f8e1c3a-6b4d-4f7e-9a1c-5d3b7e9f1a2c
+    is_default: true
+    version:
+      tools: []
+      policy: {}
+      config: {}
+
 endpoint_patch:
   summary: Rename an endpoint
   value:
@@ -82,7 +92,9 @@ endpoint:
       id: 1b4d4e0f-9a7c-4d5b-8f3c-2a6e6e8f0a13
       name: support-agent
       actor_id: alice
+      owning_user_id: &owner_id 2f8e1c3a-6b4d-4f7e-9a1c-5d3b7e9f1a2c
       is_default: false
+      is_user_default: false
       head_version: *version
       insights: &stored_insights
         metrics: null
@@ -99,7 +111,9 @@ empty_endpoint:
       id: 1b4d4e0f-9a7c-4d5b-8f3c-2a6e6e8f0a13
       name: support-agent
       actor_id: alice
+      owning_user_id: *owner_id
       is_default: false
+      is_user_default: false
       insights: *stored_insights
       mcp_url: https://actions.do-ai.run/mcp/endpoint/1b4d4e0f-9a7c-4d5b-8f3c-2a6e6e8f0a13
       created_at: '2026-10-15T14:00:00Z'
@@ -120,7 +134,9 @@ publish_empty:
       id: 1b4d4e0f-9a7c-4d5b-8f3c-2a6e6e8f0a13
       name: support-agent
       actor_id: alice
+      owning_user_id: *owner_id
       is_default: false
+      is_user_default: false
       insights: *stored_insights
       mcp_url: https://actions.do-ai.run/mcp/endpoint/1b4d4e0f-9a7c-4d5b-8f3c-2a6e6e8f0a13
       created_at: '2026-10-15T14:00:00Z'
@@ -151,7 +167,9 @@ promotion:
       id: 1b4d4e0f-9a7c-4d5b-8f3c-2a6e6e8f0a13
       name: support-agent
       actor_id: alice
+      owning_user_id: *owner_id
       is_default: false
+      is_user_default: false
       insights: *stored_insights
       mcp_url: https://nyc3.actions.do-ai.run/mcp/endpoint/1b4d4e0f-9a7c-4d5b-8f3c-2a6e6e8f0a13
       created_at: '2026-10-15T14:00:00Z'

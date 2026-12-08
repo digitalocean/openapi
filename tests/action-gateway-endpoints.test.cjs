@@ -35,7 +35,7 @@ const checkModel = (name) => ajv.getSchema(`api#/components/schemas/${name}`);
 const deref = (object) => object.$ref
   ? object.$ref.slice(2).split('/').reduce((value, key) => value[key.replace(/~1/g, '/').replace(/~0/g, '~')], spec)
   : object;
-const requestExamples = new Set(['endpoint_create', 'endpoint_patch', 'endpoint_version_spec',
+const requestExamples = new Set(['endpoint_create', 'default_endpoint_create', 'endpoint_patch', 'endpoint_version_spec',
   'logs_disabled', 'traces_enabled', 'endpoint_promotion']);
 const prefix = '/v2/action-gateway';
 const endpointId = examples.publish.value.endpoint.id;
@@ -99,11 +99,19 @@ test('endpoint deletion takes only the endpoint ID and preserves authorization',
     assert.equal(spec.paths[prefix + path][method].parameters?.map(deref)
       .some((param) => param.name === 'force') || false, false);
   }
+  for (const path of ['/endpoints', '/endpoints/search']) {
+    assert.equal(spec.paths[prefix + path].get.parameters.map(deref)
+      .filter((param) => param.name === 'owning_user_id').length, 1);
+    assert.ok(spec.paths[prefix + path].get.responses['403']);
+  }
+  assert.equal(spec.paths[prefix + '/endpoints/search'].get.parameters.map(deref)
+    .some((param) => ['default_only', 'is_default', 'is_user_default'].includes(param.name)), false);
 });
 
-test('version creation maps identity mismatch to 404 with the existing error shape', () => {
+test('version creation maps actor mismatch and inaccessible endpoints to the existing error shape', () => {
   const operation = spec.paths[prefix + '/endpoints/{endpoint_id}/versions'].post;
   assert.match(operation.description, /identity mismatch returns 404 endpoint_identity_mismatch/);
+  assert.match(operation.description, /never takes ownership or gains the owner's private connections/);
   const response = deref(operation.responses['404']);
   assert.match(response.description, /owner or actor differs/);
   const media = response.content['application/json'];
@@ -215,6 +223,35 @@ test('endpoint and version IDs reject URNs, malformed forms, and uint32 overflow
   for (const invalid of [0, -1, 1.5, 4294967296, '1']) assert.equal(number(invalid), false);
 });
 
+test('public team settings expose only the generated logging contract and permissions', () => {
+  const path = spec.paths[prefix + '/settings'];
+  assert.ok(path);
+  assert.equal(path.get.operationId, 'actionGatewaySettings_get');
+  assert.deepEqual(path.get.security, [{ bearer_auth: ['action_gateway:read'] }]);
+  assert.equal(path.put.operationId, 'actionGatewaySettings_update');
+  assert.deepEqual(path.put.security, [{ bearer_auth: ['action_gateway:admin'] }]);
+  assert.ok(path.put.responses['403']);
+  for (const method of ['get', 'put']) {
+    const operation = path[method];
+    for (const code of ['200', '400', '401', '429', '500']) assert.ok(operation.responses[code]);
+    const media = operation.responses['200'].content['application/json'];
+    assert.deepEqual(deref(media.schema), spec.components.schemas.team_endpoint_settings);
+    validate(media.schema, media.example);
+  }
+  const settings = spec.components.schemas.team_endpoint_settings;
+  assert.deepEqual(Object.keys(settings.properties), ['endpoint_logs_required']);
+  assert.deepEqual(settings.required, ['endpoint_logs_required']);
+  assert.equal(settings.properties.endpoint_logs_required.type, 'boolean');
+  assert.match(settings.properties.endpoint_logs_required.description, /400 endpoint_logs_locked/);
+  const body = path.put.requestBody.content['application/json'];
+  validate(body.schema, body.example);
+  assert.equal(ajv.compile({ ...deref(body.schema), components: spec.components })({}), false);
+  for (const [method, httpMethod] of [['get', 'GET'], ['put', 'PUT']]) {
+    assert.match(deref(path[method]['x-codeSamples'][0]).source, new RegExp(`curl -X ${httpMethod}`));
+  }
+  assert.equal(spec.paths['/v2/action-gateway/api/settings'], undefined);
+});
+
 test('cURL examples use the documented method, path, and request schema', () => {
   for (const [path, method] of operations) {
     const operation = spec.paths[prefix + path][method];
@@ -256,6 +293,32 @@ test('names, partial endpoint updates, and immutable version specs have the inte
   assert.match(operation.description, /omitted signal keeps its stored value/);
   const media = operation.requestBody.content['application/json'];
   assert.deepEqual(Object.keys(media.examples).sort(), ['logs_disabled', 'request', 'traces_enabled']);
+});
+
+test('creation accepts a target owner and an unnamed default without changing named endpoint validation', () => {
+  const create = checkModel('endpoint_create');
+  assert.equal(create({}), false);
+  assert.ok(create({ name: 'support-agent', version: {} }));
+  assert.ok(create({ version: {}, is_default: true }));
+  assert.ok(create({ name: 'ignored-name', version: {}, is_default: true }));
+  assert.equal(create({ name: 'support-agent', version: {}, is_default: false }), true);
+  assert.ok(create(examples.default_endpoint_create.value));
+  assert.equal(create({ ...examples.default_endpoint_create.value, owning_user_id: 'not-a-uuid' }), false);
+  assert.deepEqual(models.endpoint_create.required, ['version']);
+  assert.match(models.endpoint_create.properties.owning_user_id.description,
+    /Creating for another member requires\s+action_gateway:admin/);
+  const media = spec.paths[prefix + '/endpoints'].post.requestBody.content['application/json'];
+  assert.deepEqual(Object.keys(media.examples).sort(), ['default_for_team_member', 'request']);
+  const conflict = deref(spec.paths[prefix + '/endpoints'].post.responses['409']);
+  assert.deepEqual(deref(conflict.content['application/json'].examples.default_exists).value, {
+    id: 'endpoint_default_already_exists',
+    message: 'this user already has a default endpoint',
+  });
+  const forbidden = deref(spec.paths[prefix + '/endpoints'].post.responses['403']);
+  assert.deepEqual(forbidden.content['application/json'].example, {
+    id: 'forbidden',
+    message: 'Configuring endpoints for another team member requires action_gateway:admin.',
+  });
 });
 
 test('omitted and empty nested selections remain distinct, without defaults', () => {
@@ -365,7 +428,16 @@ test('list contracts use bounded keyset pagination, never offsets or totals', ()
     const operation = spec.paths[prefix + path].get;
     const params = operation.parameters.map(deref);
     assert.deepEqual(params.map((param) => param.name), path === '/endpoints'
-      ? ['page_size', 'page_token', 'name', 'actor_id'] : ['endpoint_id', 'page_size', 'page_token']);
+      ? ['page_size', 'page_token', 'name', 'actor_id', 'default_only', 'owning_user_id']
+      : ['endpoint_id', 'page_size', 'page_token']);
+    if (path === '/endpoints') {
+      const targetOwner = params.find((param) => param.name === 'owning_user_id');
+      assert.equal(deref(targetOwner.schema).format, 'uuid');
+      assert.match(targetOwner.description, /filtering for\s+another team member requires action_gateway:admin/);
+      const defaultOnly = params.find((param) => param.name === 'default_only');
+      assert.equal(defaultOnly.schema.type, 'boolean');
+      assert.match(defaultOnly.description, /owning_user_id selects that owner/);
+    }
     const size = params.find((param) => param.name === 'page_size');
     assert.equal(size.schema.default, 20);
     const validSize = ajv.compile(size.schema);
@@ -398,9 +470,13 @@ test('public responses expose no internal identity keys and examples agree acros
     'endpoint_search_response', 'endpoint_versions_response']) {
     visit(spec.components.schemas[name]);
   }
-  for (const field of ['owning_user_id', 'head_version_number']) {
-    assert.equal(models.endpoint.properties[field], undefined, field);
-  }
+  assert.equal(models.endpoint.properties.head_version_number, undefined);
+  const owner = models.endpoint.properties.owning_user_id;
+  assert.equal(owner.readOnly, true);
+  assert.equal(owner.nullable, true);
+  assert.match(owner.description, /legacy unowned endpoint/);
+  assert.ok(!models.endpoint.required.includes('owning_user_id'));
+  assert.equal(examples.endpoint.value.endpoint.owning_user_id, examples.default_endpoint_create.value.owning_user_id);
   const inspect = (value) => {
     if (!value || typeof value !== 'object') return;
     if (value.endpoint_id && value.version_number) {
@@ -528,7 +604,7 @@ test('endpoints and versions expose a read-only server-built mcp_url that matche
 test('endpoint search is ranked, keyset paged, and bound to its query', () => {
   const operation = spec.paths[prefix + '/endpoints/search'].get;
   const params = operation.parameters.map(deref);
-  assert.deepEqual(params.map((param) => param.name), ['query', 'actor_id', 'page_size', 'page_token']);
+  assert.deepEqual(params.map((param) => param.name), ['query', 'actor_id', 'owning_user_id', 'page_size', 'page_token']);
   const query = params.find((param) => param.name === 'query');
   assert.equal(query.required, true);
   assert.equal(query.schema.minLength, 1);
@@ -536,13 +612,23 @@ test('endpoint search is ranked, keyset paged, and bound to its query', () => {
   assert.match(query.description, /empty query returns 400 invalid_search_query/);
   assert.match(params.find((param) => param.name === 'actor_id').description, /Exact actor_id filter/);
   assert.match(operation.description, /exact matches first, then prefix matches, then substring matches, then by name/);
-  assert.match(operation.description, /valid only with the same query and actor_id/);
+  assert.match(operation.description, /valid only with the same query, actor_id, and owning_user_id/);
+  assert.match(params.find((param) => param.name === 'owning_user_id').description,
+    /filtering for\s+another team member requires action_gateway:admin/);
   const response = deref(operation.responses['200'].content['application/json'].schema);
   assert.deepEqual(response.required, ['endpoints', 'next_page_token']);
   assert.equal(response.properties.total, undefined);
   assert.equal(deref(response.properties.endpoints.items), spec.components.schemas.endpoint);
   // The fixed segment must not be read as an endpoint ID.
   assert.equal(checkModel('endpoint_id')('search'), false);
+});
+
+test('legacy unowned endpoints may omit or null their public owner UUID', () => {
+  const empty = examples.empty_endpoint.value;
+  validate({ $ref: '#/components/schemas/endpoint_response' }, empty);
+  validate({ $ref: '#/components/schemas/endpoint_response' }, {
+    endpoint: { ...empty.endpoint, owning_user_id: null },
+  });
 });
 
 test('an endpoint with no live version returns a null head_version', () => {
@@ -564,9 +650,15 @@ test('endpoints report a read-only is_default flag tied to the endpoint limit ex
   assert.match(property.description, /including other team\s+members' default endpoints/);
   assert.doesNotMatch(property.description, /owner's default/);
   assert.match(property.description, /does not count toward\s+your team's endpoint limit/);
-  for (const name of ['endpoint_create', 'endpoint_patch']) {
-    assert.equal(Object.hasOwn(models[name].properties, 'is_default'), false, name);
-  }
+  assert.equal(models.endpoint_create.properties.is_default.type, 'boolean');
+  assert.equal(Object.hasOwn(models.endpoint_patch.properties, 'is_default'), false);
   assert.equal(Object.hasOwn(models.endpoint_version.properties, 'is_default'), false);
   assert.equal(examples.endpoint.value.endpoint.is_default, false);
+  const userDefault = models.endpoint.properties.is_user_default;
+  assert.equal(userDefault.type, 'boolean');
+  assert.equal(userDefault.readOnly, true);
+  assert.ok(!models.endpoint.required.includes('is_user_default'));
+  assert.match(userDefault.description, /is_default: false and is_user_default: true/);
+  assert.equal(Object.hasOwn(models.endpoint_version.properties, 'is_user_default'), false);
+  assert.equal(examples.endpoint.value.endpoint.is_user_default, false);
 });
