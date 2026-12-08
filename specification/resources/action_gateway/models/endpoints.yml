@@ -300,13 +300,13 @@ endpoint:
       example: alice
     owning_user_id:
       type: string
+      format: uuid
       nullable: true
       readOnly: true
       description: >-
         Account UUID of the team member who owns this endpoint. Null or omitted
         only for a legacy unowned endpoint. Returned in responses only.
-      allOf:
-        - $ref: '#/owning_user_id'
+      example: 2f8e1c3a-6b4d-4f7e-9a1c-5d3b7e9f1a2c
     is_default:
       type: boolean
       readOnly: true
