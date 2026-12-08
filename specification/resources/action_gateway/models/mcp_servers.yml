@@ -165,8 +165,9 @@ mcp_server_create:
         For `credentialRefSource` connection: the client ID of your team's OAuth client for the server. Supply
         this together with `oauth_client_secret`, `oauth_authorize_url`, `oauth_token_url`, and `oauth_scopes`
         for manual setup. Omit all four client and endpoint fields for a public server to discover OAuth metadata
-        and register a client automatically using OAuth Dynamic Client Registration (RFC 7591). Each user of
-        the server then authorizes individually.
+        and register a client automatically using OAuth Dynamic Client Registration (RFC 7591). Automatic
+        registration must be enabled for your team (403 otherwise) and needs an authorization server that
+        advertises PKCE with the S256 method. Each user of the server then authorizes individually.
       example: ''
     oauth_client_secret:
       type: string

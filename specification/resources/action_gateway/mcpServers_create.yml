@@ -7,9 +7,11 @@ description: >-
   and resolve only to public IP addresses. When `credentialRefSource` is `connection`, omit `oauth_client_id`,
   `oauth_client_secret`, `oauth_authorize_url`, and `oauth_token_url` to discover OAuth metadata and register
   a client automatically via OAuth Dynamic Client Registration (RFC 7591), or supply those fields for manual
-  setup. Automatic registration fails when the server's OAuth metadata cannot be discovered or its
-  authorization server cannot issue a compatible client; the error message says which, and the request can
-  be retried with the client fields supplied. The number of servers per team is limited (10 by default);
+  setup. Automatic registration is enabled per team; a request from another team returns 403. It fails
+  when the server's OAuth metadata cannot be discovered or its authorization server cannot issue a
+  compatible client, which includes a server that does not advertise PKCE with the S256 method. The error
+  message says which, and in each case the request can be retried with the client fields supplied. The
+  number of servers per team is limited (10 by default);
   registering beyond it returns 429, as does automatic registration when OAuth metadata discovery or
   client registration is rate limited. Returns 409 when `serverRef` is already in use.
 tags:
@@ -58,6 +60,8 @@ responses:
     $ref: ../../shared/responses/bad_request.yml
   '401':
     $ref: ../../shared/responses/unauthorized.yml
+  '403':
+    $ref: ../../shared/responses/forbidden.yml
   '409':
     $ref: ../../shared/responses/conflict.yml
   '429':
