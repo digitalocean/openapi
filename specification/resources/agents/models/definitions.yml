@@ -2146,6 +2146,7 @@ session_upgrade_state:
     - SUCCEEDED
     - FAILED
     - ROLLED_BACK
+  example: SUCCEEDED
 session_upgrade:
   type: object
   description: >-
@@ -2155,35 +2156,47 @@ session_upgrade:
     upgrade_id:
       type: string
       description: Public upgrade id (UUIDv7).
+      example: 019a1b2c-3d4e-7f80-9abc-def012345678
     session_id:
       type: string
+      example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
     team_id:
       type: integer
       format: uint64
+      example: 123456
     from_config_id:
       type: string
+      example: 019fb39c-14d9-7080-933e-b9b90e25acda
     to_config_id:
       type: string
+      example: 019fb39d-25ea-7191-a44f-c0ca1f36bdbe
     from_template:
       type: string
+      example: claude-code
     to_template:
       type: string
+      example: claude-code-v2
     swap_id:
       type: string
       description: SandboxInternal SwapSandboxWorkload id once the nest swap has started.
+      example: 019a1b2c-3d4e-7f80-9abc-def012345679
     state:
       $ref: '#/session_upgrade_state'
     error_message:
       type: string
+      example: target WORKLOAD_CMD differs
     created_at:
       type: string
       format: date-time
+      example: '2026-08-12T21:04:05.123Z'
     started_at:
       type: string
       format: date-time
+      example: '2026-08-12T21:04:06.123Z'
     finished_at:
       type: string
       format: date-time
+      example: '2026-08-12T21:05:05.123Z'
 start_session_upgrade_request:
   type: object
   required:
@@ -2192,6 +2205,7 @@ start_session_upgrade_request:
     to_config_id:
       type: string
       description: Target Agent Config id.
+      example: 019fb39d-25ea-7191-a44f-c0ca1f36bdbe
 session_upgrade_response:
   type: object
   properties:
