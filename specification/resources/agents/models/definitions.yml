@@ -2176,10 +2176,6 @@ session_upgrade:
     to_template:
       type: string
       example: claude-code-v2
-    swap_id:
-      type: string
-      description: SandboxInternal SwapSandboxWorkload id once the nest swap has started.
-      example: 019a1b2c-3d4e-7f80-9abc-def012345679
     state:
       $ref: '#/session_upgrade_state'
     error_message:
