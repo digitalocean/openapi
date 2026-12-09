@@ -3,10 +3,10 @@ summary: StartSessionUpgrade nest-swaps a session to another Agent Config.
 description: >-
   Starts a BYOT nest swap via SandboxInternal.SwapSandboxWorkload, then moves
   the session onto to_config_id on success. Flipper-gated
-  (open_harness_session_upgrades; fails closed). Requires a READY or DETACHED
-  session. The guest busy check is skipped (platform always Force=true); the
-  caller owns timing. Poll GET …/upgrades/{upgrade_id} until SUCCEEDED, FAILED,
-  or ROLLED_BACK.
+  (sandbox_workload_swap; fails closed). Requires a READY or DETACHED session.
+  The guest busy check is skipped (platform always Force=true); the caller owns
+  timing. Poll GET …/upgrades/{upgrade_id} until SUCCEEDED, FAILED, or
+  ROLLED_BACK.
 tags:
 - Harness Runtime
 parameters:
