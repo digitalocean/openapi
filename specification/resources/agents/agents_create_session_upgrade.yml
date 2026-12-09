@@ -1,12 +1,12 @@
 operationId: harness_create_session_upgrade
 summary: StartSessionUpgrade nest-swaps a session to another Agent Config.
 description: >-
-  Starts (or schedules for next resume) a BYOT nest swap via
-  SandboxInternal.SwapSandboxWorkload, then moves the session onto to_config_id
-  on success. Flipper-gated (open_harness_session_upgrades; fails closed).
-  Immediate upgrades require a READY or DETACHED session; next_resume records a
-  PENDING upgrade that runs after ResumeSession. Busy sessions require force=true.
-  Poll GET …/upgrades/{upgrade_id} until SUCCEEDED, FAILED, or ROLLED_BACK.
+  Starts a BYOT nest swap via SandboxInternal.SwapSandboxWorkload, then moves
+  the session onto to_config_id on success. Flipper-gated
+  (open_harness_session_upgrades; fails closed). Requires a READY or DETACHED
+  session. The guest busy check is skipped (platform always Force=true); the
+  caller owns timing. Poll GET …/upgrades/{upgrade_id} until SUCCEEDED, FAILED,
+  or ROLLED_BACK.
 tags:
 - Harness Runtime
 parameters:
@@ -39,7 +39,7 @@ responses:
         schema:
           $ref: models/definitions.yml#/session_upgrade_response
   '400':
-    description: Invalid request (missing to_config_id, same template, or bad when).
+    description: Invalid request (missing to_config_id, or same template).
     headers: *id001
     content:
       application/json:
@@ -64,7 +64,7 @@ responses:
   '404':
     $ref: ../../shared/responses/not_found.yml
   '409':
-    description: Session busy, paused without next_resume, or another session operation is in progress.
+    description: Session paused, or another session operation is in progress.
     headers: *id001
     content:
       application/json:

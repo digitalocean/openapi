@@ -1,6 +1,6 @@
 operationId: harness_get_session_upgrade
 summary: GetSessionUpgrade returns one nest-swap upgrade by id.
-description: Returns the harness-side upgrade saga state for a previously started or scheduled nest swap.
+description: Returns the harness-side upgrade saga state for a previously started nest swap.
 tags:
 - Harness Runtime
 parameters:
