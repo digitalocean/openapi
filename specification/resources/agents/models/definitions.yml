@@ -2136,6 +2136,84 @@ delete_checkpoint_response:
     deleted:
       type: boolean
       description: Always true on 200 (delete is idempotent).
+
+session_upgrade_when:
+  type: string
+  description: When the nest swap runs relative to the session.
+  enum:
+    - immediate
+    - next_resume
+session_upgrade_state:
+  type: string
+  description: Harness-side nest-swap upgrade saga state.
+  enum:
+    - PENDING
+    - RUNNING
+    - SUCCEEDED
+    - FAILED
+    - ROLLED_BACK
+session_upgrade:
+  type: object
+  description: >-
+    One nest-swap upgrade of a session onto another Agent Config that shares the
+    same base template. On SUCCEEDED the session's config_uuid moves to to_config_id.
+  properties:
+    upgrade_id:
+      type: string
+      description: Public upgrade id (UUIDv7).
+    session_id:
+      type: string
+    team_id:
+      type: integer
+      format: uint64
+    from_config_id:
+      type: string
+    to_config_id:
+      type: string
+    from_template:
+      type: string
+    to_template:
+      type: string
+    swap_id:
+      type: string
+      description: SandboxInternal SwapSandboxWorkload id once the nest swap has started.
+    when:
+      $ref: '#/session_upgrade_when'
+    state:
+      $ref: '#/session_upgrade_state'
+    error_message:
+      type: string
+    force:
+      type: boolean
+    created_at:
+      type: string
+      format: date-time
+    started_at:
+      type: string
+      format: date-time
+    finished_at:
+      type: string
+      format: date-time
+start_session_upgrade_request:
+  type: object
+  required:
+    - to_config_id
+  properties:
+    to_config_id:
+      type: string
+      description: Target Agent Config id.
+    when:
+      $ref: '#/session_upgrade_when'
+      description: Defaults to immediate when omitted.
+    force:
+      type: boolean
+      description: Skip the busy-session gate when true.
+      default: false
+session_upgrade_response:
+  type: object
+  properties:
+    upgrade:
+      $ref: '#/session_upgrade'
 rollback_to_checkpoint_response:
   type: object
   description: 'The session after in-place rollback: same session_id, sandbox_id swapped to the restored VM.'

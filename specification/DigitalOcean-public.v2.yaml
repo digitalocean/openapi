@@ -1299,6 +1299,12 @@ paths:
   /v2/harness-runtime/sessions/{session_id}/fork:
     post:
       $ref: "resources/agents/agents_create_session_fork.yml"
+  /v2/harness-runtime/sessions/{session_id}/upgrade:
+    post:
+      $ref: "resources/agents/agents_create_session_upgrade.yml"
+  /v2/harness-runtime/sessions/{session_id}/upgrades/{upgrade_id}:
+    get:
+      $ref: "resources/agents/agents_get_session_upgrade.yml"
   /v2/harness-runtime/sessions/{session_id}/hitl/{request_id}:
     post:
       $ref: "resources/agents/agents_post_session_hitl.yml"
