@@ -1,0 +1,38 @@
+description: >-
+  The upload was canceled, or had already finished.
+
+headers:
+  ratelimit-limit:
+    $ref: '../../../shared/headers.yml#/ratelimit-limit'
+  ratelimit-remaining:
+    $ref: '../../../shared/headers.yml#/ratelimit-remaining'
+  ratelimit-reset:
+    $ref: '../../../shared/headers.yml#/ratelimit-reset'
+
+content:
+  application/json:
+    schema:
+      type: object
+      properties:
+        transfer_id:
+          type: string
+          description: The ID of the upload.
+          example: 44444444-5555-4666-8777-888888888888
+
+        aborted:
+          type: boolean
+          description: >-
+            `false` when the upload had already finished, so there was nothing to
+            cancel.
+          example: true
+
+        status:
+          type: string
+          description: The state of the upload after the call.
+          example: aborted
+    examples:
+      Canceled Upload:
+        value:
+          transfer_id: 44444444-5555-4666-8777-888888888888
+          aborted: true
+          status: aborted
