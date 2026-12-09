@@ -2,7 +2,8 @@ operationId: harness_create_session_input
 summary: SendInput delivers a user chat message into the session.
 description: The agent observes it on its next turn and emits subsequent events via StreamSession. The
   input is forwarded to the owning microVM's OHR inbound surface, which attributes it to a run and returns
-  the run id.
+  the run id. Send an `Idempotency-Key` with every input so that a retry after a timeout cannot start a
+  second turn. Use the same key on every retry of one send.
 tags:
 - Harness Runtime
 parameters:
@@ -14,6 +15,18 @@ parameters:
     type: string
     example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
   example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+- in: header
+  name: Idempotency-Key
+  required: false
+  description: >-
+    Optional key that makes retries safe. Within 24 hours, the same key, session and body return
+    the `run_id` of the first request and start no second turn. The same key with a different
+    session or body returns `422`.
+  schema:
+    type: string
+    maxLength: 255
+    example: 7f9c2ba4-e88f-4c2a-9d1e-0b6a1f3c5d21
+  example: 7f9c2ba4-e88f-4c2a-9d1e-0b6a1f3c5d21
 requestBody:
   required: true
   content:
@@ -22,7 +35,9 @@ requestBody:
         $ref: models/definitions.yml#/send_input_request
 responses:
   '200':
-    description: Input accepted and attributed to a run.
+    description: >-
+      Input accepted and attributed to a run, or a replay of an earlier send with the same
+      Idempotency-Key; a replay returns the first `run_id` and starts no second turn.
     headers: &id001
       ratelimit-limit:
         $ref: ../../shared/headers.yml#/ratelimit-limit
@@ -60,7 +75,20 @@ responses:
   '404':
     $ref: ../../shared/responses/not_found.yml
   '409':
-    description: Session is not in a state that accepts input (not READY/DETACHED, or has no sandbox).
+    description: >-
+      Branch on the error `id`. Transient, retry in a moment with the same Idempotency-Key:
+      `idempotency_in_progress` (the first request with this key is still running). Any other `id`
+      means the session is not in a state that accepts input (not READY/DETACHED, has no sandbox, or
+      a checkpoint, fork, rollback or config update is in progress); it is not retried automatically.
+    headers: *id001
+    content:
+      application/json:
+        schema:
+          $ref: models/definitions.yml#/error
+  '422':
+    description: >-
+      `idempotency_key_reused`: the Idempotency-Key was already used with a different session or
+      body. Permanent for this key; send the new request with a new key.
     headers: *id001
     content:
       application/json:
