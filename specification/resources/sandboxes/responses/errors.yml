@@ -161,3 +161,66 @@ service_unavailable:
         id: service_unavailable
         message: file transfers are not available right now; retry later
         request_id: 4851a473-1621-42ea-b2f9-5071c0ea8414
+
+conflict_or_idempotency_in_progress:
+  description: >-
+    The request conflicts with the team's current state, or (`idempotency_in_progress`)
+    the first request with this `Idempotency-Key` is still running. Retry an
+    `idempotency_in_progress` in a moment with the same key and body.
+  headers:
+    ratelimit-limit:
+      $ref: '../../../shared/headers.yml#/ratelimit-limit'
+    ratelimit-remaining:
+      $ref: '../../../shared/headers.yml#/ratelimit-remaining'
+    ratelimit-reset:
+      $ref: '../../../shared/headers.yml#/ratelimit-reset'
+  content:
+    application/json:
+      schema:
+        $ref: '../models/error.yml'
+      example:
+        id: idempotency_in_progress
+        message: a request with this Idempotency-Key is still in progress; retry in a moment
+        request_id: 4851a473-1621-42ea-b2f9-5071c0ea8414
+
+unprocessable_entity_or_idempotency_key_reused:
+  description: >-
+    A field is missing or not acceptable, or (`idempotency_key_reused`) the
+    `Idempotency-Key` was already used with a different body. A reused key is
+    permanent for that key: send the new request with a new key.
+  headers:
+    ratelimit-limit:
+      $ref: '../../../shared/headers.yml#/ratelimit-limit'
+    ratelimit-remaining:
+      $ref: '../../../shared/headers.yml#/ratelimit-remaining'
+    ratelimit-reset:
+      $ref: '../../../shared/headers.yml#/ratelimit-reset'
+  content:
+    application/json:
+      schema:
+        $ref: '../models/error.yml'
+      example:
+        id: idempotency_key_reused
+        message: Idempotency-Key was already used with a different request body
+        request_id: 4851a473-1621-42ea-b2f9-5071c0ea8414
+
+idempotency_key_reused:
+  description: >-
+    `idempotency_key_reused`: the `Idempotency-Key` was already used with a
+    different body. Permanent for that key: send the new request with a new
+    key.
+  headers:
+    ratelimit-limit:
+      $ref: '../../../shared/headers.yml#/ratelimit-limit'
+    ratelimit-remaining:
+      $ref: '../../../shared/headers.yml#/ratelimit-remaining'
+    ratelimit-reset:
+      $ref: '../../../shared/headers.yml#/ratelimit-reset'
+  content:
+    application/json:
+      schema:
+        $ref: '../models/error.yml'
+      example:
+        id: idempotency_key_reused
+        message: Idempotency-Key was already used with a different request body
+        request_id: 4851a473-1621-42ea-b2f9-5071c0ea8414

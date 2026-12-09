@@ -172,3 +172,29 @@ list_depth:
     type: integer
     format: int64
   example: 1
+
+x_content_sha256:
+  in: header
+  name: X-Content-Sha256
+  required: false
+  description: >-
+    Lowercase hex SHA-256 of the upload body. The sandbox checks it after the
+    write.
+  schema:
+    type: string
+  example: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+
+idempotency_key:
+  in: header
+  name: Idempotency-Key
+  required: false
+  description: >-
+    Optional key that makes retries safe. Within 24 hours, a request with the
+    same key and body returns the result of the first request instead of
+    running again, and the same key with a different body returns `422`. Up to
+    255 printable ASCII characters. Without the header, every request runs.
+  schema:
+    type: string
+    maxLength: 255
+    example: 7f9c2ba4-e88f-4c2a-9d1e-0b6a1f3c5d21
+  example: 7f9c2ba4-e88f-4c2a-9d1e-0b6a1f3c5d21
