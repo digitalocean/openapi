@@ -1,0 +1,19 @@
+type: object
+
+description: Names the OAuth connection a credential comes from.
+
+required:
+  - provider
+
+properties:
+  provider:
+    type: string
+    description: The provider, for example `github`. Your team must have connected it.
+    example: github
+
+  actor:
+    type: string
+    description: >-
+      Optional. The label of a specific connection of that provider. Empty uses
+      your team's default connection for it.
+    example: default

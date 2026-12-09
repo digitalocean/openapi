@@ -204,6 +204,7 @@ unprocessable_entity_or_idempotency_key_reused:
         message: Idempotency-Key was already used with a different request body
         request_id: 4851a473-1621-42ea-b2f9-5071c0ea8414
 
+
 idempotency_key_reused:
   description: >-
     `idempotency_key_reused`: the `Idempotency-Key` was already used with a

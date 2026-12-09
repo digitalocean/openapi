@@ -1,0 +1,28 @@
+description: A successful response.
+
+headers:
+  ratelimit-limit:
+    $ref: '../../../shared/headers.yml#/ratelimit-limit'
+  ratelimit-remaining:
+    $ref: '../../../shared/headers.yml#/ratelimit-remaining'
+  ratelimit-reset:
+    $ref: '../../../shared/headers.yml#/ratelimit-reset'
+
+content:
+  application/json:
+    schema:
+      type: object
+      properties:
+        execs:
+          type: array
+          items:
+            $ref: '../models/sandbox_exec_session.yml'
+    examples:
+      Running Execs:
+        value:
+          execs:
+            - exec_id: 01a0ef1a-d873-793d-ae6a-5dd6239be62a
+              argv:
+                - bash
+              workdir: /workspace
+              started_at: "2026-11-20T12:00:00Z"

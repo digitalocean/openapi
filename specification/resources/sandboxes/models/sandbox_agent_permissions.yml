@@ -1,0 +1,16 @@
+type: object
+
+description: The agent's tool-permission policy.
+
+properties:
+  default:
+    type: string
+    description: >-
+      What the agent does for a tool no rule matches: `allow`, `ask`, or `deny`.
+    example: ask
+
+  rules:
+    type: array
+    description: Rules for specific tools. The first rule that matches a tool call applies.
+    items:
+      $ref: 'sandbox_agent_permission_rule.yml'

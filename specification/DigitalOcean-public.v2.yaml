@@ -3335,8 +3335,15 @@ paths:
       $ref: "resources/sandboxes/sandboxes_commands_attach.yml"
 
   /v2/sandboxes/{sandbox_id}/exec:
+    get:
+      $ref: "resources/sandboxes/sandboxes_exec_list.yml"
+
     post:
       $ref: "resources/sandboxes/sandboxes_exec_start.yml"
+
+  /v2/sandboxes/{sandbox_id}/exec/{exec_id}/kill:
+    post:
+      $ref: "resources/sandboxes/sandboxes_exec_kill.yml"
 
   /v2/sandboxes/{sandbox_id}/exec/{exec_id}/resize:
     post:
@@ -3345,6 +3352,10 @@ paths:
   /v2/sandboxes/{sandbox_id}/exec/{exec_id}/stdin:
     post:
       $ref: "resources/sandboxes/sandboxes_exec_stdin.yml"
+
+  /v2/sandboxes/{sandbox_id}/exec/{exec_id}/stream:
+    get:
+      $ref: "resources/sandboxes/sandboxes_exec_attach.yml"
 
   /v2/sandboxes/{sandbox_id}/files/download:
     post:

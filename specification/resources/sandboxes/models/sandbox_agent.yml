@@ -1,0 +1,36 @@
+type: object
+
+description: The managed coding agent of a sandbox.
+
+required:
+  - harness
+
+properties:
+  harness:
+    type: string
+    description: >-
+      The agent to run: `claude-code`, `opencode`, `codex`, `cursor`, `hermes`,
+      or `openhands`. `hermes` and `openhands` do not pause when idle: pause or
+      delete the sandbox when it is not in use. `openhands` is available to
+      enrolled teams only.
+    example: claude-code
+
+  model:
+    type: string
+    description: >-
+      The model the agent uses, as a model id from the inference catalog (for
+      example `anthropic-claude-sonnet-4`). Empty uses the agent's default.
+    example: anthropic-claude-sonnet-4
+
+  permissions:
+    $ref: 'sandbox_agent_permissions.yml'
+
+  secrets:
+    type: object
+    additionalProperties:
+      $ref: 'sandbox_agent_secret.yml'
+    description: >-
+      Credentials for the agent, keyed by the environment variable that holds
+      each one (uppercase letters, digits and `_`, starting with a letter). A
+      name cannot also be in `env_vars`. Values are stored in Secrets Manager
+      and never returned.

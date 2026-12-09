@@ -1,0 +1,33 @@
+type: object
+
+description: One rule of the agent's tool-permission policy.
+
+required:
+  - tool
+  - action
+
+properties:
+  tool:
+    type: string
+    description: The tool, for example `bash` or `file.read`.
+    example: bash
+
+  action:
+    type: string
+    description: >-
+      What to do for a matching tool call: `allow`, `ask`, or `deny`.
+    example: allow
+
+  enforcement:
+    type: string
+    description: >-
+      How strictly the agent enforces the rule: `strict` or `best-effort`.
+      Empty means `strict`.
+    example: strict
+
+  match:
+    type: object
+    additionalProperties:
+      type: string
+    description: >-
+      Optional argument matchers: argument name to a glob of its value.

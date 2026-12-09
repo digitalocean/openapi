@@ -1,0 +1,51 @@
+operationId: sandboxes_get_exec_stream
+
+summary: Attach to a Sandbox Exec
+
+description: |
+  Stream output from a running keep-alive exec by `exec_id`. Each streamed
+  chunk is a JSON object with either `result` (an exec event) or `error` (a
+  stream transport error).
+
+tags:
+  - Sandboxes
+
+parameters:
+  - $ref: 'parameters.yml#/sandbox_id'
+  - $ref: 'parameters.yml#/exec_id'
+
+responses:
+  '200':
+    $ref: 'responses/sandbox_exec_stream.yml'
+
+  '400':
+    $ref: 'responses/errors.yml#/bad_request'
+
+  '401':
+    $ref: '../../shared/responses/unauthorized.yml'
+
+  '403':
+    $ref: 'responses/errors.yml#/forbidden'
+
+  '404':
+    $ref: 'responses/errors.yml#/not_found'
+
+  '409':
+    $ref: 'responses/errors.yml#/conflict'
+
+  '429':
+    $ref: '../../shared/responses/too_many_requests.yml'
+
+  '500':
+    $ref: '../../shared/responses/server_error.yml'
+
+  default:
+    $ref: '../../shared/responses/unexpected_error.yml'
+
+
+x-codeSamples:
+  - $ref: 'examples/curl/sandboxes_exec_attach.yml'
+
+security:
+  - bearer_auth:
+      - 'sandbox:read'
