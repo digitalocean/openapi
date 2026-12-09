@@ -152,26 +152,14 @@ file_path_optional:
     type: string
   example: /workspace
 
-as_archive:
-  in: query
-  name: as_archive
-  required: false
-  description: >-
-    When true, send the path as a tar archive. Required to download a
-    directory.
+transfer_id:
+  in: path
+  name: transfer_id
+  description: The ID of the file upload or download, from the call that started it.
+  required: true
   schema:
-    type: boolean
-  example: false
-
-is_archive:
-  in: query
-  name: is_archive
-  required: false
-  description: >-
-    When true, the request body is a tar archive to extract at `path`.
-  schema:
-    type: boolean
-  example: false
+    type: string
+  example: 44444444-5555-4666-8777-888888888888
 
 list_depth:
   in: query

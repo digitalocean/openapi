@@ -1,0 +1,59 @@
+description: >-
+  The upload was created. Send the parts to their presigned URLs, then commit.
+
+headers:
+  ratelimit-limit:
+    $ref: '../../../shared/headers.yml#/ratelimit-limit'
+  ratelimit-remaining:
+    $ref: '../../../shared/headers.yml#/ratelimit-remaining'
+  ratelimit-reset:
+    $ref: '../../../shared/headers.yml#/ratelimit-reset'
+
+content:
+  application/json:
+    schema:
+      type: object
+      properties:
+        transfer_id:
+          type: string
+          description: The ID of the upload, used in later upload calls.
+          example: 44444444-5555-4666-8777-888888888888
+
+        status:
+          type: string
+          description: Always `pending` at creation.
+          example: pending
+
+        part_size:
+          type: string
+          format: int64
+          description: >-
+            Send every part except the last with this many bytes. Encoded as a string
+            per protobuf JSON.
+          example: "16777216"
+
+        part_urls:
+          type: array
+          description: >-
+            The presigned `PUT` URLs for the parts, when the file needs at most 1000
+            parts. Empty otherwise; call Create Upload Part URLs.
+          items:
+            $ref: '../models/file_part_upload_url.yml'
+
+        expires_at:
+          type: string
+          format: date-time
+          description: When the URLs in `part_urls` expire.
+          example: "2026-11-20T13:00:00Z"
+    examples:
+      Started Upload:
+        value:
+          transfer_id: 44444444-5555-4666-8777-888888888888
+          status: pending
+          part_size: "16777216"
+          part_urls:
+            - part_number: 1
+              upload_url: "https://example-transfers.nyc3.digitaloceanspaces.com/uploads/44444444-5555-4666-8777-888888888888/part-1?X-Amz-Signature=EXAMPLE"
+            - part_number: 2
+              upload_url: "https://example-transfers.nyc3.digitaloceanspaces.com/uploads/44444444-5555-4666-8777-888888888888/part-2?X-Amz-Signature=EXAMPLE"
+          expires_at: "2026-11-20T13:00:00Z"

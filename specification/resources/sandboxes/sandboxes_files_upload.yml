@@ -1,40 +1,44 @@
 operationId: sandboxes_post_files_upload
 
-summary: Upload a File
+summary: Start a File Upload
 
 description: |
-  Write the raw request body (`Content-Type: application/octet-stream`) to a
-  path in the sandbox, up to 50 MiB.
+  Start a staged upload of a file, or of a tar archive when `is_archive` is
+  set, up to 50 GiB. File bytes never pass through this API: send each part to
+  its presigned URL with an HTTP `PUT`, then call Commit a File Upload.
 
-  Query parameters: `path` (required) is where to write the file; with
-  `is_archive`, the directory to extract into. `is_archive` means the body is
-  a tar archive to extract at `path`.
+  The response is 201 with `transfer_id` and the `part_size` to use. Every part
+  except the last must be exactly `part_size` bytes. When `size_bytes` needs at
+  most 1000 parts (up to 16 GiB at the default 16 MiB part size, or part 1 when
+  `size_bytes` is 0 or omitted), `part_urls` is filled in so no separate Create
+  Upload Part URLs call is needed. For larger files, or to refresh URLs after
+  `expires_at`, call Create Upload Part URLs.
 
-  The optional `X-Content-Sha256` request header carries the lowercase hex
-  SHA-256 of the body; the sandbox checks it after the write. Concurrent
-  direct transfers are limited; over the limit the request answers `503`.
+  When `size_bytes` or `sha256` is given, the commit and the copy into the
+  sandbox check them. A sandbox runs a limited number of transfers at once;
+  over the limit the request answers 429.
 
 tags:
   - Sandboxes
 
 parameters:
   - $ref: 'parameters.yml#/sandbox_id'
-  - $ref: 'parameters.yml#/file_path'
-  - $ref: 'parameters.yml#/is_archive'
-  - $ref: 'parameters.yml#/x_content_sha256'
 
 requestBody:
-  description: The raw file content, or a tar archive when `is_archive` is true.
   required: true
   content:
-    application/octet-stream:
+    application/json:
       schema:
-        type: string
-        format: binary
+        $ref: 'models/file_upload.yml'
+      examples:
+        Start Upload:
+          value:
+            path: /workspace/data/big.bin
+            size_bytes: 33554432
 
 responses:
-  '200':
-    $ref: 'responses/file_uploaded.yml'
+  '201':
+    $ref: 'responses/file_upload_started.yml'
 
   '400':
     $ref: 'responses/errors.yml#/bad_request'
@@ -49,7 +53,7 @@ responses:
     $ref: 'responses/errors.yml#/not_found'
 
   '409':
-    $ref: 'responses/errors.yml#/conflict'
+    $ref: 'responses/errors.yml#/transfer_conflict'
 
   '413':
     $ref: 'responses/errors.yml#/payload_too_large'
