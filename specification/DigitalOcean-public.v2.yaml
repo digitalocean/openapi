@@ -3161,6 +3161,10 @@ paths:
     get:
       $ref: "resources/droplets/droplets_list_neighborsIds.yml"
 
+  /v2/reports/droplet_pending_reclaim:
+    get:
+      $ref: "resources/droplets/droplets_list_pendingReclaim.yml"
+
   /v2/reserved_ips:
     get:
       $ref: "resources/reserved_ips/reservedIPs_list.yml"

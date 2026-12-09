@@ -1,0 +1,19 @@
+type: object
+
+properties:
+  droplet_id:
+    type: integer
+    example: 627465820
+    description: The unique identifier of the spot Droplet that is pending
+      reclaim.
+
+  estimated_reclaim_at:
+    type: string
+    format: date-time
+    example: "2026-12-08T04:43:57Z"
+    description: A time value given in ISO8601 combined date and time format
+      that represents the estimated time when the Droplet is estimated to be reclaimed. It may be reclaimed later than estimated.
+
+required:
+  - droplet_id
+  - estimated_reclaim_at
