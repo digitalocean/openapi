@@ -12,8 +12,7 @@ properties:
     format: date-time
     example: "2026-12-08T04:43:57Z"
     description: A time value given in ISO8601 combined date and time format
-      that represents the estimated time when the Droplet is estimated to be reclaimed. It may be reclaimed later than estimated.
-
+      that represents the estimated time when the Droplet will be reclaimed. It may be reclaimed later than estimated.
 required:
   - droplet_id
   - estimated_reclaim_at
