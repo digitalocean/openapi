@@ -25,9 +25,9 @@ description: |
   object using `valkey_acl_categories`, `valkey_acl_commands`, `valkey_acl_keys`, and
   `valkey_acl_channels`. A user can only run the commands granted by
   `valkey_acl_categories` or `valkey_acl_commands`, and only on keys matched by
-  `valkey_acl_keys`. If no ACL settings are provided, the user can authenticate but
-  cannot run commands or access keys. When `valkey_acl_channels` is omitted, it
-  defaults to `*` (all channels).
+  `valkey_acl_keys`. At least one of the four `valkey_acl_*` lists must be non-empty;
+  requests with no Valkey ACL settings are rejected with a 422. When
+  `valkey_acl_channels` is omitted, it defaults to `*` (all channels).
 
   The response will be a JSON object with a key called `user`. The value of this will be an
   object that contains the standard attributes associated with a database user including
@@ -123,6 +123,9 @@ responses:
 
   '404':
     $ref: '../../shared/responses/not_found.yml'
+
+  '422':
+    $ref: '../../shared/responses/unprocessable_entity.yml'
 
   '429':
     $ref: '../../shared/responses/too_many_requests.yml'

@@ -22,8 +22,7 @@ description: |
 
   For Valkey clusters, ACL settings will be contained in the `settings` object
   (`valkey_acl_categories`, `valkey_acl_commands`, `valkey_acl_keys`, and
-  `valkey_acl_channels`). Users created without ACL settings cannot run commands
-  or access keys.
+  `valkey_acl_channels`).
 
   For MongoDB clusters, additional information will be contained in the mongo_user_settings object
 
