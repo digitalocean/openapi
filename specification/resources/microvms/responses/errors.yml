@@ -24,6 +24,10 @@ bad_request:
           value:
             code: INVALID_AUTO_PAUSE
             message: "auto_pause.enabled cannot be false; omit it to keep the 5 minute default, or set idle_timeout up to the account maximum"
+        Invalid Idle Timeout:
+          value:
+            code: INVALID_IDLE_TIMEOUT
+            message: "auto_pause.idle_timeout must be a duration of at least 1s (e.g. \"5m\")"
         Checkpoint Still Capturing:
           value:
             code: FAILED_PRECONDITION
