@@ -43,5 +43,8 @@ properties:
   timeout_seconds:
     type: string
     format: int64
-    description: Zero means no timeout. Encoded as a string per protobuf JSON.
+    description: >-
+      Zero means no timeout for an async start. With `wait=true`, zero becomes
+      a 60s default; values above 900 are capped at 900. Encoded as a string
+      per protobuf JSON.
     example: "0"
