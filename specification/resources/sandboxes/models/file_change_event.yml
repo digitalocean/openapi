@@ -9,6 +9,4 @@ properties:
     example: src/main.go
 
   type:
-    allOf:
-      - $ref: 'file_event_type.yml'
-    description: What happened to it.
+    $ref: 'file_event_type.yml'

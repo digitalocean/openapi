@@ -5,16 +5,10 @@ description: >-
 
 properties:
   started:
-    allOf:
-      - $ref: 'file_watch_started.yml'
-    description: The watcher is armed; changes made after this are reported.
+    $ref: 'file_watch_started.yml'
 
   change:
-    allOf:
-      - $ref: 'file_change_event.yml'
-    description: A change under the watched directory.
+    $ref: 'file_change_event.yml'
 
   keepalive:
-    allOf:
-      - $ref: 'file_watch_keepalive.yml'
-    description: Sent while the directory is idle so the stream stays open.
+    $ref: 'file_watch_keepalive.yml'
