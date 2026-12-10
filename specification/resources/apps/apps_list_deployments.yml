@@ -2,7 +2,7 @@ operationId: apps_list_deployments
 
 summary: List App Deployments
 
-description: List all deployments of an app.
+description: List deployments of an app. Only the most recent 2,000 deployments are listable; pages beyond that depth return an empty result.
 
 tags:
 - Apps
