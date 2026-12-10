@@ -210,3 +210,23 @@ wait:
   schema:
     type: boolean
   example: false
+
+file_watch_path:
+  in: query
+  name: path
+  required: false
+  description: >-
+    The directory to watch, relative to the workspace or absolute inside it.
+  schema:
+    type: string
+  example: /workspace
+
+file_watch_recursive:
+  in: query
+  name: recursive
+  required: false
+  description: >-
+    Also watch the directories below `path`, including ones created later.
+  schema:
+    type: boolean
+  example: true

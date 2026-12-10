@@ -1,0 +1,70 @@
+type: object
+
+description: The managed coding agent of a sandbox.
+
+required:
+  - harness
+
+properties:
+  harness:
+    type: string
+    description: >-
+      The agent to run: `claude-code`, `opencode`, `codex`, `cursor`, `hermes`,
+      `openhands`, `crewai`, `langgraph` or `codex-agentapi`. `hermes` and
+      `openhands` do not pause when idle: pause or delete the sandbox when it
+      is not in use. `openhands` and `crewai` are available to enrolled teams
+      only. `crewai` and `langgraph` run the code that `framework` names.
+      `codex-agentapi` runs its agent loop at OpenAI, so its sandbox cannot be
+      snapshotted, forked or rolled back (`FAILED_PRECONDITION`).
+    example: claude-code
+
+  model:
+    type: string
+    description: >-
+      The model the agent uses, as a model id from the inference catalog (for
+      example `anthropic-claude-sonnet-4`). Empty uses the agent's default.
+    example: anthropic-claude-sonnet-4
+
+  permissions:
+    allOf:
+      - $ref: 'sandbox_agent_permissions.yml'
+    description: >-
+      Which tools the agent may use without asking. Empty keeps the agent's
+      default policy.
+
+  secrets:
+    type: object
+    additionalProperties:
+      $ref: 'sandbox_agent_secret.yml'
+    description: >-
+      Credentials for the agent, keyed by the environment variable that holds
+      each one (uppercase letters, digits and `_`, starting with a letter). A
+      name cannot also be in `env_vars`. Values are stored in Secrets Manager
+      and never returned.
+
+  framework:
+    allOf:
+      - $ref: 'sandbox_agent_framework.yml'
+    description: >-
+      Required for harness `crewai` and `langgraph`, refused for any other: the
+      repository holding the agent's code, cloned into the sandbox at boot.
+
+  inputs:
+    allOf:
+      - $ref: 'sandbox_agent_inputs.yml'
+    description: >-
+      For harness `crewai` only. How a turn maps onto the Crew's kickoff
+      inputs.
+
+  runtime_config:
+    type: object
+    description: >-
+      For harness `codex-agentapi` only. The OpenAI Agents API create-session
+      body (`agent`, `environment`, `input`), stored and passed on unchanged.
+
+  openai_session_id:
+    type: string
+    description: >-
+      For harness `codex-agentapi` only. The id (`sess_...`) of the OpenAI
+      Agents API session you created for this sandbox.
+    example: sess_01a0ef1ad873793dae6a5dd6239be62a

@@ -1,0 +1,14 @@
+type: string
+
+description: >-
+  What happened to a path under a watched directory.
+
+enum:
+  - FILE_EVENT_TYPE_UNSPECIFIED
+  - FILE_EVENT_TYPE_CREATE
+  - FILE_EVENT_TYPE_WRITE
+  - FILE_EVENT_TYPE_REMOVE
+  - FILE_EVENT_TYPE_RENAME
+  - FILE_EVENT_TYPE_CHMOD
+
+example: FILE_EVENT_TYPE_WRITE

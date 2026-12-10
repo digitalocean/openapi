@@ -3,8 +3,10 @@ operationId: sandboxes_create
 summary: Create a Sandbox
 
 description: |
-  Create a sandbox from a template. A successful create responds `201 Created`,
-  with `Location` set to the new sandbox.
+  Create a sandbox from a template. Optionally set `agent` to start a managed
+  coding agent in the sandbox (requires an agent-capable template). A
+  successful create responds `201 Created`, with `Location` set to the new
+  sandbox.
 
   Optional `mounts` attach Spaces/S3 FUSE mounts after boot and before the
   create call returns (cap 8).
@@ -45,6 +47,16 @@ requestBody:
                 secret_key: example-secret-key
                 prefix: data/2026
                 read_only: true
+        Create Sandbox With Agent:
+          value:
+            template: coding-claude-code
+            size_slug: mars-2vcpu-4gb
+            agent:
+              harness: claude-code
+              model: anthropic-claude-sonnet-4
+              secrets:
+                ANTHROPIC_API_KEY:
+                  value: sk-example
 
 responses:
   '201':
