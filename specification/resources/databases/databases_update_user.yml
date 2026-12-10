@@ -20,8 +20,9 @@ description: |
 
   For Valkey clusters, set one or more of `settings.valkey_acl_categories`,
   `settings.valkey_acl_commands`, `settings.valkey_acl_keys`, or
-  `settings.valkey_acl_channels` to a non-empty list. Requests with no Valkey ACL
-  settings are rejected.
+  `settings.valkey_acl_channels` to a non-empty list. Each list in the request
+  replaces the user's existing list of that type, and lists that are omitted are
+  left unchanged. Requests with no Valkey ACL settings are rejected.
 
   MongoDB roles and database access are set with `settings.mongo_user_settings`
   when creating a user and cannot be changed afterward; recreate the user to
@@ -76,9 +77,9 @@ requestBody:
               valkey_acl_categories:
                 - "+@read"
               valkey_acl_commands:
-                - "+get"
+                - "+ping"
               valkey_acl_keys:
-                - "~cache:*"
+                - "cache:*"
               valkey_acl_channels:
                 - "*"
 

@@ -85,7 +85,9 @@ properties:
     description: >-
       For Valkey clusters, command categories granted to the user, written as
       Valkey ACL rules (for example, `+@read`). At least one `valkey_acl_*`
-      field must be set when updating a Valkey user.
+      field must be set when updating a Valkey user. Each list that is set
+      replaces the existing list; lists that are omitted keep their current
+      values.
   valkey_acl_commands:
     type: array
     items:
@@ -98,10 +100,11 @@ properties:
     type: array
     items:
       type: string
-    example: ["~cache:*"]
+    example: ["cache:*"]
     description: >-
-      For Valkey clusters, key patterns the user can access, written as Valkey
-      ACL rules (for example, `~cache:*`).
+      For Valkey clusters, key patterns the user can access (for example,
+      `cache:*`). Write patterns without the `~` prefix used in Valkey ACL
+      rules; a leading `~` is treated as part of the key name.
   valkey_acl_channels:
     type: array
     items:
@@ -109,4 +112,5 @@ properties:
     example: ["*"]
     description: >-
       For Valkey clusters, Pub/Sub channel patterns the user can access (for
-      example, `*`).
+      example, `*` or `news:*`). Write patterns without the `&` prefix used in
+      Valkey ACL rules.

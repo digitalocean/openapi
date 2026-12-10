@@ -53,10 +53,9 @@ content:
               valkey_acl_categories:
                 - "+@read"
               valkey_acl_commands:
-                - "+get"
-                - "+mget"
+                - "+ping"
               valkey_acl_keys:
-                - "~cache:*"
+                - "cache:*"
               valkey_acl_channels:
                 - "*"
 

@@ -23,7 +23,11 @@ description: |
 
   When adding a user to a Valkey cluster, ACL rules can be configured in the `settings`
   object using `valkey_acl_categories`, `valkey_acl_commands`, `valkey_acl_keys`, and
-  `valkey_acl_channels`. If no ACL settings are provided, the user has full access.
+  `valkey_acl_channels`. A user can only run the commands granted by
+  `valkey_acl_categories` or `valkey_acl_commands`, and only on keys matched by
+  `valkey_acl_keys`. If no ACL settings are provided, the user can authenticate but
+  cannot run commands or access keys. When `valkey_acl_channels` is omitted, it
+  defaults to `*` (all channels).
 
   The response will be a JSON object with a key called `user`. The value of this will be an
   object that contains the standard attributes associated with a database user including
@@ -104,10 +108,9 @@ requestBody:
               valkey_acl_categories:
                 - "+@read"
               valkey_acl_commands:
-                - "+get"
-                - "+mget"
+                - "+ping"
               valkey_acl_keys:
-                - "~cache:*"
+                - "cache:*"
               valkey_acl_channels:
                 - "*"
 
