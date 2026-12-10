@@ -11,10 +11,13 @@ properties:
     enum:
       - primary
       - normal
+      - default
+      - regular
     example: normal
     description: |
-      A string representing the database user's role. The value will be either
-      "primary" or "normal".
+      A string representing the database user's role. For Valkey clusters, the
+      value will be either "default" or "regular". For all other engines, the
+      value will be either "primary" or "normal".
     readOnly: true
 
   password:

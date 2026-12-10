@@ -47,7 +47,7 @@ content:
         value:
           user:
             name: app-04
-            role: normal
+            role: regular
             password: example_password
             settings:
               valkey_acl_categories:
