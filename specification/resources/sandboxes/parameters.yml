@@ -230,3 +230,78 @@ file_watch_recursive:
   schema:
     type: boolean
   example: true
+
+agent_request_id:
+  in: path
+  name: request_id
+  required: true
+  description: The human-in-the-loop request identifier from an agent event.
+  schema:
+    type: string
+  example: hitl_example
+
+agent_device_uuid:
+  in: header
+  name: X-Device-UUID
+  required: false
+  description: >-
+    Optional hardware device id. Recorded on HITL decisions and identifies one
+    client install on the event stream.
+  schema:
+    type: string
+  example: d1e2f3a4-b5c6-7890-abcd-ef1234567890
+
+agent_replay_only:
+  in: query
+  name: replay_only
+  required: false
+  description: >-
+    Write the selected history and then close the stream, rather than going
+    live.
+  schema:
+    type: boolean
+    default: false
+  example: false
+
+agent_replay_from:
+  in: query
+  name: replay_from
+  required: false
+  description: >-
+    Event-id pagination cursor for the `replay_only` lane only; return events
+    after this one.
+  schema:
+    type: string
+  example: ''
+
+agent_cursor:
+  in: query
+  name: cursor
+  required: false
+  description: >-
+    Query-param equivalent of `Last-Event-ID` for clients that cannot set
+    request headers.
+  schema:
+    type: string
+  example: ''
+
+agent_device_id:
+  in: query
+  name: device_id
+  required: false
+  description: Query-param equivalent of `X-Device-UUID`.
+  schema:
+    type: string
+  example: ''
+
+agent_last_event_id:
+  in: header
+  name: Last-Event-ID
+  required: false
+  description: >-
+    The last event this client rendered. Marks the request a reconnect so the
+    stream serves strictly what follows it.
+  schema:
+    type: string
+  example: 01K9YQ0R2M4A7X
+
