@@ -198,3 +198,15 @@ idempotency_key:
     maxLength: 255
     example: 7f9c2ba4-e88f-4c2a-9d1e-0b6a1f3c5d21
   example: 7f9c2ba4-e88f-4c2a-9d1e-0b6a1f3c5d21
+
+wait:
+  in: query
+  name: wait
+  required: false
+  description: >-
+    When true, block until the process exits and fill `stdout`, `stderr`, and
+    `exit_code` in the response. Example:
+    `POST /v2/sandboxes/{id}/commands?wait=true`.
+  schema:
+    type: boolean
+  example: false

@@ -1,4 +1,7 @@
-description: The command was started. The process keeps running after this call returns.
+description: >-
+  The command was started. Without `wait=true`, the process keeps running after
+  this call returns and only `pid` is set. With `wait=true`, the response also
+  includes captured output and exit metadata.
 
 headers:
   ratelimit-limit:
@@ -17,7 +20,44 @@ content:
           type: integer
           format: int64
           description: The process ID of the started command.
+        stdout:
+          type: string
+          format: byte
+          description: >-
+            Populated only when `wait=true`. Capped at 1 MiB. Over HTTP JSON
+            this is base64-encoded (proto3 bytes).
+        stderr:
+          type: string
+          format: byte
+          description: >-
+            Populated only when `wait=true`. Capped at 1 MiB. Over HTTP JSON
+            this is base64-encoded (proto3 bytes).
+        exit_code:
+          type: integer
+          format: int32
+          description: >-
+            Present only when `wait=true`. On timeout this is typically 137
+            (`128+SIGKILL`).
+        timed_out:
+          type: boolean
+          description: >-
+            True when the wait timeout expired and the process was SIGKILLed.
+        stdout_truncated:
+          type: boolean
+          description: True when stdout exceeded the 1 MiB cap and was truncated.
+        stderr_truncated:
+          type: boolean
+          description: True when stderr exceeded the 1 MiB cap and was truncated.
     examples:
       Started Command:
         value:
           pid: 42
+      Waited Command:
+        value:
+          pid: 42
+          stdout: aGVsbG8K
+          stderr: ''
+          exit_code: 0
+          timed_out: false
+          stdout_truncated: false
+          stderr_truncated: false
