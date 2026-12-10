@@ -25,3 +25,9 @@ content:
             state: SANDBOX_STATE_RUNNING
             size_slug: s-1vcpu-2gb
             created_at: "2026-11-20T12:00:00Z"
+            ingress_ports:
+              - 8642
+              - 8080
+              - 9090
+              - 8000
+              - 9000

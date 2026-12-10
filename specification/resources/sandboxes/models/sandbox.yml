@@ -36,3 +36,31 @@ properties:
     readOnly: true
     description: The time the sandbox was created, in ISO 8601 format.
     example: "2026-11-20T12:00:00Z"
+
+  workspace_id:
+    type: string
+    readOnly: true
+    description: The persistent workspace attached to the sandbox, if any.
+    example: 44444444-5555-4666-8777-888888888888
+
+  restored_from_snapshot_id:
+    type: string
+    readOnly: true
+    description: The snapshot the sandbox was started from, if any.
+    example: 0192d8f5-3c1e-7b4a-9d2e-5a6f7c8b9e10
+
+  ingress_ports:
+    type: array
+    readOnly: true
+    description: >-
+      Guest ports the sandbox may publish as preview URLs (see
+      `GET /v2/sandboxes/{sandbox_id}/ingress`). Fixed at create. Empty when the
+      sandbox publishes none (for example `openhands`) or when it was created
+      before ports were recorded. Defaults when create named none: 8642, 8080,
+      9090, 8000, 9000.
+    items:
+      type: integer
+      format: int64
+    example:
+      - 8080
+      - 8642
