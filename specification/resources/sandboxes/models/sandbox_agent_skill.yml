@@ -1,0 +1,46 @@
+type: object
+
+description: An inline skill installed for the agent.
+
+required:
+  - name
+  - description
+  - instructions
+
+properties:
+  name:
+    type: string
+    description: Skill name (lowercase letters, digits and hyphens).
+    example: code-review
+
+  description:
+    type: string
+    description: Short description of when the agent should use the skill.
+    example: Review a pull request for correctness and style.
+
+  instructions:
+    type: string
+    description: Full markdown instructions for the skill.
+    example: |
+      # Code review
+      Check for bugs, missing tests, and style issues.
+
+  license:
+    type: string
+    description: Optional SPDX license identifier.
+    example: MIT
+
+  metadata:
+    type: object
+    additionalProperties:
+      type: string
+    description: Optional key-value metadata for the skill.
+
+  allowed_tools:
+    type: array
+    items:
+      type: string
+    description: Optional list of tool names this skill is allowed to invoke.
+    example:
+      - bash
+      - file.read

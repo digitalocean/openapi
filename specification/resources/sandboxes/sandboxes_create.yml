@@ -54,9 +54,18 @@ requestBody:
             agent:
               harness: claude-code
               model: anthropic-claude-sonnet-4
+              system_prompt: Prefer small, reviewable changes.
               secrets:
                 ANTHROPIC_API_KEY:
                   value: sk-example
+              skills:
+                - name: code-review
+                  description: Review a pull request for correctness and style.
+                  instructions: |
+                    # Code review
+                    Check for bugs, missing tests, and style issues.
+              tools:
+                - name: do.actions
 
 responses:
   '201':

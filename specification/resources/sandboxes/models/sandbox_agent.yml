@@ -68,3 +68,21 @@ properties:
       For harness `codex-agentapi` only. The id (`sess_...`) of the OpenAI
       Agents API session you created for this sandbox.
     example: sess_01a0ef1ad873793dae6a5dd6239be62a
+
+  system_prompt:
+    type: string
+    description: Standing instructions given to the agent at session start.
+    example: Prefer small, reviewable changes.
+
+  skills:
+    type: array
+    items:
+      $ref: 'sandbox_agent_skill.yml'
+    description: Inline skills installed into the agent's workspace at boot.
+
+  tools:
+    type: array
+    items:
+      $ref: 'sandbox_agent_tool.yml'
+    description: >-
+      MCP servers and DigitalOcean tool catalogs available to the agent.
