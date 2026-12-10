@@ -1,0 +1,21 @@
+lang: cURL
+source: |-
+  curl -X POST \
+    -H "Content-Type: application/json" \
+    -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+    -d '{
+      "template": "base",
+      "size_slug": "s-1vcpu-2gb",
+      "mounts": [
+        {
+          "path": "/workspace/data",
+          "bucket": "my-bucket",
+          "endpoint": "https://nyc3.digitaloceanspaces.com",
+          "access_key": "DO00EXAMPLEKEY",
+          "secret_key": "example-secret-key",
+          "prefix": "data/2026",
+          "read_only": true
+        }
+      ]
+    }' \
+    "https://api.digitalocean.com/v2/sandboxes"
