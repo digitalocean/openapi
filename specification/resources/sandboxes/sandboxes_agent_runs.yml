@@ -4,10 +4,8 @@ summary: Start an Agent Run
 
 description: |
   Send a user message into the managed coding agent of a sandbox created with
-  `agent`. The sandbox id is the harness-api session id; the edge rewrites
-  this path onto `POST /v2/agents/sessions/{session_id}/input`. The agent
-  observes the message on its next turn and emits events on
-  `GET .../agent/events`.
+  `agent`. The agent observes the message on its next turn and emits events
+  on `GET .../agent/events`.
 
 tags:
   - Sandboxes

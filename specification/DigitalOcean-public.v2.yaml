@@ -700,7 +700,7 @@ tags:
       resume, fork, roll back, and delete sandboxes; optionally create a
       sandbox with a managed coding agent (`agent` on create) and drive it
       through `/agent/runs`, `/agent/approvals/{request_id}`, `/agent/cancel`,
-      and `/agent/events` (edge-rewritten onto harness-api and OHP); start,
+      and `/agent/events`; start,
       list, signal, write stdin to, and attach to commands inside a sandbox;
       start exec sessions with streaming output, list and reattach keep-alive
       PTYs, resize, stdin, and kill; upload, download, list, watch, and manage

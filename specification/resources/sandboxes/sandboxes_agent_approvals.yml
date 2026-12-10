@@ -4,9 +4,8 @@ summary: Resolve an Agent Approval
 
 description: |
   Record the user's decision on a pending human-in-the-loop request from the
-  managed coding agent of a sandbox created with `agent`. The edge rewrites
-  this path onto `POST /v2/agents/sessions/{session_id}/hitl/{request_id}`.
-  Returns `204 No Content` on success.
+  managed coding agent of a sandbox created with `agent`. Returns `204 No
+  Content` on success.
 
 tags:
   - Sandboxes

@@ -4,10 +4,9 @@ summary: Stream Agent Events
 
 description: |
   Open a `text/event-stream` of the managed coding agent's canonical events
-  for a sandbox created with `agent`. The edge rewrites this path onto the
-  MARS data plane (OHP) session event feed. Each frame is `event: <type>`
-  plus a `data:` line holding a JSON event envelope; comment lines
-  (`: keepalive`) arrive about every 15s and must be ignored.
+  for a sandbox created with `agent`. Each frame is `event: <type>` plus a
+  `data:` line holding a JSON event envelope; comment lines (`: keepalive`)
+  arrive about every 15s and must be ignored.
 
   Delivery is at-least-once: clients MUST de-duplicate and order by
   `event_id` (a ULID), never by `seq`. Pass `Last-Event-ID` (or `cursor`) to

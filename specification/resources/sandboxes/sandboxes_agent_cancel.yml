@@ -3,8 +3,7 @@ operationId: sandboxes_post_agent_cancel
 summary: Cancel an Agent Run
 
 description: |
-  Stop the agent turn in flight for a sandbox created with `agent`. The edge
-  rewrites this path onto `POST /v2/agents/sessions/{session_id}/cancel`. Pass
+  Stop the agent turn in flight for a sandbox created with `agent`. Pass
   `run_id` from the runs response to name the turn; an empty body cancels
   whichever turn is in flight.
 
