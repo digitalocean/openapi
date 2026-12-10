@@ -108,7 +108,8 @@ properties:
       `file_transfer` gates `files`; `egress_policy`
       gates `egress_policy` on create; `egress_credentials` gates
       `egress_policy.credentials` (requires `egress_policy`, and only in
-      regions that support credential injection).
+      regions that support credential injection); `registry_credentials`
+      gates `source.registry_credential` on create.
     items:
       type: object
       properties:

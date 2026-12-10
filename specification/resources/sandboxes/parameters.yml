@@ -7,6 +7,20 @@ sandbox_id:
     type: string
   example: 01a0ef1a-d873-793d-ae6a-5dd6239be62a
 
+ingress_port:
+  in: query
+  name: port
+  required: true
+  description: >-
+    The sandbox port to publish. Must be one of the sandbox's `ingress_ports`.
+  schema:
+    type: integer
+    format: int64
+    minimum: 1024
+    maximum: 65535
+    example: 8080
+  example: 8080
+
 page_size:
   in: query
   name: page_size
@@ -76,6 +90,26 @@ snapshot_id:
     type: string
   example: 33333333-4444-4555-8666-777777777777
 
+workspace_id:
+  in: path
+  name: workspace_id
+  description: The unique ID of the workspace.
+  required: true
+  schema:
+    type: string
+  example: 44444444-5555-4666-8777-888888888888
+
+workspace_state:
+  in: query
+  name: state
+  required: false
+  description: >-
+    Return only workspaces in this state. When unset, return workspaces in any
+    state.
+  schema:
+    $ref: 'models/workspace_state.yml'
+  example: WORKSPACE_STATE_AVAILABLE
+
 filter_sandbox_id:
   in: query
   name: sandbox_id
@@ -118,26 +152,14 @@ file_path_optional:
     type: string
   example: /workspace
 
-as_archive:
-  in: query
-  name: as_archive
-  required: false
-  description: >-
-    When true, send the path as a tar archive. Required to download a
-    directory.
+transfer_id:
+  in: path
+  name: transfer_id
+  description: The ID of the file upload or download, from the call that started it.
+  required: true
   schema:
-    type: boolean
-  example: false
-
-is_archive:
-  in: query
-  name: is_archive
-  required: false
-  description: >-
-    When true, the request body is a tar archive to extract at `path`.
-  schema:
-    type: boolean
-  example: false
+    type: string
+  example: 44444444-5555-4666-8777-888888888888
 
 list_depth:
   in: query
@@ -161,3 +183,30 @@ x_content_sha256:
   schema:
     type: string
   example: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+
+idempotency_key:
+  in: header
+  name: Idempotency-Key
+  required: false
+  description: >-
+    Optional key that makes retries safe. Within 24 hours, a request with the
+    same key and body returns the result of the first request instead of
+    running again, and the same key with a different body returns `422`. Up to
+    255 printable ASCII characters. Without the header, every request runs.
+  schema:
+    type: string
+    maxLength: 255
+    example: 7f9c2ba4-e88f-4c2a-9d1e-0b6a1f3c5d21
+  example: 7f9c2ba4-e88f-4c2a-9d1e-0b6a1f3c5d21
+
+wait:
+  in: query
+  name: wait
+  required: false
+  description: >-
+    When true, block until the process exits and fill `stdout`, `stderr`, and
+    `exit_code` in the response. Example:
+    `POST /v2/sandboxes/{id}/commands?wait=true`.
+  schema:
+    type: boolean
+  example: false

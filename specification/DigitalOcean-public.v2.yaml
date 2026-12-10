@@ -697,11 +697,15 @@ tags:
     description: |-
       Sandboxes are isolated microVMs that run your code. By sending requests
       to the `/v2/sandboxes` endpoints, you can create, list, retrieve, pause,
-      resume, and delete sandboxes; start, list, signal, write stdin to, and
-      attach to commands inside a sandbox; start exec sessions with streaming
-      output, resize, and stdin; upload, download, list, and manage files;
+      resume, fork, roll back, and delete sandboxes; start, list, signal,
+      write stdin to, and attach to commands inside a sandbox; start exec
+      sessions with streaming output, resize, and stdin; upload, download,
+      list, and manage files;
       create, list, update, and delete team custom templates and poll their
-      builds; and create, list, retrieve, and delete sandbox snapshots.
+      builds; create, list, retrieve, and delete sandbox snapshots; create,
+      list, retrieve, and delete persistent workspaces that outlive any one
+      sandbox and attach to a sandbox on create; and retrieve HTTPS preview
+      URLs for guest ports published on create (`ingress_ports`).
 
   - name: Security
     description: |-
@@ -3163,6 +3167,10 @@ paths:
     get:
       $ref: "resources/droplets/droplets_list_neighborsIds.yml"
 
+  /v2/reports/droplet_pending_reclaim:
+    get:
+      $ref: "resources/droplets/droplets_list_pendingReclaim.yml"
+
   /v2/reserved_ips:
     get:
       $ref: "resources/reserved_ips/reservedIPs_list.yml"
@@ -3232,6 +3240,20 @@ paths:
     post:
       $ref: "resources/sandboxes/sandboxes_create.yml"
 
+  /v2/sandboxes/workspaces:
+    get:
+      $ref: "resources/sandboxes/sandboxes_workspaces_list.yml"
+
+    post:
+      $ref: "resources/sandboxes/sandboxes_workspaces_create.yml"
+
+  /v2/sandboxes/workspaces/{workspace_id}:
+    get:
+      $ref: "resources/sandboxes/sandboxes_workspaces_get.yml"
+
+    delete:
+      $ref: "resources/sandboxes/sandboxes_workspaces_delete.yml"
+
   /v2/sandboxes/templates:
     get:
       $ref: "resources/sandboxes/sandboxes_templates_list.yml"
@@ -3275,6 +3297,10 @@ paths:
     delete:
       $ref: "resources/sandboxes/sandboxes_delete.yml"
 
+  /v2/sandboxes/{sandbox_id}/ingress:
+    get:
+      $ref: "resources/sandboxes/sandboxes_get_ingress.yml"
+
   /v2/sandboxes/{sandbox_id}/pause:
     post:
       $ref: "resources/sandboxes/sandboxes_pause.yml"
@@ -3282,6 +3308,14 @@ paths:
   /v2/sandboxes/{sandbox_id}/resume:
     post:
       $ref: "resources/sandboxes/sandboxes_resume.yml"
+
+  /v2/sandboxes/{sandbox_id}/fork:
+    post:
+      $ref: "resources/sandboxes/sandboxes_fork.yml"
+
+  /v2/sandboxes/{sandbox_id}/rollback:
+    post:
+      $ref: "resources/sandboxes/sandboxes_rollback.yml"
 
   /v2/sandboxes/{sandbox_id}/snapshots:
     post:
@@ -3319,8 +3353,16 @@ paths:
       $ref: "resources/sandboxes/sandboxes_exec_stdin.yml"
 
   /v2/sandboxes/{sandbox_id}/files/download:
-    get:
+    post:
       $ref: "resources/sandboxes/sandboxes_files_download.yml"
+
+  /v2/sandboxes/{sandbox_id}/files/download/{transfer_id}:
+    get:
+      $ref: "resources/sandboxes/sandboxes_files_download_get.yml"
+
+  /v2/sandboxes/{sandbox_id}/files/download/{transfer_id}/cancel:
+    post:
+      $ref: "resources/sandboxes/sandboxes_files_download_cancel.yml"
 
   /v2/sandboxes/{sandbox_id}/files/exists:
     get:
@@ -3349,6 +3391,22 @@ paths:
   /v2/sandboxes/{sandbox_id}/files/upload:
     post:
       $ref: "resources/sandboxes/sandboxes_files_upload.yml"
+
+  /v2/sandboxes/{sandbox_id}/files/upload/{transfer_id}:
+    get:
+      $ref: "resources/sandboxes/sandboxes_files_upload_get.yml"
+
+  /v2/sandboxes/{sandbox_id}/files/upload/{transfer_id}/cancel:
+    post:
+      $ref: "resources/sandboxes/sandboxes_files_upload_cancel.yml"
+
+  /v2/sandboxes/{sandbox_id}/files/upload/{transfer_id}/commit:
+    post:
+      $ref: "resources/sandboxes/sandboxes_files_upload_commit.yml"
+
+  /v2/sandboxes/{sandbox_id}/files/upload/{transfer_id}/part-upload-urls:
+    post:
+      $ref: "resources/sandboxes/sandboxes_files_upload_part_urls.yml"
 
   /v2/security/scans:
     get:

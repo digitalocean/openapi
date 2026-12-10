@@ -7,13 +7,16 @@ description: |
 
   `name` and `source` are required. Set `source.oci_ref` to create the MicroVM from a
   `linux/amd64` container image, or `source.checkpoint_id` to create it from a checkpoint.
-  With `oci_ref`, `region` and `size` are also required.
+  With `oci_ref`, `region` and `size` are also required. For a private image in a
+  registry other than DigitalOcean Container Registry, also set
+  `source.registry_credential`.
 
   A MicroVM created from an image is returned with `state` set to `creating`. Poll
   `GET /v2/microvms/{microvm_id}` until `state` is `running`. A MicroVM created from a
   checkpoint is usually returned already `running`.
 
-  All settings are fixed at creation. There is no update endpoint.
+  Most settings are fixed at creation. To change the name, tags, or idle timeout
+  later, send a PATCH request to `/v2/microvms/{microvm_id}`.
 
 tags:
   - MicroVMs
@@ -42,6 +45,36 @@ requestBody:
               idle_timeout: 5m
             tags:
               - example
+
+        With an Entrypoint and Command:
+          value:
+            name: example-custom-command
+            region: mkc1
+            size:
+              cpu: 1
+              memory: 2048
+            source:
+              oci_ref: docker.io/library/nginx:latest
+            http_port: 80
+            entrypoint:
+              - /bin/sh
+              - -c
+            command:
+              - exec nginx -g 'daemon off;'
+
+        From a Private Registry:
+          value:
+            name: example-private-image
+            region: mkc1
+            size:
+              cpu: 1
+              memory: 2048
+            source:
+              oci_ref: 123456789012.dkr.ecr.us-east-1.amazonaws.com/example:latest
+              registry_credential:
+                username: AWS
+                password: example-registry-token
+            http_port: 80
 
         From a Checkpoint:
           value:

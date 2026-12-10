@@ -10,7 +10,37 @@ properties:
       A reference to a `linux/amd64` container image in the form
       `registry/repository:tag`. The image can be public, such as an image on
       Docker Hub, or private in your team's DigitalOcean Container Registry.
+      A private image in any other registry needs `registry_credential`.
     example: docker.io/library/nginx:latest
+
+  registry_credential:
+    type: object
+    writeOnly: true
+    description: >-
+      The login for a private `oci_ref` image in a registry other than
+      DigitalOcean Container Registry, for example Amazon ECR. Only valid with
+      `oci_ref`, and rejected for a DigitalOcean Container Registry image. The
+      image is pulled once, during the create. The login is held in a secrets
+      vault for that pull, deleted when the create ends, and never returned by
+      the API. Requires the `registry_credentials` feature.
+    required:
+      - username
+      - password
+    properties:
+      username:
+        type: string
+        maxLength: 255
+        description: The registry user name. For Amazon ECR this is `AWS`.
+        example: AWS
+      password:
+        type: string
+        writeOnly: true
+        maxLength: 8192
+        description: >-
+          The registry password or token. A short-lived token must be valid
+          when the create runs. For Amazon ECR, use the output of
+          `aws ecr get-login-password`.
+        example: example-registry-token
 
   checkpoint_id:
     type: string

@@ -1,0 +1,42 @@
+description: >-
+  The presigned URLs for the requested parts.
+
+headers:
+  ratelimit-limit:
+    $ref: '../../../shared/headers.yml#/ratelimit-limit'
+  ratelimit-remaining:
+    $ref: '../../../shared/headers.yml#/ratelimit-remaining'
+  ratelimit-reset:
+    $ref: '../../../shared/headers.yml#/ratelimit-reset'
+
+content:
+  application/json:
+    schema:
+      type: object
+      properties:
+        transfer_id:
+          type: string
+          description: The ID of the upload.
+          example: 44444444-5555-4666-8777-888888888888
+
+        part_urls:
+          type: array
+          description: One URL for each requested part.
+          items:
+            $ref: '../models/file_part_upload_url.yml'
+
+        expires_at:
+          type: string
+          format: date-time
+          description: When every URL in this response expires.
+          example: "2026-11-20T13:00:00Z"
+    examples:
+      Part URLs:
+        value:
+          transfer_id: 44444444-5555-4666-8777-888888888888
+          part_urls:
+            - part_number: 1
+              upload_url: "https://example-transfers.nyc3.digitaloceanspaces.com/uploads/44444444-5555-4666-8777-888888888888/part-1?X-Amz-Signature=EXAMPLE"
+            - part_number: 2
+              upload_url: "https://example-transfers.nyc3.digitaloceanspaces.com/uploads/44444444-5555-4666-8777-888888888888/part-2?X-Amz-Signature=EXAMPLE"
+          expires_at: "2026-11-20T13:00:00Z"

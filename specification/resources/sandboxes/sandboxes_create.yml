@@ -6,8 +6,19 @@ description: |
   Create a sandbox from a template. A successful create responds `201 Created`,
   with `Location` set to the new sandbox.
 
+  Optional `mounts` attach Spaces/S3 FUSE mounts after boot and before the
+  create call returns (cap 8).
+
+  To make retries safe, send an `Idempotency-Key`. Within 24 hours, a retry
+  with the same key and body returns the sandbox the first request created,
+  with the same `201`. If that sandbox was deleted or failed, the retry creates
+  a new one.
+
 tags:
   - Sandboxes
+
+parameters:
+  - $ref: 'parameters.yml#/idempotency_key'
 
 requestBody:
   required: true
@@ -19,8 +30,21 @@ requestBody:
         Create Sandbox:
           value:
             template: base
-            size_slug: s-1vcpu-2gb
+            size_slug: mars-2vcpu-4gb
             allow_internet_access: true
+        Create Sandbox with S3 FUSE Mounts:
+          value:
+            template: base
+            size_slug: mars-2vcpu-4gb
+            allow_internet_access: true
+            mounts:
+              - path: /workspace/data
+                bucket: my-bucket
+                endpoint: https://nyc3.digitaloceanspaces.com
+                access_key: DO00EXAMPLEKEY
+                secret_key: example-secret-key
+                prefix: data/2026
+                read_only: true
 
 responses:
   '201':
@@ -65,10 +89,10 @@ responses:
           request_id: 4851a473-1621-42ea-b2f9-5071c0ea8414
 
   '409':
-    $ref: 'responses/errors.yml#/conflict'
+    $ref: 'responses/errors.yml#/conflict_or_idempotency_in_progress'
 
   '422':
-    $ref: 'responses/errors.yml#/unprocessable_entity'
+    $ref: 'responses/errors.yml#/unprocessable_entity_or_idempotency_key_reused'
 
   '429':
     $ref: 'responses/errors.yml#/too_many_requests_team_limit'
@@ -81,6 +105,7 @@ responses:
 
 x-codeSamples:
   - $ref: 'examples/curl/sandboxes_create.yml'
+  - $ref: 'examples/curl/sandboxes_create_with_mounts.yml'
 
 security:
   - bearer_auth:

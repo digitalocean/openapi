@@ -23,5 +23,11 @@ content:
             sandbox_id: 01a0ef1a-d873-793d-ae6a-5dd6239be62a
             template: base
             state: SANDBOX_STATE_RUNNING
-            size_slug: s-1vcpu-2gb
+            size_slug: mars-2vcpu-4gb
             created_at: "2026-11-20T12:00:00Z"
+            ingress_ports:
+              - 8642
+              - 8080
+              - 9090
+              - 8000
+              - 9000

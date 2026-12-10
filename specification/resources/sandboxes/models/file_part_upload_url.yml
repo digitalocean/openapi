@@ -1,0 +1,15 @@
+type: object
+
+description: A presigned URL for sending one part of an upload.
+
+properties:
+  part_number:
+    type: integer
+    format: int32
+    description: The part number, starting at 1.
+    example: 1
+
+  upload_url:
+    type: string
+    description: Send the part's bytes here with an HTTP `PUT`.
+    example: https://example-transfers.nyc3.digitaloceanspaces.com/uploads/44444444-5555-4666-8777-888888888888/part-1?X-Amz-Signature=EXAMPLE
