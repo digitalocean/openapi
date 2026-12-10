@@ -5,7 +5,7 @@ source: |-
     -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
     -d '{
       "template": "base",
-      "size_slug": "s-1vcpu-2gb",
+      "size_slug": "mars-2vcpu-4gb",
       "mounts": [
         {
           "path": "/workspace/data",

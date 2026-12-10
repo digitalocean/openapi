@@ -30,12 +30,12 @@ requestBody:
         Create Sandbox:
           value:
             template: base
-            size_slug: s-1vcpu-2gb
+            size_slug: mars-2vcpu-4gb
             allow_internet_access: true
         Create Sandbox with S3 FUSE Mounts:
           value:
             template: base
-            size_slug: s-1vcpu-2gb
+            size_slug: mars-2vcpu-4gb
             allow_internet_access: true
             mounts:
               - path: /workspace/data

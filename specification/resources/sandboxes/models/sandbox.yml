@@ -28,7 +28,7 @@ properties:
     type: string
     readOnly: true
     description: The size of the sandbox, as a size slug.
-    example: s-1vcpu-2gb
+    example: mars-2vcpu-4gb
 
   created_at:
     type: string
