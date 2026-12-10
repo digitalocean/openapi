@@ -6,7 +6,7 @@ description: |
   To add a new database user, send a POST request to `/v2/databases/$DATABASE_ID/users`
   with the desired username.
 
-  Note: User management is not supported for Caching or Valkey clusters.
+  Note: User management is not supported for Caching clusters.
 
   When adding a user to a MySQL cluster, additional options can be configured in the
   `mysql_settings` object.
@@ -20,6 +20,10 @@ description: |
 
   When adding a user to a MongoDB cluster, additional options can be configured in
   the `settings.mongo_user_settings` object.
+
+  When adding a user to a Valkey cluster, ACL rules can be configured in the `settings`
+  object using `valkey_acl_categories`, `valkey_acl_commands`, `valkey_acl_keys`, and
+  `valkey_acl_channels`. If no ACL settings are provided, the user has full access.
 
   The response will be a JSON object with a key called `user`. The value of this will be an
   object that contains the standard attributes associated with a database user including
@@ -92,6 +96,20 @@ requestBody:
                 topic: customer-events.*
               - permission: consume
                 topic: customer-events
+
+        Add New Read-Only User with Valkey ACLs:
+          value:
+            name: app-04
+            settings:
+              valkey_acl_categories:
+                - "+@read"
+              valkey_acl_commands:
+                - "+get"
+                - "+mget"
+              valkey_acl_keys:
+                - "~cache:*"
+              valkey_acl_channels:
+                - "*"
 
 responses:
   '201':

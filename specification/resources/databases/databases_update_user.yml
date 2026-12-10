@@ -15,8 +15,13 @@ description: |
   For Kafka and OpenSearch clusters, additional options can be configured in the
   `settings` object (for example, topic or index ACLs).
 
-  Updating users is supported for PostgreSQL, Kafka, and OpenSearch clusters. For
-  other engines, the request returns a 422. MongoDB roles and database access are
+  Updating users is supported for PostgreSQL, Kafka, OpenSearch, and Valkey clusters. For
+  other engines, the request returns a 422.
+
+  For Valkey clusters, set one or more of `settings.valkey_acl_categories`,
+  `settings.valkey_acl_commands`, `settings.valkey_acl_keys`, or
+  `settings.valkey_acl_channels` to a non-empty list. Requests with no Valkey ACL
+  settings are rejected. MongoDB roles and database access are
   set with `settings.mongo_user_settings` when creating a user and cannot be
   changed afterward; recreate the user to apply different roles or databases.
 
@@ -62,6 +67,18 @@ requestBody:
               - id: acl128ajei20123
                 permission: consume
                 topic: customer-events
+
+        Update Valkey User ACLs:
+          value:
+            settings:
+              valkey_acl_categories:
+                - "+@read"
+              valkey_acl_commands:
+                - "+get"
+              valkey_acl_keys:
+                - "~cache:*"
+              valkey_acl_channels:
+                - "*"
 
 responses:
   '201':

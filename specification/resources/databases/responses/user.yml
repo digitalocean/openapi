@@ -43,6 +43,23 @@ content:
             settings:
               pg_allow_replication: true 
 
+      Valkey User with ACLs:
+        value:
+          user:
+            name: app-04
+            role: normal
+            password: example_password
+            settings:
+              valkey_acl_categories:
+                - "+@read"
+              valkey_acl_commands:
+                - "+get"
+                - "+mget"
+              valkey_acl_keys:
+                - "~cache:*"
+              valkey_acl_channels:
+                - "*"
+
       Kafka User:
         value:
           user:
