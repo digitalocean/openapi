@@ -6,13 +6,15 @@ description: >-
   result set: exact matches first, then prefix matches, then substring matches,
   then by name. Each endpoint has the list shape, including its embedded
   head_version. Keyset pagination uses page_size and page_token; a page token is
-  valid only with the same query and actor_id. There are no offsets or totals.
-  Service-managed endpoints are never returned.
+  valid only with the same query, actor_id, and owning_user_id. There are no
+  offsets or totals. Callers with action_gateway:admin may use owning_user_id
+  for another member. Service-managed endpoints are never returned.
 tags:
 - Action Gateway
 parameters:
 - $ref: endpoint_parameters.yml#/search_query
 - $ref: endpoint_parameters.yml#/search_actor_id
+- $ref: endpoint_parameters.yml#/owning_user_id
 - $ref: endpoint_parameters.yml#/page_size
 - $ref: endpoint_parameters.yml#/page_token
 responses:
@@ -31,6 +33,8 @@ responses:
     $ref: ../../shared/responses/bad_request.yml
   '401':
     $ref: ../../shared/responses/unauthorized.yml
+  '403':
+    $ref: ../../shared/responses/forbidden.yml
   '429':
     $ref: ../../shared/responses/too_many_requests.yml
   '500':

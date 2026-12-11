@@ -1,11 +1,17 @@
 operationId: endpoints_create
 summary: Create an Endpoint
 description: >-
-  Creates a named endpoint and its first immutable version atomically. The MCP URL
+  Creates an endpoint and its first immutable version atomically. The MCP URL
   follows the highest-numbered live version; version_mcp_url stays pinned. The
   top-level insights field sets the endpoint's Insights consent; version.insights
   is deprecated and ignored. An invalid name returns 400 invalid_endpoint_name; a
-  duplicate team name returns 409 endpoint_name_taken.
+  duplicate team name returns 409 endpoint_name_taken. Named creation requires
+  name. Set is_default=true to pre-create the target owner's default; name may
+  be omitted and is ignored for a default. An existing target-owner default
+  returns 409 endpoint_default_already_exists.
+  owning_user_id defaults to the caller. Creating for another active team member
+  requires action_gateway:admin; configuration permissions never permit executing
+  tools as that member.
 tags:
 - Action Gateway
 requestBody:
@@ -17,6 +23,8 @@ requestBody:
       examples:
         request:
           $ref: examples/endpoints.yml#/endpoint_create
+        default_for_team_member:
+          $ref: examples/endpoints.yml#/default_endpoint_create
 responses:
   '201':
     description: The new head version was created.
@@ -33,8 +41,10 @@ responses:
     $ref: ../../shared/responses/bad_request.yml
   '401':
     $ref: ../../shared/responses/unauthorized.yml
+  '403':
+    $ref: endpoint_responses.yml#/cross_user_create_forbidden
   '409':
-    $ref: endpoint_responses.yml#/endpoint_name_taken
+    $ref: endpoint_responses.yml#/endpoint_create_conflict
   '429':
     $ref: endpoint_responses.yml#/endpoint_creation_limited
   '500':

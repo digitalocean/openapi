@@ -1,0 +1,7 @@
+lang: cURL
+source: |-
+  curl -X PUT \
+    -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+    -H "Content-Type: application/json" \
+    -d '{"endpoint_logs_required":true}' \
+    "https://api.digitalocean.com/v2/action-gateway/settings"

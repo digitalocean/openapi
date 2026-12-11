@@ -1,10 +1,11 @@
 operationId: endpointVersions_create
 summary: Create an Endpoint Version
 description: >-
-  Publishes a new immutable version as the endpoint's head. Only the endpoint
-  owner may create versions, and the actor binding must match the endpoint. An
-  identity mismatch returns 404 endpoint_identity_mismatch. Inaccessible endpoints
-  return 404 endpoint_not_found.
+  Publishes a new immutable version as the endpoint's head. The endpoint owner
+  or a caller with action_gateway:admin may create versions; an administrator
+  never takes ownership or gains the owner's private connections. The actor
+  binding must match the endpoint. An identity mismatch returns 404
+  endpoint_identity_mismatch. Inaccessible endpoints return 404 endpoint_not_found.
   Publishing identical contents still creates a new version identity and number;
   it never resurrects a deleted version. Versions carry no Insights consent: a
   request's insights field is deprecated and ignored, and the endpoint's consent

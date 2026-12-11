@@ -6,8 +6,9 @@ description: >-
   per signal: a metrics, logs, or traces value of true or false replaces that
   signal, and an omitted signal keeps its stored value. The consent applies to
   every version, including pinned and older versions. A body with no name and
-  no insights signal returns 400 endpoint_update_empty. Only the endpoint owner
-  may update it. An invalid name returns 400 invalid_endpoint_name; a duplicate
+  no insights signal returns 400 endpoint_update_empty. The endpoint owner or a
+  caller with action_gateway:admin may update it; ownership remains unchanged.
+  An invalid name returns 400 invalid_endpoint_name; a duplicate
   team name returns 409 endpoint_name_taken. Inaccessible endpoints return 404
   endpoint_not_found.
 tags:

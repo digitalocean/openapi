@@ -34,6 +34,12 @@ endpoint_name:
   description: Endpoint name, unique within your team.
   example: support-agent
 
+owning_user_id:
+  type: string
+  format: uuid
+  description: Account UUID of the team member who owns this endpoint.
+  example: 2f8e1c3a-6b4d-4f7e-9a1c-5d3b7e9f1a2c
+
 endpoint_policy:
   type: object
   nullable: true
@@ -271,10 +277,11 @@ endpoint:
   type: object
   required: [id, name, actor_id, created_at, updated_at]
   description: >-
-    A named lineage of immutable versions owned by its creating user. Only that
-    user may use it, update it, create versions, or promote versions. A team owner
-    may also list and delete team endpoints, but may not use them or add versions.
-    Service-managed endpoints and their versions are not part of the public API:
+    A lineage of immutable versions owned by a team member. The owner or a
+    caller with action_gateway:admin may read, update, delete, create versions,
+    and promote versions. Only the owner may execute tools through the endpoint;
+    administering it does not grant execution or access to the owner's private
+    connections. Service-managed endpoints and their versions are not part of the public API:
     lists and search omit them, every read or write of one returns the same 404
     as an unknown ID, and deleting one returns the same 204 as deleting an unknown
     ID without changing it.
@@ -291,6 +298,15 @@ endpoint:
       type: string
       description: Immutable actor binding; empty means no actor.
       example: alice
+    owning_user_id:
+      type: string
+      format: uuid
+      nullable: true
+      readOnly: true
+      description: >-
+        Account UUID of the team member who owns this endpoint. Null or omitted
+        only for a legacy unowned endpoint. Returned in responses only.
+      example: 2f8e1c3a-6b4d-4f7e-9a1c-5d3b7e9f1a2c
     is_default:
       type: boolean
       readOnly: true
@@ -299,11 +315,21 @@ endpoint:
         generic MCP URL and data-plane requests without `X-Session-Id` or
         `X-Endpoint-Id` resolve to for you, which Action Gateway creates on
         first use. False for every other endpoint, including other team
-        members' default endpoints that a team owner can see, so a response
+        members' default endpoints that an administrator can see, so a response
         marks at most one endpoint. A default endpoint does not count toward
         your team's endpoint limit or reserve its name. After it is deleted,
         the next such request creates a new default. Returned in responses
         only.
+      example: false
+    is_user_default:
+      type: boolean
+      readOnly: true
+      description: >-
+        True when this endpoint is its owner's default, regardless of who is
+        viewing it. Unlike is_default, an administrator inspecting another
+        member's default sees is_default: false and is_user_default: true.
+        A default endpoint does not count toward the team's endpoint limit.
+        Returned in responses only.
       example: false
     head_version:
       type: object
@@ -338,7 +364,10 @@ endpoint:
 
 endpoint_create:
   type: object
-  required: [name, version]
+  required: [version]
+  anyOf:
+    - required: [name]
+    - required: [is_default]
   properties:
     name:
       $ref: '#/endpoint_name'
@@ -346,9 +375,47 @@ endpoint_create:
       $ref: '#/endpoint_version_spec'
     insights:
       $ref: '#/endpoint_insights'
+    owning_user_id:
+      type: string
+      format: uuid
+      description: >-
+        Account UUID of the active team member who will own the endpoint.
+        Defaults to the caller. Creating for another member requires
+        action_gateway:admin; an invalid or inactive team member returns 400.
+    is_default:
+      type: boolean
+      description: >-
+        When true, creates the target owner's default endpoint, available at
+        their generic /mcp URL. Name is optional and any supplied name is
+        ignored for a default endpoint, which does not count toward the team
+        endpoint limit. If the target owner already has a default, returns 409
+        endpoint_default_already_exists.
+      example: false
   description: >-
     Creates an endpoint and its first version atomically. Omitting insights
-    stores no explicit Insights choice.
+    stores no explicit Insights choice. A named endpoint requires name and
+    counts toward the team endpoint limit.
+
+team_endpoint_settings:
+  type: object
+  required: [endpoint_logs_required]
+  properties:
+    endpoint_logs_required:
+      type: boolean
+      description: >-
+        When true, every team endpoint sends logs. Any attempt to set an
+        endpoint's insights.logs to false returns 400 endpoint_logs_locked.
+        False restores independent per-endpoint log choices.
+      example: true
+  description: Team-wide Action Gateway endpoint settings.
+
+team_endpoint_settings_update:
+  type: object
+  required: [endpoint_logs_required]
+  properties:
+    endpoint_logs_required:
+      $ref: '#/team_endpoint_settings/properties/endpoint_logs_required'
+  description: Replaces the team's endpoint logging requirement.
 
 endpoint_patch:
   type: object

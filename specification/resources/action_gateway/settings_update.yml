@@ -1,0 +1,45 @@
+operationId: actionGatewaySettings_update
+summary: Update Action Gateway Endpoint Settings
+description: >-
+  Replaces whether the team requires customer logs on every Action Gateway
+  endpoint. Requires action_gateway:admin. Enabled forces logs on and rejects
+  attempts to disable them with 400 endpoint_logs_locked. Disabled restores
+  independent endpoint log choices.
+tags:
+- Action Gateway
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        $ref: models/endpoints.yml#/team_endpoint_settings_update
+      example:
+        endpoint_logs_required: true
+responses:
+  '200':
+    description: The updated team endpoint settings.
+    headers:
+      $ref: response_headers.yml
+    content:
+      application/json:
+        schema:
+          $ref: models/endpoints.yml#/team_endpoint_settings
+        example:
+          endpoint_logs_required: true
+  '400':
+    $ref: ../../shared/responses/bad_request.yml
+  '401':
+    $ref: ../../shared/responses/unauthorized.yml
+  '403':
+    $ref: ../../shared/responses/forbidden.yml
+  '429':
+    $ref: ../../shared/responses/too_many_requests.yml
+  '500':
+    $ref: ../../shared/responses/server_error.yml
+  'default':
+    $ref: ../../shared/responses/unexpected_error.yml
+x-codeSamples:
+- $ref: examples/curl/settings_update.yml
+security:
+- bearer_auth:
+  - action_gateway:admin

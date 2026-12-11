@@ -61,6 +61,31 @@ actor_id:
     type: string
   example: alice
 
+owning_user_id:
+  name: owning_user_id
+  in: query
+  required: false
+  description: >-
+    Exact account UUID owner filter. You may filter for yourself; filtering for
+    another team member requires action_gateway:admin. Without this filter,
+    administrators see all team endpoints and other callers see only their own.
+  schema:
+    $ref: models/endpoints.yml#/owning_user_id
+  example: 2f8e1c3a-6b4d-4f7e-9a1c-5d3b7e9f1a2c
+
+default_only:
+  name: default_only
+  in: query
+  required: false
+  description: >-
+    When true, returns only the owner's default endpoint, or an empty list when
+    none exists. owning_user_id selects that owner and defaults to the caller;
+    selecting another member requires action_gateway:admin. Combines with the
+    other filters.
+  schema:
+    type: boolean
+  example: true
+
 search_query:
   name: query
   in: query
