@@ -976,6 +976,18 @@ paths:
     delete:
       $ref: "resources/action_gateway/connections_delete.yml"
 
+  /v2/action-gateway/connections/{id}/reconnect:
+    post:
+      $ref: "resources/action_gateway/connections_restart.yml"
+
+  /v2/action-gateway/connections/{id}/authorization/start:
+    post:
+      $ref: "resources/action_gateway/connections_run_authorization_start.yml"
+
+  /v2/action-gateway/connections/{id}/authorization/complete:
+    post:
+      $ref: "resources/action_gateway/connections_run_authorization_complete.yml"
+
   /v2/action-gateway/mcp-servers:
     post:
       $ref: "resources/action_gateway/mcpServers_create.yml"

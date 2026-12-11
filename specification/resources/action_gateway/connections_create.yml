@@ -2,18 +2,27 @@ operationId: connections_create
 summary: Create a Connection
 description: |-
   Connects a user (`user_id`) to a provider or registered MCP server. OAuth connections start
-  pending and return `authorization` with a consent URL; poll `GET /v2/action-gateway/connections/{id}`
-  until `status` is `active` or `expired`. Connections using a team API-key credential (registered
-  via `POST /v2/action-gateway/provider-credentials` and referenced by
+  pending and return `authorization`:
+  - For DigitalOcean-hosted consent, show the user `authorization.connect_url` and
+    `authorization.verification_code`, then poll `GET /v2/action-gateway/connections/{id}` until
+    `status` is `active` or `expired`.
+  - For an OAuth credential with a custom callback URL, save `connection.id` and
+    `authorization.state` in the user's server-side session, redirect them to
+    `authorization.authorization_url`, and complete the connection from your callback with
+    `POST /v2/action-gateway/connections/{id}/authorization/complete`.
+
+  Connections using a team API-key credential (registered via
+  `POST /v2/action-gateway/provider-credentials` and referenced by
   `credential.team_credential.credential_id`), a `user_api_key` MCP server (`api_key`), or `none`
   become active immediately.
 
   By default, each DigitalOcean user holds one connection per provider and `user_id`; creating
-  another while one exists (including `pending` or `expired`) returns 409. Reconnect an existing
-  connection to resume or restart authorization, or `PATCH` it to change configuration. When
-  multiple connections are enabled for your account, private connections always create a new record
-  (up to 10 per provider and `user_id`); team-shared connections remain one per provider and
-  `user_id`.
+  another while one exists (including `pending` or `expired`) returns 409. Use the existing
+  connection ID with `POST /v2/action-gateway/connections/{id}/reconnect` for DigitalOcean-hosted
+  consent, `POST /v2/action-gateway/connections/{id}/authorization/start` for your own callback,
+  or `PATCH /v2/action-gateway/connections/{id}` to change configuration. When multiple connections
+  are enabled for your account, private connections always create a new record (up to 10 per
+  provider and `user_id`); team-shared connections remain one per provider and `user_id`.
 tags:
 - Action Gateway
 requestBody:
@@ -34,6 +43,16 @@ requestBody:
               site_url: https://example.atlassian.net
             credential:
               digitalocean_oauth: {}
+        custom_callback:
+          summary: Connect using your GitHub OAuth app and callback URL
+          value:
+            provider: github
+            user_id: user-123
+            scopes:
+            - read:user
+            credential:
+              team_credential:
+                credential_id: 8d6f2b1a-3c4e-4d5f-9a8b-7c6d5e4f3a2b
         api_key:
           summary: Connect using a previously registered API-key credential
           value:

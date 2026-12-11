@@ -601,6 +601,46 @@ test('connection PATCH and MCP server OpenAPI PUT operations bundle cleanly with
   }
 });
 
+test('connection reconnect and custom-domain authorization operations bundle cleanly with valid examples', () => {
+  const added = [
+    ['/connections/{id}/reconnect', 'post', 'create'],
+    ['/connections/{id}/authorization/start', 'post', 'create'],
+    ['/connections/{id}/authorization/complete', 'post', 'create'],
+  ];
+  for (const [path, method, scope] of added) {
+    const operation = spec.paths[prefix + path][method];
+    assert.ok(operation, `${method.toUpperCase()} ${path}`);
+    assert.deepEqual(operation.security, [{ bearer_auth: [`action_gateway:${scope}`] }]);
+    assert.ok(operation.responses['200']);
+    for (const code of ['400', '401', '403', '404', '429', '500', '503']) {
+      assert.ok(operation.responses[code], `${path} missing ${code}`);
+    }
+    const bodies = [operation.requestBody, ...Object.values(operation.responses)].filter(Boolean);
+    for (const body of bodies) {
+      for (const media of Object.values(deref(body).content || {})) {
+        if (media.example !== undefined) validate(media.schema, media.example);
+        for (const example of Object.values(media.examples || {})) {
+          validate(media.schema, deref(example).value);
+        }
+      }
+    }
+    const { source } = deref(operation['x-codeSamples'][0]);
+    assert.match(source, new RegExp(`curl -X ${method.toUpperCase()}\\b`));
+    const payload = source.match(/-d '([^']+)'/);
+    assert.ok(payload);
+    validate(operation.requestBody.content['application/json'].schema, JSON.parse(payload[1]));
+  }
+
+  const completeSchema = spec.paths[`${prefix}/connections/{id}/authorization/complete`]
+    .post.requestBody.content['application/json'].schema;
+  const checkComplete = ajv.compile(deref(completeSchema));
+  assert.equal(checkComplete({ state: 's', code: 'c' }), true);
+  assert.equal(checkComplete({ state: 's', error: 'access_denied' }), true);
+  assert.equal(checkComplete({ code: 'c' }), false, 'state is required');
+  assert.equal(checkComplete({ state: 's' }), false, 'one of code or error is required');
+  assert.equal(checkComplete({ state: 's', code: 'c', error: 'access_denied' }), false, 'code and error are mutually exclusive');
+});
+
 test('all action-gateway operations and schemas stay SDK-safe and free of internal leaks', () => {
   const grpcCode = /\b(?:INVALID_ARGUMENT|FAILED_PRECONDITION|PERMISSION_DENIED|NOT_FOUND|ALREADY_EXISTS|UNAUTHENTICATED|RESOURCE_EXHAUSTED)\b/;
   const internalLeak = /\b(?:details\.oauth|http_lookup|PublicToolDefinition|HealthSnapshot|CreateOutputViewRequest|CreateSessionRequest|RegisterMcpServerRequest|action_infra_[a-z0-9_]+)\b/;
