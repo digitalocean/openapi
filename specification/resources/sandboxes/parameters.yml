@@ -214,7 +214,7 @@ wait:
 file_watch_path:
   in: query
   name: path
-  required: false
+  required: true
   description: >-
     The directory to watch, relative to the workspace or absolute inside it.
   schema:

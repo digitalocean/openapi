@@ -162,6 +162,24 @@ service_unavailable:
         message: file transfers are not available right now; retry later
         request_id: 4851a473-1621-42ea-b2f9-5071c0ea8414
 
+watch_unavailable:
+  description: The directory watch was interrupted. Retry.
+  headers:
+    ratelimit-limit:
+      $ref: '../../../shared/headers.yml#/ratelimit-limit'
+    ratelimit-remaining:
+      $ref: '../../../shared/headers.yml#/ratelimit-remaining'
+    ratelimit-reset:
+      $ref: '../../../shared/headers.yml#/ratelimit-reset'
+  content:
+    application/json:
+      schema:
+        $ref: '../models/error.yml'
+      example:
+        id: service_unavailable
+        message: the directory watch was interrupted; retry
+        request_id: 4851a473-1621-42ea-b2f9-5071c0ea8414
+
 conflict_or_idempotency_in_progress:
   description: >-
     The request conflicts with the team's current state, or (`idempotency_in_progress`)
