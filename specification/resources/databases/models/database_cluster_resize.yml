@@ -17,8 +17,8 @@ properties:
     type: integer
     example: 61440
     description: >-
-      Additional storage added to the cluster, in MiB. If null, no additional storage is added to the cluster, beyond
-      what is provided as a base amount from the 'size' and any previously added additional storage.
+      Total storage allocated to the cluster, in MiB, including the base amount provided by the
+      'size'. The value must fall within the storage range for the cluster's plan.
 
 
 required:
