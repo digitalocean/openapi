@@ -28,11 +28,12 @@ description: |
   is deleted or its guest fails. A sandbox runs a limited number of watches at
   once; over the limit the request answers `429`. A path that is not a
   directory, or is on a network file system, answers `400`. `404` means the
-  path does not exist. `409` means the sandbox's template image is too old to
-  watch directories; create a new sandbox from an updated template. `503`
-  means the watch could not be started in time; retry. A failure after the stream has started ends
-  it with an `error` object, for example when directory events were lost;
-  reopen the watch.
+  path does not exist. `409` means the sandbox cannot watch directories, for example because it was
+  created from a template image built before watching was supported; create a
+  new sandbox from an updated template. `503` means the watch could not be
+  started, because the sandbox's data path was unavailable or did not answer in
+  time; retry. A failure after the stream has started ends it with an `error`
+  object, for example when directory events were lost; reopen the watch.
 
 tags:
   - Sandboxes
