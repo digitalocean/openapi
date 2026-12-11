@@ -1,0 +1,92 @@
+operationId: connections_patch
+summary: Update a Connection
+description: |-
+  Updates only the fields named in `update_mask`: `connection_parameters` (the default when
+  `update_mask` is omitted), `network` (omit `network` to remove it), `deletion_protected`,
+  `name`, or `api_key` (for `user_api_key` MCP servers). Only the creator can update a connection;
+  otherwise returns 404.
+
+  Send `update_mask: "status"` alone with no other fields to check credential health without
+  changing configuration. For direct OAuth connections, a confirmed inactive token marks the
+  connection expired only when no refresh token exists. For team API-key connections with provider
+  verification, this runs a read-only check.
+tags:
+- Action Gateway
+parameters:
+- $ref: parameters.yml#/connection_id
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        $ref: models/connections.yml#/connection_update
+      examples:
+        update_parameters:
+          summary: Replace connection parameters
+          value:
+            update_mask: connection_parameters
+            connection_parameters:
+              site_url: https://example.atlassian.net
+        enable_deletion_protection:
+          summary: Enable deletion protection
+          value:
+            update_mask: deletion_protected
+            deletion_protected: true
+        check_status:
+          summary: Check credential health
+          value:
+            update_mask: status
+responses:
+  '200':
+    description: The connection was updated or checked.
+    headers:
+      $ref: response_headers.yml
+    content:
+      application/json:
+        schema:
+          $ref: models/connections.yml#/update_connection_response
+        example:
+          connection:
+            id: 39f9f768-a7f9-4c91-9557-3328c53dd054
+            provider: jira
+            provider_display_name: Jira
+            user_id: alice
+            status: active
+            created_at: '2026-07-14T00:50:00Z'
+            updated_at: '2026-07-14T01:05:00Z'
+            revoked_at: null
+            connection_parameters:
+              site_url: https://example.atlassian.net
+            credential_kind: digitalocean_oauth
+            credential_id: ''
+            deletion_protected: true
+            reusable_by_team: false
+            source_connection_id: ''
+            is_default: true
+            network: null
+            scopes:
+            - write:jira-work
+            granted_at: '2026-07-14T00:52:10Z'
+            oauth:
+              scopes:
+              - write:jira-work
+              granted_at: '2026-07-14T00:52:10Z'
+  '400':
+    $ref: ../../shared/responses/bad_request.yml
+  '401':
+    $ref: ../../shared/responses/unauthorized.yml
+  '403':
+    $ref: ../../shared/responses/forbidden.yml
+  '404':
+    $ref: ../../shared/responses/not_found.yml
+  '429':
+    $ref: ../../shared/responses/too_many_requests.yml
+  '500':
+    $ref: ../../shared/responses/server_error.yml
+  default:
+    $ref: ../../shared/responses/unexpected_error.yml
+x-codeSamples:
+- $ref: examples/curl/connections_patch.yml
+security:
+- bearer_auth:
+  - action_gateway:update

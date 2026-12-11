@@ -1,17 +1,19 @@
 operationId: connections_create
 summary: Create a Connection
 description: |-
-  Connects one of your users, identified by `user_id`, to a provider so tools can act on their
-  account. An OAuth connection starts pending, and authorization carries the URL to send the user to;
-  read the connection until it is active or expired. A connection through a team API-key credential is
-  active immediately. Register the API key with `POST /v2/action-gateway/provider-credentials`
-  first, then set `credential.team_credential.credential_id` to the returned `credential.id`.
+  Connects a user (`user_id`) to a provider or registered MCP server. OAuth connections start
+  pending and return `authorization` with a consent URL; poll `GET /v2/action-gateway/connections/{id}`
+  until `status` is `active` or `expired`. Connections using a team API-key credential (registered
+  via `POST /v2/action-gateway/provider-credentials` and referenced by
+  `credential.team_credential.credential_id`), a `user_api_key` MCP server (`api_key`), or `none`
+  become active immediately.
 
-  There is one connection per provider and `user_id` for each DigitalOcean user who creates
-  connections. Repeating the request returns the existing connection when its scopes cover the
-  request, reusing a pending connection's link, and restarts an expired or revoked connection under
-  the same ID. Requesting scopes beyond an existing connection's, or a different credential, returns
-  400 until that connection is deleted.
+  By default, each DigitalOcean user holds one connection per provider and `user_id`; creating
+  another while one exists (including `pending` or `expired`) returns 409. Reconnect an existing
+  connection to resume or restart authorization, or `PATCH` it to change configuration. When
+  multiple connections are enabled for your account, private connections always create a new record
+  (up to 10 per provider and `user_id`); team-shared connections remain one per provider and
+  `user_id`.
 tags:
 - Action Gateway
 requestBody:

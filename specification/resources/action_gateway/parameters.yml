@@ -296,8 +296,8 @@ connection_status:
   in: query
   required: false
   description: >-
-    pending|active|revoked|expired. List results always omit revoked connections, including when this filter
-    is revoked.
+    `pending`, `active`, `revoked`, or `expired`. List results always omit revoked connections,
+    including when this filter is `revoked`.
   schema:
     type: string
     enum:
@@ -305,6 +305,41 @@ connection_status:
       - active
       - expired
   example: active
+
+connection_addable_for_actor_id:
+  name: addable_for_actor_id
+  in: query
+  required: false
+  description: >-
+    When set, returns connections that can be added to an endpoint version's
+    `additional_connection_ids` for the named actor.
+  schema:
+    type: string
+    pattern: '^[A-Za-z0-9._-]{1,64}$'
+  example: alice
+
+connection_force:
+  name: force
+  in: query
+  required: false
+  description: 'Set to true to delete a connection with `deletion_protected: true`.'
+  schema:
+    type: boolean
+    default: false
+  example: true
+
+catalog_sort:
+  name: sort
+  in: query
+  required: false
+  description: >-
+    Sort order. Omit to sort by display name, or set `featured` to list featured catalog providers
+    first.
+  schema:
+    type: string
+    enum:
+      - featured
+  example: featured
 
 connection_sort:
   name: sort

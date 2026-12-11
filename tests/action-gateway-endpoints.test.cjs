@@ -365,7 +365,7 @@ test('list contracts use bounded keyset pagination, never offsets or totals', ()
     const operation = spec.paths[prefix + path].get;
     const params = operation.parameters.map(deref);
     assert.deepEqual(params.map((param) => param.name), path === '/endpoints'
-      ? ['page_size', 'page_token', 'name', 'actor_id'] : ['endpoint_id', 'page_size', 'page_token']);
+      ? ['page_size', 'page_token', 'name', 'actor_id', 'default_only'] : ['endpoint_id', 'page_size', 'page_token']);
     const size = params.find((param) => param.name === 'page_size');
     assert.equal(size.schema.default, 20);
     const validSize = ajv.compile(size.schema);
@@ -452,7 +452,7 @@ test('legacy paths, fields, pagination, and pinned URLs remain compatible', () =
   const legacy = load('specification/resources/action_gateway/models/sessions.yml');
   assert.deepEqual(Object.keys(legacy.session.properties).sort(), [
     'sessionUrn', 'name', 'actorId', 'policy', 'tools', 'config', 'network', 'insights',
-    'agentUrn', 'agentName', 'createdAt', 'updatedAt', 'owning_user_id',
+    'mcpUrl', 'agentUrn', 'agentName', 'createdAt', 'updatedAt', 'owning_user_id',
     'endpoint_id', 'endpoint_version_id', 'version_number',
   ].sort());
   assert.equal(legacy.session.required, undefined);
@@ -569,4 +569,80 @@ test('endpoints report a read-only is_default flag tied to the endpoint limit ex
   }
   assert.equal(Object.hasOwn(models.endpoint_version.properties, 'is_default'), false);
   assert.equal(examples.endpoint.value.endpoint.is_default, false);
+});
+
+test('connection PATCH and MCP server OpenAPI PUT operations bundle cleanly with valid examples', () => {
+  const added = [
+    ['/connections/{id}', 'patch', 'update'],
+    ['/mcp-servers/{server_ref}/openapi', 'put', 'update'],
+  ];
+  for (const [path, method, scope] of added) {
+    const operation = spec.paths[prefix + path][method];
+    assert.ok(operation, `${method.toUpperCase()} ${path}`);
+    assert.deepEqual(operation.security, [{ bearer_auth: [`action_gateway:${scope}`] }]);
+    assert.ok(operation.responses['200']);
+    for (const code of ['400', '401', '403', '404', '429', '500']) {
+      assert.ok(operation.responses[code], `${path} missing ${code}`);
+    }
+    const bodies = [operation.requestBody, ...Object.values(operation.responses)].filter(Boolean);
+    for (const body of bodies) {
+      for (const media of Object.values(deref(body).content || {})) {
+        if (media.example !== undefined) validate(media.schema, media.example);
+        for (const example of Object.values(media.examples || {})) {
+          validate(media.schema, deref(example).value);
+        }
+      }
+    }
+    const { source } = deref(operation['x-codeSamples'][0]);
+    assert.match(source, new RegExp(`curl -X ${method.toUpperCase()}\\b`));
+    const payload = source.match(/-d '([^']+)'/);
+    assert.ok(payload);
+    validate(operation.requestBody.content['application/json'].schema, JSON.parse(payload[1]));
+  }
+});
+
+test('all action-gateway operations and schemas stay SDK-safe and free of internal leaks', () => {
+  const grpcCode = /\b(?:INVALID_ARGUMENT|FAILED_PRECONDITION|PERMISSION_DENIED|NOT_FOUND|ALREADY_EXISTS|UNAUTHENTICATED|RESOURCE_EXHAUSTED)\b/;
+  const internalLeak = /\b(?:details\.oauth|http_lookup|PublicToolDefinition|HealthSnapshot|CreateOutputViewRequest|CreateSessionRequest|RegisterMcpServerRequest|action_infra_[a-z0-9_]+)\b/;
+  const visited = new Set();
+  const problems = [];
+
+  const visit = (node, where) => {
+    if (!node || typeof node !== 'object') return;
+    if (node.$ref) {
+      if (visited.has(node.$ref)) return;
+      visited.add(node.$ref);
+      visit(deref(node), node.$ref);
+      return;
+    }
+    if (Array.isArray(node.enum) && node.enum.includes('')) {
+      problems.push(`empty enum value breaks AutoRest client generation at ${where}`);
+    }
+    for (const key of ['summary', 'description']) {
+      if (typeof node[key] !== 'string') continue;
+      const text = node[key];
+      if (text.includes('``')) problems.push(`double-backtick markdown at ${where}.${key}`);
+      const code = text.match(grpcCode);
+      if (code) problems.push(`raw gRPC status code (${code[0]}) at ${where}.${key}`);
+      const leak = text.match(internalLeak);
+      if (leak) problems.push(`internal identifier (${leak[0]}) at ${where}.${key}`);
+    }
+    for (const [key, child] of Object.entries(node)) {
+      if (child && typeof child === 'object') visit(child, `${where}.${key}`);
+    }
+  };
+
+  for (const [path, methods] of Object.entries(spec.paths)) {
+    if (!path.startsWith(prefix)) continue;
+    for (const [method, operation] of Object.entries(methods)) {
+      if (!['get', 'post', 'put', 'patch', 'delete'].includes(method)) continue;
+      const where = `${method.toUpperCase()} ${path}`;
+      if (!operation.summary || !operation.summary.trim()) problems.push(`missing summary at ${where}`);
+      if (operation.summary && operation.summary.trim().includes('\n')) problems.push(`multi-line summary at ${where}`);
+      if (!operation.description || !operation.description.trim()) problems.push(`missing description at ${where}`);
+      visit(operation, where);
+    }
+  }
+
+  assert.deepEqual(problems, []);
 });

@@ -6,3 +6,10 @@ source: |-
     -H "Idempotency-Key: 7f9c2ba4-e88f-4c2a-9d1e-0b6a1f3c5d21" \
     -d '{"template":"base","size_slug":"s-1vcpu-2gb"}' \
     "https://api.digitalocean.com/v2/sandboxes"
+
+  # Create with a managed coding agent (agent-capable template required):
+  # curl -X POST \
+  #   -H "Content-Type: application/json" \
+  #   -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+  #   -d '{"template":"coding-claude-code","size_slug":"s-1vcpu-2gb","agent":{"harness":"claude-code","model":"anthropic-claude-sonnet-4","secrets":{"ANTHROPIC_API_KEY":{"value":"$ANTHROPIC_API_KEY"}}}}' \
+  #   "https://api.digitalocean.com/v2/sandboxes"

@@ -1,0 +1,36 @@
+type: object
+
+description: A running PTY exec started with `keep_alive`.
+
+required:
+  - exec_id
+
+properties:
+  exec_id:
+    type: string
+    readOnly: true
+    description: The ID of the keep-alive exec.
+    example: 01a0ef1a-d873-793d-ae6a-5dd6239be62a
+
+  started_at:
+    type: string
+    format: date-time
+    readOnly: true
+    description: When the exec started.
+    example: "2024-01-15T10:30:00Z"
+
+  argv:
+    type: array
+    items:
+      type: string
+    readOnly: true
+    description: The argv the exec was started with.
+    example:
+      - bash
+      - "-l"
+
+  workdir:
+    type: string
+    readOnly: true
+    description: Working directory of the exec.
+    example: /workspace

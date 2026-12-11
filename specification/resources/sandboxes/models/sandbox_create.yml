@@ -41,8 +41,10 @@ properties:
       Start the sandbox from a `COMPLETE` snapshot of your team (see the
       sandbox snapshot endpoints). The sandbox resumes the captured memory and
       boot disk. `template` and `size_slug` must match the snapshot's source
-      sandbox.
-      `env_vars` must be empty: the snapshot keeps its environment.
+      sandbox. `env_vars` must be empty: the snapshot keeps its environment.
+      Cannot be combined with `agent`, `workspace_id`, or `mounts`. A snapshot
+      of a sandbox created with an agent cannot be restored
+      (`FAILED_PRECONDITION`); those snapshots are for rollback only.
     example: 0192d8f5-3c1e-7b4a-9d2e-5a6f7c8b9e10
 
   network:
@@ -81,8 +83,36 @@ properties:
     description: >-
       Optional Spaces/S3 FUSE mounts attached after the sandbox boots and
       before create returns. Cap 8. Cannot be combined with
-      `restore_from_snapshot_id`. When network/deny-all egress is set, mount
-      endpoint hosts are unioned into the allowlist.
+      `restore_from_snapshot_id` or `agent`. When network/deny-all egress is
+      set, mount endpoint hosts are unioned into the allowlist.
     maxItems: 8
     items:
       $ref: 'sandbox_mount.yml'
+
+  agent:
+    allOf:
+      - $ref: 'sandbox_agent.yml'
+    description: >-
+      Create the sandbox with a managed coding agent already running in it.
+      The template must be one that carries the agent (for example
+      `coding-claude-code` for harness `claude-code`). `env_vars` are given to
+      the agent as secrets. May be combined with `workspace_id`. Cannot be
+      combined with `restore_from_snapshot_id` or `mounts`. Omit it for a
+      sandbox without an agent.
+
+  max_timeout_seconds:
+    type: integer
+    format: int32
+    minimum: 60
+    maximum: 86400
+    description: >-
+      Optional lifetime of the sandbox in seconds (between 60 and 86400, for
+      example 3600), counted from when it becomes ready. When reached, the
+      sandbox is automatically deleted, whether it is running or paused.
+      Traffic, pausing, resuming and rolling back do not extend it;
+      `PATCH /v2/sandboxes/{sandbox_id}` with a new `max_timeout_seconds` does,
+      on a running or paused sandbox. A forked sandbox gets its own
+      `max_timeout_seconds` lifetime, counted from when it becomes ready. When
+      omitted, no max-timeout applies.
+    example: 3600
+

@@ -53,3 +53,14 @@ properties:
     format: byte
     description: Optional first stdin chunk sent with the start frame (base64 over HTTP).
     example: ""
+
+  keep_alive:
+    type: boolean
+    description: >-
+      When true (requires `pty`), closing the stream detaches instead of ending
+      the PTY. Reattach with `GET .../exec/{exec_id}/stream`; end it with
+      `POST .../exec/{exec_id}/kill`. `timeout_seconds`, when set, is the PTY's
+      lifetime (at most 4 hours); zero means 4 hours. The PTY keeps its slot
+      against the per-sandbox PTY limit until it ends.
+    example: false
+
