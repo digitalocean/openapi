@@ -6,7 +6,9 @@ description: |
   Start a command in a sandbox and stream output as Server-Sent Events. Set
   `pty` to allocate a pseudo-terminal. When `pty` or `keep_stdin_open` is set,
   the stream begins with event `started` containing `exec_id` for later
-  resize and stdin writes.
+  resize and stdin writes. With `pty` and `keep_alive`, closing the stream
+  leaves the PTY running for Attach, List, and Kill; it ends on exit, kill,
+  or after at most 4 hours.
 
 tags:
   - Sandboxes
@@ -28,6 +30,16 @@ requestBody:
               - "-lc"
               - "echo hello"
             workdir: /workspace
+        Keep Alive PTY:
+          value:
+            argv:
+              - bash
+            workdir: /workspace
+            pty:
+              rows: 24
+              cols: 80
+            keep_alive: true
+            keep_stdin_open: true
 
 responses:
   '200':

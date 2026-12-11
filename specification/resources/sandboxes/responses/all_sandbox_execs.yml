@@ -1,0 +1,32 @@
+description: >-
+  The response is a JSON object with an `execs` array of keep_alive PTY
+  sessions still running.
+
+headers:
+  ratelimit-limit:
+    $ref: '../../../shared/headers.yml#/ratelimit-limit'
+  ratelimit-remaining:
+    $ref: '../../../shared/headers.yml#/ratelimit-remaining'
+  ratelimit-reset:
+    $ref: '../../../shared/headers.yml#/ratelimit-reset'
+
+content:
+  application/json:
+    schema:
+      type: object
+      properties:
+        execs:
+          type: array
+          items:
+            $ref: '../models/sandbox_exec_session.yml'
+    examples:
+      Execs List:
+        value:
+          execs:
+            - exec_id: 01a0ef1a-d873-793d-ae6a-5dd6239be62a
+              started_at: "2026-12-10T08:05:11.983130294Z"
+              argv:
+                - /bin/sh
+                - "-c"
+                - "while true; do echo tick; sleep 2; done"
+              workdir: /workspace

@@ -31,7 +31,10 @@ properties:
   timeout_seconds:
     type: string
     format: int64
-    description: Zero means the service default stream timeout. Encoded as a string per protobuf JSON.
+    description: >-
+      Zero means the service default stream timeout. With `keep_alive`, when
+      set this is the PTY lifetime (at most 4 hours); zero means 4 hours.
+      Encoded as a string per protobuf JSON.
     example: "0"
 
   keep_stdin_open:
@@ -53,3 +56,13 @@ properties:
     format: byte
     description: Optional first stdin chunk sent with the start frame (base64 over HTTP).
     example: ""
+
+  keep_alive:
+    type: boolean
+    description: >-
+      When true (requires `pty`), closing the stream detaches instead of ending
+      the PTY. Reattach with Attach to a Sandbox Exec; end it with Kill a
+      Sandbox Exec. The PTY keeps its slot against the per-sandbox PTY limit
+      until it ends (exit, kill, or at most 4 hours). Guests without keep_alive
+      support answer 409.
+    example: false
