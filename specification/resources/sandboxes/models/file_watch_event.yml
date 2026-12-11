@@ -1,0 +1,14 @@
+type: object
+
+description: >-
+  One message of a directory watch. Exactly one field is set.
+
+properties:
+  started:
+    $ref: 'file_watch_started.yml'
+
+  change:
+    $ref: 'file_change_event.yml'
+
+  keepalive:
+    $ref: 'file_watch_keepalive.yml'

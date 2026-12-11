@@ -696,16 +696,20 @@ tags:
   - name: Sandboxes
     description: |-
       Sandboxes are isolated microVMs that run your code. By sending requests
-      to the `/v2/sandboxes` endpoints, you can create, list, retrieve, pause,
-      resume, fork, roll back, and delete sandboxes; start, list, signal,
-      write stdin to, and attach to commands inside a sandbox; start exec
-      sessions with streaming output, resize, and stdin; upload, download,
-      list, and manage files;
-      create, list, update, and delete team custom templates and poll their
-      builds; create, list, retrieve, and delete sandbox snapshots; create,
-      list, retrieve, and delete persistent workspaces that outlive any one
-      sandbox and attach to a sandbox on create; and retrieve HTTPS preview
-      URLs for guest ports published on create (`ingress_ports`).
+      to the `/v2/sandboxes` endpoints, you can create, list, retrieve, update
+      (for example `max_timeout_seconds`), pause, resume, fork, roll back, and
+      delete sandboxes; optionally create a sandbox with a managed coding
+      agent (`agent` on create) and drive it through `/agent/runs`,
+      `/agent/approvals/{request_id}`, `/agent/cancel`, and `/agent/events`;
+      start,
+      list, signal, write stdin to, and attach to commands inside a sandbox;
+      start exec sessions with streaming output, list and reattach keep-alive
+      PTYs, resize, stdin, and kill; upload, download, list, watch, and manage
+      files; create, list, update, and delete team custom templates and poll
+      their builds; create, list, retrieve, and delete sandbox snapshots;
+      create, list, retrieve, and delete persistent workspaces that outlive
+      any one sandbox and attach to a sandbox on create; and retrieve HTTPS
+      preview URLs for guest ports published on create (`ingress_ports`).
 
   - name: Security
     description: |-
@@ -3294,6 +3298,9 @@ paths:
     get:
       $ref: "resources/sandboxes/sandboxes_get.yml"
 
+    patch:
+      $ref: "resources/sandboxes/sandboxes_update.yml"
+
     delete:
       $ref: "resources/sandboxes/sandboxes_delete.yml"
 
@@ -3341,8 +3348,15 @@ paths:
       $ref: "resources/sandboxes/sandboxes_commands_attach.yml"
 
   /v2/sandboxes/{sandbox_id}/exec:
+    get:
+      $ref: "resources/sandboxes/sandboxes_exec_list.yml"
+
     post:
       $ref: "resources/sandboxes/sandboxes_exec_start.yml"
+
+  /v2/sandboxes/{sandbox_id}/exec/{exec_id}/kill:
+    post:
+      $ref: "resources/sandboxes/sandboxes_exec_kill.yml"
 
   /v2/sandboxes/{sandbox_id}/exec/{exec_id}/resize:
     post:
@@ -3351,6 +3365,26 @@ paths:
   /v2/sandboxes/{sandbox_id}/exec/{exec_id}/stdin:
     post:
       $ref: "resources/sandboxes/sandboxes_exec_stdin.yml"
+
+  /v2/sandboxes/{sandbox_id}/exec/{exec_id}/stream:
+    get:
+      $ref: "resources/sandboxes/sandboxes_exec_attach.yml"
+
+  /v2/sandboxes/{sandbox_id}/agent/events:
+    get:
+      $ref: "resources/sandboxes/sandboxes_agent_events.yml"
+
+  /v2/sandboxes/{sandbox_id}/agent/runs:
+    post:
+      $ref: "resources/sandboxes/sandboxes_agent_runs.yml"
+
+  /v2/sandboxes/{sandbox_id}/agent/approvals/{request_id}:
+    post:
+      $ref: "resources/sandboxes/sandboxes_agent_approvals.yml"
+
+  /v2/sandboxes/{sandbox_id}/agent/cancel:
+    post:
+      $ref: "resources/sandboxes/sandboxes_agent_cancel.yml"
 
   /v2/sandboxes/{sandbox_id}/files/download:
     post:
@@ -3407,6 +3441,10 @@ paths:
   /v2/sandboxes/{sandbox_id}/files/upload/{transfer_id}/part-upload-urls:
     post:
       $ref: "resources/sandboxes/sandboxes_files_upload_part_urls.yml"
+
+  /v2/sandboxes/{sandbox_id}/files/watch:
+    get:
+      $ref: "resources/sandboxes/sandboxes_files_watch.yml"
 
   /v2/security/scans:
     get:

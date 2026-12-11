@@ -1,0 +1,18 @@
+type: object
+
+description: >-
+  Mutable fields accepted by `PATCH /v2/sandboxes/{sandbox_id}`. Every field is
+  optional. The request is rejected when no field is set.
+
+properties:
+  max_timeout_seconds:
+    type: integer
+    format: int32
+    minimum: 60
+    maximum: 86400
+    description: >-
+      New lifetime in seconds for a running or paused durable sandbox (between
+      60 and 86400, for example 3600). When set, resets `expires_at` to now +
+      `max_timeout_seconds`. When omitted, the current timeout is left
+      unchanged.
+    example: 3600
