@@ -696,11 +696,12 @@ tags:
   - name: Sandboxes
     description: |-
       Sandboxes are isolated microVMs that run your code. By sending requests
-      to the `/v2/sandboxes` endpoints, you can create, list, retrieve, pause,
-      resume, fork, roll back, and delete sandboxes; optionally create a
-      sandbox with a managed coding agent (`agent` on create) and drive it
-      through `/agent/runs`, `/agent/approvals/{request_id}`, `/agent/cancel`,
-      and `/agent/events`; start,
+      to the `/v2/sandboxes` endpoints, you can create, list, retrieve, update
+      (for example `max_timeout_seconds`), pause, resume, fork, roll back, and
+      delete sandboxes; optionally create a sandbox with a managed coding
+      agent (`agent` on create) and drive it through `/agent/runs`,
+      `/agent/approvals/{request_id}`, `/agent/cancel`, and `/agent/events`;
+      start,
       list, signal, write stdin to, and attach to commands inside a sandbox;
       start exec sessions with streaming output, list and reattach keep-alive
       PTYs, resize, stdin, and kill; upload, download, list, watch, and manage
@@ -3290,6 +3291,9 @@ paths:
   /v2/sandboxes/{sandbox_id}:
     get:
       $ref: "resources/sandboxes/sandboxes_get.yml"
+
+    patch:
+      $ref: "resources/sandboxes/sandboxes_update.yml"
 
     delete:
       $ref: "resources/sandboxes/sandboxes_delete.yml"
