@@ -971,6 +971,8 @@ paths:
   /v2/action-gateway/connections/{id}:
     get:
       $ref: "resources/action_gateway/connections_get.yml"
+    patch:
+      $ref: "resources/action_gateway/connections_patch.yml"
     delete:
       $ref: "resources/action_gateway/connections_delete.yml"
 
@@ -987,6 +989,10 @@ paths:
       $ref: "resources/action_gateway/mcpServers_patch.yml"
     delete:
       $ref: "resources/action_gateway/mcpServers_delete.yml"
+
+  /v2/action-gateway/mcp-servers/{server_ref}/openapi:
+    put:
+      $ref: "resources/action_gateway/mcpServers_update_openapi.yml"
 
   /v2/action-gateway/mcp-servers/{server_ref}/resync:
     post:

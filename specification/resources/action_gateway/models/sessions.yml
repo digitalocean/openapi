@@ -236,6 +236,12 @@ session:
       type: string
       description: DigitalOcean user ID of the user who created the session, when recorded.
       example: 2f8e1c3a-6b4d-4f7e-9a1c-5d3b7e9f1a2c
+    mcpUrl:
+      type: string
+      format: uri
+      readOnly: true
+      description: MCP URL for connecting to this session.
+      example: https://actions.do-ai.run/mcp/session/2b3c9f0e-1a4d-4e5f-8a7b-6c5d4e3f2a1b
 
 session_create:
   type: object

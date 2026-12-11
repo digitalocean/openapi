@@ -1,14 +1,16 @@
 operationId: connections_list
 summary: List Connections
 description: >-
-  Returns the connections you can see, excluding revoked ones. Offset-paged with page and `per_page`;
-  filter by provider, `user_id`, and status.
+  Returns connections visible to you, excluding revoked ones. Offset-paged with `page` and
+  `per_page`. Filter by `provider`, `user_id`, `status`, or `addable_for_actor_id`; sort with
+  `sort` and `sort_direction`.
 tags:
 - Action Gateway
 parameters:
 - $ref: parameters.yml#/connection_provider
 - $ref: parameters.yml#/connection_user_id
 - $ref: parameters.yml#/connection_status
+- $ref: parameters.yml#/connection_addable_for_actor_id
 - $ref: parameters.yml#/connection_sort
 - $ref: parameters.yml#/sort_direction
 - $ref: parameters.yml#/page_connections
