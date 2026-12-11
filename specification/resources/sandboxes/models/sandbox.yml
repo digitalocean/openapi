@@ -64,3 +64,24 @@ properties:
     example:
       - 8080
       - 8642
+
+  max_timeout_seconds:
+    type: integer
+    format: int32
+    readOnly: true
+    description: >-
+      How long the sandbox may live, in seconds, before it is deleted. Present
+      only when a lifetime was set at creation or by an update. Pausing and
+      resuming do not change it.
+    example: 3600
+
+  expires_at:
+    type: string
+    format: date-time
+    readOnly: true
+    description: >-
+      When the sandbox will be deleted, running or paused, in ISO 8601 format.
+      Present only while the sandbox is running or paused and
+      `max_timeout_seconds` is set. Pausing, resuming and rolling back do not
+      move it; only an update of `max_timeout_seconds` does.
+    example: "2026-11-20T13:00:00Z"
