@@ -17,6 +17,7 @@ properties:
     format: date-time
     readOnly: true
     description: When the exec was started.
+    example: "2026-11-20T12:00:00Z"
 
   argv:
     type: array
@@ -24,6 +25,10 @@ properties:
       type: string
     readOnly: true
     description: The argv used to start the exec.
+    example:
+      - bash
+      - "-lc"
+      - "echo hello"
 
   workdir:
     type: string
