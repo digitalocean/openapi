@@ -15,6 +15,7 @@
   "scripts": {
     "test:action-gateway": "node tests/action-gateway-endpoints.test.cjs",
     "test:agent-detection": "node --test tests/agent-detection.test.cjs",
+    "test:refs": "node --test tests/spec-refs.test.cjs",
     "test": "make test",
     "lint": "spectral lint",
     "bundle": "openapi bundle",
