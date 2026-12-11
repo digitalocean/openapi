@@ -3291,6 +3291,9 @@ paths:
     get:
       $ref: "resources/sandboxes/sandboxes_get.yml"
 
+    patch:
+      $ref: "resources/sandboxes/sandboxes_update.yml"
+
     delete:
       $ref: "resources/sandboxes/sandboxes_delete.yml"
 

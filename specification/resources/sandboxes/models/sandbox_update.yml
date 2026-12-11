@@ -1,0 +1,19 @@
+type: object
+
+description: >-
+  The body of an update-sandbox request. Every field is optional, but the body
+  must set at least one.
+
+properties:
+  max_timeout_seconds:
+    type: integer
+    format: int32
+    minimum: 60
+    maximum: 86400
+    description: >-
+      The new lifetime of the sandbox, in whole seconds, from 60 to 86400. This
+      sets `expires_at` to now plus this value, whether the sandbox is running
+      or paused. When the deadline passes, the sandbox is deleted and its data
+      is lost. When omitted, the current lifetime and `expires_at` are left
+      unchanged.
+    example: 3600

@@ -1,0 +1,115 @@
+operationId: sandboxes_update
+
+summary: Update a Sandbox
+
+description: |
+  Update the settings of a running or paused sandbox. Every field is optional,
+  but the body must set at least one.
+
+  Setting `max_timeout_seconds` gives the sandbox a new lifetime and sets
+  `expires_at` to now plus that value. This is the only way to move
+  `expires_at`: pausing, resuming and rolling back do not. A sandbox past its
+  `expires_at` is deleted and cannot be extended. Omitting the field leaves the
+  current lifetime unchanged.
+
+tags:
+  - Sandboxes
+
+parameters:
+  - $ref: 'parameters.yml#/sandbox_id'
+
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        $ref: 'models/sandbox_update.yml'
+      examples:
+        Extend the Lifetime:
+          value:
+            max_timeout_seconds: 3600
+
+responses:
+  '200':
+    $ref: 'responses/sandbox_updated.yml'
+
+  '400':
+    description: The body is not valid JSON, or it contains an unknown field.
+    headers:
+      ratelimit-limit:
+        $ref: '../../shared/headers.yml#/ratelimit-limit'
+      ratelimit-remaining:
+        $ref: '../../shared/headers.yml#/ratelimit-remaining'
+      ratelimit-reset:
+        $ref: '../../shared/headers.yml#/ratelimit-reset'
+    content:
+      application/json:
+        schema:
+          $ref: 'models/error.yml'
+
+  '401':
+    $ref: '../../shared/responses/unauthorized.yml'
+
+  '403':
+    $ref: 'responses/errors.yml#/forbidden'
+
+  '404':
+    $ref: 'responses/errors.yml#/not_found'
+
+  '409':
+    description: >-
+      The sandbox cannot be updated in its current state: it is locked,
+      ephemeral or still being created, or it is past its `expires_at` and is
+      being deleted.
+    headers:
+      ratelimit-limit:
+        $ref: '../../shared/headers.yml#/ratelimit-limit'
+      ratelimit-remaining:
+        $ref: '../../shared/headers.yml#/ratelimit-remaining'
+      ratelimit-reset:
+        $ref: '../../shared/headers.yml#/ratelimit-reset'
+    content:
+      application/json:
+        schema:
+          $ref: 'models/error.yml'
+        example:
+          id: conflict
+          message: The sandbox cannot be updated in its current state.
+          request_id: 4851a473-1621-42ea-b2f9-5071c0ea8414
+
+  '422':
+    description: >-
+      A field is missing or not acceptable. `max_timeout_seconds`, when set,
+      must be a whole number from 60 to 86400, and the body must set at least
+      one field.
+    headers:
+      ratelimit-limit:
+        $ref: '../../shared/headers.yml#/ratelimit-limit'
+      ratelimit-remaining:
+        $ref: '../../shared/headers.yml#/ratelimit-remaining'
+      ratelimit-reset:
+        $ref: '../../shared/headers.yml#/ratelimit-reset'
+    content:
+      application/json:
+        schema:
+          $ref: 'models/error.yml'
+        example:
+          id: unprocessable_entity
+          message: max_timeout_seconds must be between 60 and 86400
+          request_id: 4851a473-1621-42ea-b2f9-5071c0ea8414
+
+  '429':
+    $ref: '../../shared/responses/too_many_requests.yml'
+
+  '500':
+    $ref: '../../shared/responses/server_error.yml'
+
+  default:
+    $ref: '../../shared/responses/unexpected_error.yml'
+
+x-codeSamples:
+  - $ref: 'examples/curl/sandboxes_update.yml'
+
+security:
+  - bearer_auth:
+      - 'sandbox:update'
