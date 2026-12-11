@@ -1,0 +1,32 @@
+type: object
+
+description: The repository a `crewai` or `langgraph` agent runs.
+
+required:
+  - repo
+  - repo_sha
+
+properties:
+  repo:
+    type: string
+    description: The full `https://github.com/` clone URL.
+    example: https://github.com/example/my-crew.git
+
+  repo_sha:
+    type: string
+    description: >-
+      The exact 40-character commit to check out. Branch and tag names are
+      refused.
+    example: 0123456789abcdef0123456789abcdef01234567
+
+  subdir:
+    type: string
+    description: Optional. The repository directory that holds the agent.
+    example: agents/crew
+
+  object:
+    type: string
+    description: >-
+      For harness `crewai` only. The `module:attr` naming the Crew, when the
+      checkout has no `crewai.json`.
+    example: my_crew.crew:MyCrew

@@ -1,0 +1,71 @@
+operationId: sandboxes_get_files_watch
+
+summary: Watch a Directory
+
+description: |
+  Stream the changes under a directory in the sandbox until the client
+  disconnects. The response is a stream of newline-delimited JSON objects,
+  each `{"result": {...}}`. The first event is `started`, sent once the
+  watcher is armed: changes made after it are reported, so make the changes
+  you want to observe after you have received it. After that, each `change`
+  event carries `name`, the path of the changed entry relative to the
+  watched directory, and `type`: one of `FILE_EVENT_TYPE_CREATE`,
+  `FILE_EVENT_TYPE_WRITE`, `FILE_EVENT_TYPE_REMOVE`,
+  `FILE_EVENT_TYPE_RENAME` or `FILE_EVENT_TYPE_CHMOD`. A single operation can
+  produce several events (creating a file with content is CREATE then
+  WRITE). `keepalive` events keep an idle stream open through proxies and
+  carry no data.
+
+  With `recursive`, directories below the path are watched too, including ones
+  created after the watch began. Symlinks are not followed. Changes made
+  while no client is connected are not replayed: after a disconnect,
+  reconnect and list the directory again before relying on new events.
+
+  The watch works on a running or a paused sandbox; a paused sandbox
+  resumes. It ends when the client disconnects, the sandbox is stopped, or
+  the guest fails. A sandbox runs a limited number of watches at once; over
+  the limit the request answers `429`. A path on a network file system
+  cannot be watched and answers `400`.
+
+tags:
+  - Sandboxes
+
+parameters:
+  - $ref: 'parameters.yml#/sandbox_id'
+  - $ref: 'parameters.yml#/file_watch_path'
+  - $ref: 'parameters.yml#/file_watch_recursive'
+
+responses:
+  '200':
+    $ref: 'responses/file_watch_stream.yml'
+
+  '400':
+    $ref: 'responses/errors.yml#/bad_request'
+
+  '401':
+    $ref: '../../shared/responses/unauthorized.yml'
+
+  '403':
+    $ref: 'responses/errors.yml#/forbidden'
+
+  '404':
+    $ref: 'responses/errors.yml#/not_found'
+
+  '409':
+    $ref: 'responses/errors.yml#/conflict'
+
+  '429':
+    $ref: '../../shared/responses/too_many_requests.yml'
+
+  '500':
+    $ref: '../../shared/responses/server_error.yml'
+
+  default:
+    $ref: '../../shared/responses/unexpected_error.yml'
+
+x-codeSamples:
+  - $ref: 'examples/curl/sandboxes_files_watch.yml'
+
+security:
+  - bearer_auth:
+      - 'sandbox:read'

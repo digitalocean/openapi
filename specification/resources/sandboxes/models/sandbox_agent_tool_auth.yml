@@ -1,0 +1,18 @@
+type: object
+
+description: The authentication header for an inline MCP server.
+
+required:
+  - header
+  - secret
+
+properties:
+  header:
+    type: string
+    description: HTTP header name (for example `Authorization`).
+    example: Authorization
+
+  secret:
+    type: string
+    description: Name of a secret declared in `agent.secrets` or `env_vars`.
+    example: MCP_TOKEN

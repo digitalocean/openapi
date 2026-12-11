@@ -1,0 +1,22 @@
+type: object
+
+description: The kickoff inputs of a `crewai` agent.
+
+properties:
+  prompt_key:
+    type: string
+    description: The input a turn's text fills. Required with `schema`.
+    example: topic
+
+  defaults:
+    type: object
+    description: Inputs merged under every turn.
+    additionalProperties: true
+
+  schema:
+    type: object
+    additionalProperties:
+      $ref: 'sandbox_agent_input_field.yml'
+    description: >-
+      The inputs the Crew reads, by name. When set, a turn may carry only
+      these.
