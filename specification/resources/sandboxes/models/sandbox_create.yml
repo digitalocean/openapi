@@ -100,3 +100,19 @@ properties:
       combined with `restore_from_snapshot_id` or `mounts`. Omit it for a
       sandbox without an agent.
 
+  max_timeout_seconds:
+    type: integer
+    format: int32
+    minimum: 60
+    maximum: 86400
+    description: >-
+      Optional lifetime of the sandbox in seconds (between 60 and 86400, for
+      example 3600), counted from when it becomes ready. When reached, the
+      sandbox is automatically deleted, whether it is running or paused.
+      Traffic, pausing, resuming and rolling back do not extend it;
+      `PATCH /v2/sandboxes/{sandbox_id}` with a new `max_timeout_seconds` does,
+      on a running or paused sandbox. A forked sandbox gets its own
+      `max_timeout_seconds` lifetime, counted from when it becomes ready. When
+      omitted, no max-timeout applies.
+    example: 3600
+

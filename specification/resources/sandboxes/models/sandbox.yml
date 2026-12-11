@@ -64,3 +64,33 @@ properties:
     example:
       - 8080
       - 8642
+
+  max_timeout_seconds:
+    type: integer
+    format: int32
+    readOnly: true
+    description: >-
+      How long the sandbox may live, in seconds, before it is automatically
+      deleted, if configured at creation. Pausing and resuming do not change
+      it.
+    example: 3600
+
+  expires_at:
+    type: string
+    format: date-time
+    readOnly: true
+    description: >-
+      When the sandbox will be automatically deleted, running or paused. Set
+      while state is `SANDBOX_STATE_RUNNING` or `SANDBOX_STATE_PAUSED` and
+      `max_timeout_seconds` is configured. Pausing, resuming and rolling back
+      do not move it; only `PATCH /v2/sandboxes/{sandbox_id}` does.
+    example: "2026-11-20T13:00:00Z"
+
+  agent:
+    allOf:
+      - $ref: 'sandbox_agent.yml'
+    description: >-
+      The managed coding agent running in the sandbox, if it was created with
+      one. Omitted for bare sandboxes. Sensitive fields (`secrets`,
+      `runtime_config`) are never returned.
+    readOnly: true
