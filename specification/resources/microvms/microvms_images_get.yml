@@ -1,0 +1,44 @@
+operationId: microvmImages_get
+
+summary: Retrieve a MicroVM image
+
+description: |
+  To show information about a MicroVM image, send a GET request to
+  `/v2/microvms/microvm_images/{slug}`. The response includes `versions`: the
+  versions that you can pin, newest first, each with its changelog.
+
+tags:
+  - MicroVMs
+
+parameters:
+  - $ref: 'parameters.yml#/microvm_image_slug'
+  - $ref: 'parameters.yml#/microvm_image_arch'
+
+responses:
+  '200':
+    $ref: 'responses/microvm_image.yml'
+
+  '400':
+    $ref: 'responses/errors.yml#/bad_request'
+
+  '401':
+    $ref: '../../shared/responses/unauthorized.yml'
+
+  '404':
+    $ref: 'responses/errors.yml#/not_found'
+
+  '429':
+    $ref: '../../shared/responses/too_many_requests.yml'
+
+  '500':
+    $ref: '../../shared/responses/server_error.yml'
+
+  default:
+    $ref: '../../shared/responses/unexpected_error.yml'
+
+x-codeSamples:
+  - $ref: 'examples/curl/microvms_images_get.yml'
+
+security:
+  - bearer_auth:
+      - 'microvm:read'

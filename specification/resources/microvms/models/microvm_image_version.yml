@@ -1,0 +1,27 @@
+type: object
+
+description: A version of a MicroVM image that you can pin.
+
+properties:
+  version:
+    type: string
+    description: >-
+      The version of the image, for example `17.4-r3`: the upstream version
+      and the build number. Treat it as opaque.
+    example: 17.4-r3
+
+  published_at:
+    type: string
+    format: date-time
+    description: When the version was published.
+    example: "2026-12-01T10:00:00Z"
+
+  changelog:
+    type: object
+    additionalProperties: true
+    description: >-
+      What changed against the version before it. Omitted when the version
+      has no changelog.
+
+required:
+  - version

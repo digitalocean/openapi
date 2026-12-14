@@ -2566,6 +2566,18 @@ paths:
     delete:
       $ref: "resources/microvms/microvms_checkpoints_delete.yml"
 
+  /v2/microvms/microvm_image_categories:
+    get:
+      $ref: "resources/microvms/microvms_images_categories_list.yml"
+
+  /v2/microvms/microvm_images:
+    get:
+      $ref: "resources/microvms/microvms_images_list.yml"
+
+  /v2/microvms/microvm_images/{slug}:
+    get:
+      $ref: "resources/microvms/microvms_images_get.yml"
+
   /v2/microvms/{microvm_id}:
     get:
       $ref: "resources/microvms/microvms_get.yml"

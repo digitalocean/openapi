@@ -183,3 +183,35 @@ microvm_per_page:
     default: 25
     maximum: 200
   example: 25
+
+microvm_image_slug:
+  in: path
+  name: slug
+  description: The slug of the MicroVM image.
+  required: true
+  schema:
+    type: string
+    maxLength: 64
+    pattern: '^[a-z0-9]+([.-][a-z0-9]+)*$'
+  example: postgres-17
+
+microvm_image_category:
+  in: query
+  name: category
+  required: false
+  description: >-
+    Only return the images of this category. Use a slug from
+    `/v2/microvms/microvm_image_categories`. Omit it to list every category.
+  schema:
+    type: string
+  example: databases
+
+microvm_image_arch:
+  in: query
+  name: arch
+  required: false
+  description: The CPU architecture of the images. Only `x86_64` is available today.
+  schema:
+    type: string
+    default: x86_64
+  example: x86_64
