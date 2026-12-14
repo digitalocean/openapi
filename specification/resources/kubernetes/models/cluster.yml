@@ -142,9 +142,12 @@ properties:
     example: true
     description: A boolean value indicating whether the managed Gateway API is
       disabled for the cluster. Set to `true` to opt out of the managed Gateway
-      API. Once a cluster has opted out, this cannot be set back to `false`;
-      attempting to do so returns a `422` error. When omitted, the current value
-      is left unchanged.
+      API. Once a cluster has opted out, DOKS stops reconciling the Gateway API
+      CRDs, and you become responsible for installing, upgrading, and
+      maintaining them. While you run your own versions of the Gateway API
+      CRDs, using Gateway API with the `cilium` GatewayClass is not supported.
+      This cannot be set back to `false`; attempting to do so returns a `422`
+      error. When omitted, the current value is left unchanged.
 
   status:
     type: object
