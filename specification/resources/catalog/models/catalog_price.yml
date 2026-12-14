@@ -1,0 +1,29 @@
+type: object
+
+description: One way a SKU is charged.
+
+properties:
+  currency:
+    type: string
+    description: Currency of the amounts.
+    example: USD
+
+  unit:
+    type: string
+    description: What `rate` is charged per, such as `ITEM_PER_HOUR` or `GIB`.
+    example: ITEM_PER_SECOND
+
+  rate:
+    type: string
+    description: Price per `unit`.
+    example: '0.000322632915'
+
+  monthly_cap:
+    type: string
+    description: The most you are charged for this price in a month. Left out when there is no cap.
+    example: '864.14'
+
+required:
+  - currency
+  - unit
+  - rate

@@ -1,0 +1,23 @@
+type: object
+
+description: A property of a SKU, such as its vCPU count or memory.
+
+properties:
+  name:
+    type: string
+    description: Name of the attribute.
+    example: memory_gb
+
+  value:
+    type: string
+    description: Value of the attribute.
+    example: '64'
+
+  unit:
+    type: string
+    description: Unit of the value. Left out when the value has no unit.
+    example: GIB
+
+required:
+  - name
+  - value
