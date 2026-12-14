@@ -57,6 +57,15 @@ properties:
       `nvidia_gpu_dra_driver` and `amd_gpu_dra_driver`. When omitted, the
       current value is left unchanged.
 
+  disable_managed_gateway_api:
+    type: boolean
+    example: true
+    description: A boolean value indicating whether the managed Gateway API is
+      disabled for the cluster. Set to `true` to opt out of the managed Gateway
+      API. Once a cluster has opted out, this cannot be set back to `false`;
+      attempting to do so returns a `422` error. When omitted, the current value
+      is left unchanged.
+
   control_plane_firewall:
     $ref: 'control_plane_firewall.yml'
 
