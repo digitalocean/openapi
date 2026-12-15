@@ -2,8 +2,8 @@ type: object
 
 description: |
   User settings that can be updated via the Update a Database User endpoint.
-  Supported for PostgreSQL, Kafka, and OpenSearch clusters. For other engines,
-  the request returns a 422. MongoDB user roles and database access
+  Supported for PostgreSQL, Kafka, OpenSearch, and Valkey clusters. For other
+  engines, the request returns a 422. MongoDB user roles and database access
   (`mongo_user_settings`) cannot be updated after creation; recreate the user
   to change them.
 
@@ -77,3 +77,40 @@ properties:
     description: >-
       ACLs (Access Control Lists) specifying permissions on topics within a
       Kafka cluster.
+  valkey_acl_categories:
+    type: array
+    items:
+      type: string
+    example: ["+@read"]
+    description: >-
+      For Valkey clusters, command categories granted to the user, written as
+      Valkey ACL rules (for example, `+@read`). At least one `valkey_acl_*`
+      field must be set when updating a Valkey user. Each list that is set
+      replaces the existing list; lists that are omitted keep their current
+      values.
+  valkey_acl_commands:
+    type: array
+    items:
+      type: string
+    example: ["+get"]
+    description: >-
+      For Valkey clusters, individual commands granted to the user, written as
+      Valkey ACL rules (for example, `+get`).
+  valkey_acl_keys:
+    type: array
+    items:
+      type: string
+    example: ["cache:*"]
+    description: >-
+      For Valkey clusters, key patterns the user can access (for example,
+      `cache:*`). Write patterns without the `~` prefix used in Valkey ACL
+      rules; a leading `~` is treated as part of the key name.
+  valkey_acl_channels:
+    type: array
+    items:
+      type: string
+    example: ["*"]
+    description: >-
+      For Valkey clusters, Pub/Sub channel patterns the user can access (for
+      example, `*` or `news:*`). Write patterns without the `&` prefix used in
+      Valkey ACL rules.
