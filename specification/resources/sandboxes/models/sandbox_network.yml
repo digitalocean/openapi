@@ -1,0 +1,46 @@
+type: object
+
+description: >-
+  Create-time egress for a sandbox: optional forward-proxy allow lists and an
+  optional customer VPC attachment. It is applied when the sandbox is created
+  and is not returned when you get the sandbox. There is no way to change it
+  afterward. When `network` is set, at least one of `allow_hosts`, `allow_ips`,
+  or `vpc_uuid` is required.
+
+properties:
+  allow_hosts:
+    type: array
+    items:
+      type: string
+    description: >-
+      Domains allowed through the forward proxy, for example `api.github.com`,
+      or `*.example.com` with a two-label base. Hostnames are lowercased. Do
+      not use IP literals, URLs, or `host:port`; put IPs in `allow_ips`. A
+      non-empty `allow_hosts` or `allow_ips` turns on a default-deny proxy. The
+      platform file-transfer host stays allowed when the proxy is on.
+    example:
+      - api.github.com
+      - "*.example.com"
+
+  allow_ips:
+    type: array
+    items:
+      type: string
+    description: Exact IPv4 or IPv6 addresses only. CIDRs and hostnames are not accepted.
+    example:
+      - 203.0.113.10
+
+  vpc_uuid:
+    type: string
+    description: >-
+      The ID of a customer VPC to route the sandbox's egress through. When
+      empty, egress uses shared public NAT. The VPC must belong to your team
+      and be in the sandbox's region. Set at create time only.
+    example: 4de7ac8b-495b-4884-9a69-1050c6793cd6
+
+  subnet_uuid:
+    type: string
+    description: >-
+      The ID of a subnet within `vpc_uuid`. When empty, the VPC's default
+      subnet is used. It is invalid without `vpc_uuid`.
+    example: 5a4981aa-9653-4bd1-bef5-d6bff52042e4

@@ -70,8 +70,8 @@ connection_authorization:
       nullable: true
       example: '2026-07-14T01:00:00Z'
       description: >-
-        When the authorization expires. The link can stop working earlier; if the connection becomes expired,
-        create it again for a new link.
+        When the authorization expires. If the connection expires, reconnect it (or start
+        authorization again for custom `redirect_url` credentials) to get a new link.
 
 connection:
   type: object
@@ -136,13 +136,45 @@ connection:
         - digitalocean_oauth
         - private_oauth
         - team_api_key
+        - none
       example: digitalocean_oauth
-      description: '`digitalocean_oauth`, `private_oauth`, or `team_api_key`.'
+      description: '`digitalocean_oauth`, `private_oauth`, `team_api_key`, or `none`.'
     credential_id:
       type: string
       description: >-
-        Empty for `digitalocean_oauth`; otherwise the ID of the team provider credential the connection uses.
+        Empty for `digitalocean_oauth` and `none`; otherwise the ID of the team provider credential
+        the connection uses.
       example: ''
+    deletion_protected:
+      type: boolean
+      description: Requires `force=true` to delete this connection. Defaults to false.
+      example: false
+    reusable_by_team:
+      type: boolean
+      description: True when this connection can be used by other users in your team.
+      example: false
+    source_connection_id:
+      type: string
+      description: Saved connection ID this actor reuses, or empty for an independently authorized account.
+      example: ''
+    is_default:
+      type: boolean
+      readOnly: true
+      description: >-
+        True for your oldest active connection for this provider and `user_id` (used when no
+        specific connection is selected). Never true for team-shared connections.
+      example: true
+    name:
+      type: string
+      description: Editable label, when set. Not a verified upstream account identity.
+      example: Work Jira
+    provider_data:
+      type: object
+      additionalProperties: true
+      description: >-
+        Provider account and workspace metadata when available. Returned by GET and list endpoints;
+        absent when unavailable.
+      example: {}
     network:
       description: Private network the connection's calls use, when configured.
       allOf:
@@ -158,12 +190,51 @@ connection:
           example:
             - write:jira-work
           description: Provider scopes granted, or requested while pending.
+        requested_scopes:
+          type: array
+          items:
+            type: string
+          example:
+            - write:jira-work
+          description: Scopes requested for this consent flow, or empty if unrecorded.
+        granted_scopes:
+          type: array
+          items:
+            type: string
+          example:
+            - write:jira-work
+          description: Scopes granted for this consent flow, or empty if unknown.
         granted_at:
           type: string
           format: date-time
           nullable: true
           example: '2026-07-14T00:52:10Z'
           description: When the user completed authorization.
+        scope_coverage:
+          type: object
+          nullable: true
+          description: >-
+            Released-tool scope coverage, populated on GET and list responses for active OAuth
+            connections.
+          properties:
+            status:
+              type: string
+              enum:
+                - ready
+                - needs_reauth
+              example: ready
+              description: '`ready` or `needs_reauth`. Covered tools remain usable.'
+            missing_scopes:
+              type: array
+              items:
+                type: string
+              example: []
+              description: Scopes required by released tools but absent from the grant, sorted.
+            scope_tools:
+              type: array
+              items:
+                $ref: 'tools.yml#/provider_scope'
+              description: Missing scopes and the released tools requiring each one.
     api_key:
       type: object
       description: Set for `team_api_key` connections.
@@ -198,20 +269,39 @@ connection_create:
   properties:
     provider:
       type: string
-      description: Required provider slug, from the provider list.
+      description: Required provider slug from the provider list, or `serverRef` of a registered MCP server.
       example: jira
     user_id:
       type: string
       pattern: '^[A-Za-z0-9._-]{1,64}$'
       description: >-
         Required. Your identifier for the user the connection acts for: 1 to 64 characters from `[A-Za-z0-9._-]`.
-        A session whose `actor_id` equals it uses this connection.
+        A session or endpoint whose `actor_id` equals it uses this connection.
       example: alice
+    name:
+      type: string
+      minLength: 1
+      maxLength: 128
+      description: >-
+        Optional editable label (1-128 characters after trimming). Requires multiple connections to
+        be enabled for your account (400 otherwise).
+      example: Work Jira
+    reusable_by_team:
+      type: boolean
+      description: >-
+        True shares this connection with your team (requires a catalog provider and team-reusable
+        OAuth client). False creates a private connection.
+      example: false
+    deletion_protected:
+      type: boolean
+      default: false
+      description: Protect this connection from deletion unless `force=true` is passed.
+      example: false
     scopes:
       type: array
       description: >-
-        Optional OAuth scopes to request. Defaults to every scope the provider offers; scopes outside that set
-        are rejected. Ignored for API-key credentials.
+        Optional OAuth scopes to request. Defaults to the provider's default scopes; scopes outside
+        its supported set are rejected. Ignored for API-key credentials.
       items:
         type: string
       example:
@@ -225,7 +315,8 @@ connection_create:
     credential:
       type: object
       description: >-
-        Optional credential to connect through. Omitted uses DigitalOcean's shared OAuth application.
+        Optional credential to connect through. Omitted uses DigitalOcean's shared OAuth application
+        (or a registered OAuth MCP server's client).
       properties:
         digitalocean_oauth:
           type: object
@@ -239,6 +330,27 @@ connection_create:
               type: string
               example: 8d6f2b1a-3c4e-4d5f-9a8b-7c6d5e4f3a2b
               description: Required. ID of an active provider credential for the same provider that you can use.
+        saved_oauth:
+          type: object
+          description: Reuse an existing active OAuth connection for the same provider.
+          properties:
+            source_connection_id:
+              type: string
+              example: 39f9f768-a7f9-4c91-9557-3328c53dd054
+              description: Required. ID of a visible active OAuth connection for the same provider.
+        none:
+          type: object
+          description: Use no authentication (for an unauthenticated private MCP server transport).
+          properties: {}
+    api_key:
+      type: string
+      maxLength: 4096
+      writeOnly: true
+      description: >-
+        Required for MCP servers registered with `credentialRefSource: user_api_key` and rejected
+        for all other providers. Write-only. Omit `credential`, `scopes`, `connection_parameters`,
+        and `network` when setting `api_key`.
+      example: sk_user_example
     network:
       type: object
       description: >-
@@ -326,4 +438,94 @@ get_connection_response:
       description: Present only while the connection is pending and you created it.
       allOf:
         - $ref: '#/connection_authorization'
+    required_parameters:
+      type: array
+      description: >-
+        Parameters to set via `PATCH /v2/action-gateway/connections/{id}` before tools can use the
+        connection. Populated for post-sign-in parameters when the provider reported multiple choices.
+      items:
+        $ref: 'tools.yml#/connection_parameter_spec'
   description: Returns the connection and any authorization still needed.
+
+connection_update:
+  type: object
+  description: Updates connection configuration or checks credential health.
+  properties:
+    update_mask:
+      description: >-
+        Fields to update: `connection_parameters`, `network`, `deletion_protected`, `name`, or
+        `api_key` (comma-separated string, array of strings, or `{"paths": [...]}`). Omitted
+        defaults to `connection_parameters`. Pass `"status"` alone with no other fields to check
+        credential health.
+      oneOf:
+        - type: string
+          example: deletion_protected
+        - type: array
+          items:
+            type: string
+          example:
+            - deletion_protected
+        - type: object
+          properties:
+            paths:
+              type: array
+              items:
+                type: string
+              example:
+                - deletion_protected
+    name:
+      type: string
+      minLength: 1
+      maxLength: 128
+      description: >-
+        Replacement label. Requires `name` in `update_mask` and multiple connections enabled for
+        your account (400 otherwise).
+      example: Work Jira
+    connection_parameters:
+      type: object
+      description: Replaces all existing connection parameters and validates them against the provider.
+      example:
+        site_url: https://example.atlassian.net
+    network:
+      description: >-
+        Replacement private network. Omit with `network` in `update_mask` to remove the network.
+      allOf:
+        - $ref: '#/connection_network'
+    deletion_protected:
+      type: boolean
+      description: >-
+        Enables or disables deletion protection when `deletion_protected` is in `update_mask`.
+        Omitting it with the path in `update_mask` disables protection.
+      example: true
+    api_key:
+      type: string
+      maxLength: 4096
+      writeOnly: true
+      description: >-
+        Replacement API key for a `user_api_key` MCP server connection. Requires `api_key` in
+        `update_mask`. Write-only.
+      example: sk_user_new_example
+
+update_connection_response:
+  type: object
+  description: Returns the updated connection and optional status check result.
+  properties:
+    connection:
+      description: The connection after the update or health check.
+      allOf:
+        - $ref: '#/connection'
+    token_health:
+      type: string
+      enum:
+        - active
+        - inactive
+        - unknown
+        - not_checked
+      description: Token health after a `status` check.
+      example: active
+    checked_at:
+      type: string
+      format: date-time
+      nullable: true
+      description: When the status check completed.
+      example: '2026-07-14T01:05:00Z'

@@ -947,7 +947,9 @@ session:
         User-assignable display name, unique per team among non-terminal sessions. Usable in place
         of session_id by clients (doctl / Console resolve it to the id via the ListSessions ?name=
         filter; the {session_id} path stays UUID-only). Supplied via the environment-spec metadata.name,
-        or auto-generated ("session-<agent-type>-<date-time>") when omitted.
+        or auto-generated ("session-<agent-type>-<date-time>") when omitted. Can be changed later
+        with PATCH /v2/harness-runtime/sessions/{session_id}, after which the old name no longer
+        resolves.
       example: demo-agent
     parent_session_id:
       type: string
@@ -994,14 +996,15 @@ session:
       type: boolean
       description: >-
         Session is exempt from idle auto-pause (manifest keep_warm, or the agent-kind default:
-        hermes sessions keep warm). It still accepts a manual pause. Omitted when false.
+        hermes sessions keep warm). It still accepts a manual pause. Can be turned on or off later
+        with PATCH /v2/harness-runtime/sessions/{session_id}. Omitted when false.
       example: false
     resume_on_topoff:
       type: boolean
       description: >-
         Session consents to being resumed automatically when the team's prepayment balance is
         restored after a low-balance pause. Defaults to false at create time; may be toggled later
-        via PATCH /v2/harness-runtime/sessions/{session_id} (resume_on_topoff only). Only a session paused
+        via PATCH /v2/harness-runtime/sessions/{session_id}. Only a session paused
         with reason low_balance whose latest run did not complete is ever resumed automatically - a
         session the customer paused themselves, or one that idled out, stays paused regardless. Not
         an environment-spec field, and forks do not inherit it. Omitted when false.
@@ -2133,6 +2136,75 @@ delete_checkpoint_response:
     deleted:
       type: boolean
       description: Always true on 200 (delete is idempotent).
+
+session_upgrade_state:
+  type: string
+  description: Harness-side nest-swap upgrade saga state.
+  enum:
+    - PENDING
+    - RUNNING
+    - SUCCEEDED
+    - FAILED
+    - ROLLED_BACK
+  example: SUCCEEDED
+session_upgrade:
+  type: object
+  description: >-
+    One nest-swap upgrade of a session onto another Agent Config whose sandbox
+    template differs from the running session. Same-template targets are
+    rejected. On SUCCEEDED the session's config moves to to_config_id. Internal
+    fields (team_id, nest-swap id) are never serialized.
+  properties:
+    upgrade_id:
+      type: string
+      description: Public upgrade id (UUIDv7).
+      example: 019a1b2c-3d4e-7f80-9abc-def012345678
+    session_id:
+      type: string
+      example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+    from_config_id:
+      type: string
+      example: 019fb39c-14d9-7080-933e-b9b90e25acda
+    to_config_id:
+      type: string
+      example: 019fb39d-25ea-7191-a44f-c0ca1f36bdbe
+    from_template:
+      type: string
+      example: claude-code
+    to_template:
+      type: string
+      example: claude-code-v2
+    state:
+      $ref: '#/session_upgrade_state'
+    error_message:
+      type: string
+      example: target WORKLOAD_CMD differs
+    created_at:
+      type: string
+      format: date-time
+      example: '2026-08-12T21:04:05.123Z'
+    started_at:
+      type: string
+      format: date-time
+      example: '2026-08-12T21:04:06.123Z'
+    finished_at:
+      type: string
+      format: date-time
+      example: '2026-08-12T21:05:05.123Z'
+start_session_upgrade_request:
+  type: object
+  required:
+    - to_config_id
+  properties:
+    to_config_id:
+      type: string
+      description: Target Agent Config id.
+      example: 019fb39d-25ea-7191-a44f-c0ca1f36bdbe
+session_upgrade_response:
+  type: object
+  properties:
+    upgrade:
+      $ref: '#/session_upgrade'
 rollback_to_checkpoint_response:
   type: object
   description: 'The session after in-place rollback: same session_id, sandbox_id swapped to the restored VM.'
@@ -2175,6 +2247,31 @@ patch_session_request:
       description: >-
         Whether this session resumes automatically after it is paused for low balance and your
         team's prepaid balance is topped up. Applies to this session only. Can't be combined with
+        `manifest_yaml`.
+      example: false
+    name:
+      type: string
+      minLength: 1
+      maxLength: 64
+      description: >-
+        A new name for the session. Use 1 to 64 letters, digits, `-`, `.`, and `_`, starting and
+        ending with a letter or a digit, and not in the form of a UUID (`400` otherwise). The name
+        must be unique among your team's live sessions (`409` otherwise), and it can't be emptied.
+        You can rename a session in any state except destroyed, failed, or being destroyed. The new
+        name takes effect at once, so `GET /v2/harness-runtime/sessions?name=` finds the session
+        under the new name only. The agent config the session was created from keeps its own name.
+        Renaming must be enabled for your team (`403` otherwise). Can't be combined with
+        `manifest_yaml`.
+      example: my-refactor-session
+    keep_warm:
+      type: boolean
+      description: >-
+        Whether the session is exempt from idle auto-pause, replacing the value set when the session
+        was created. Setting it to `true` doesn't resume a paused session and doesn't stop a pause
+        that is already running; setting it to `false` starts a full idle timeout from the time of
+        the request, and a running agent turn still defers the pause. Returns `409` when the session
+        has `idle_timeout_seconds` set. A fork of the session inherits the current value. Changing
+        `keep_warm` must be enabled for your team (`403` otherwise). Can't be combined with
         `manifest_yaml`.
       example: false
     manifest_yaml:

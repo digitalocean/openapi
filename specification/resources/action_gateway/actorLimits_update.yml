@@ -1,9 +1,10 @@
 operationId: actorLimits_update
 summary: Set an Actor's Limits
 description: >-
-  Sets per-minute limits for the listed categories and leaves the others unchanged. A limit may not exceed
-  your team's current limit for the category (400 otherwise), and 0 blocks every call in the category.
-  The actor does not need to exist yet.
+  Sets per-minute limit overrides for the listed categories and leaves other categories unchanged.
+  Each limit must not exceed your team's current limit (400 otherwise), and 0 blocks every call in
+  that category. Returns 404 if the actor has no visible sessions, connections, or existing limit
+  overrides.
 tags:
 - Action Gateway
 parameters:

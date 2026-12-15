@@ -28,7 +28,7 @@ properties:
     type: string
     readOnly: true
     description: The size of the sandbox, as a size slug.
-    example: s-1vcpu-2gb
+    example: mars-2vcpu-4gb
 
   created_at:
     type: string
@@ -36,3 +36,61 @@ properties:
     readOnly: true
     description: The time the sandbox was created, in ISO 8601 format.
     example: "2026-11-20T12:00:00Z"
+
+  workspace_id:
+    type: string
+    readOnly: true
+    description: The persistent workspace attached to the sandbox, if any.
+    example: 44444444-5555-4666-8777-888888888888
+
+  restored_from_snapshot_id:
+    type: string
+    readOnly: true
+    description: The snapshot the sandbox was started from, if any.
+    example: 0192d8f5-3c1e-7b4a-9d2e-5a6f7c8b9e10
+
+  ingress_ports:
+    type: array
+    readOnly: true
+    description: >-
+      Guest ports the sandbox may publish as preview URLs (see
+      `GET /v2/sandboxes/{sandbox_id}/ingress`). Fixed at create. Empty when the
+      sandbox publishes none (for example `openhands`) or when it was created
+      before ports were recorded. Defaults when create named none: 8642, 8080,
+      9090, 8000, 9000.
+    items:
+      type: integer
+      format: int64
+    example:
+      - 8080
+      - 8642
+
+  max_timeout_seconds:
+    type: integer
+    format: int32
+    readOnly: true
+    description: >-
+      How long the sandbox may live, in seconds, before it is automatically
+      deleted, if configured at creation. Pausing and resuming do not change
+      it.
+    example: 3600
+
+  expires_at:
+    type: string
+    format: date-time
+    readOnly: true
+    description: >-
+      When the sandbox will be automatically deleted, running or paused. Set
+      while state is `SANDBOX_STATE_RUNNING` or `SANDBOX_STATE_PAUSED` and
+      `max_timeout_seconds` is configured. Pausing, resuming and rolling back
+      do not move it; only `PATCH /v2/sandboxes/{sandbox_id}` does.
+    example: "2026-11-20T13:00:00Z"
+
+  agent:
+    allOf:
+      - $ref: 'sandbox_agent.yml'
+    description: >-
+      The managed coding agent running in the sandbox, if it was created with
+      one. Omitted for bare sandboxes. Sensitive fields (`secrets`,
+      `runtime_config`) are never returned.
+    readOnly: true

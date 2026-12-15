@@ -1,7 +1,7 @@
 lang: cURL
 source: |-
   curl -X POST \
-    -H "Content-Type: application/octet-stream" \
+    -H "Content-Type: application/json" \
     -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
-    --data-binary @hello.txt \
-    "https://api.digitalocean.com/v2/sandboxes/01a0ef1a-d873-793d-ae6a-5dd6239be62a/files/upload?path=/workspace/hello.txt"
+    -d '{"path":"/workspace/data/big.bin","size_bytes":33554432}' \
+    "https://api.digitalocean.com/v2/sandboxes/01a0ef1a-d873-793d-ae6a-5dd6239be62a/files/upload"

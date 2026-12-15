@@ -1,0 +1,36 @@
+description: >-
+  At least one fork started. The response is a JSON object with a `forks`
+  array: one entry per requested fork, in order. Check each entry for an
+  `error`.
+
+headers:
+  ratelimit-limit:
+    $ref: '../../../shared/headers.yml#/ratelimit-limit'
+  ratelimit-remaining:
+    $ref: '../../../shared/headers.yml#/ratelimit-remaining'
+  ratelimit-reset:
+    $ref: '../../../shared/headers.yml#/ratelimit-reset'
+
+content:
+  application/json:
+    schema:
+      type: object
+      properties:
+        forks:
+          type: array
+          description: One entry per requested fork, in order. Each entry is a sandbox or an error.
+          items:
+            $ref: '../models/sandbox_fork_result.yml'
+    examples:
+      Two Forks, One Started:
+        value:
+          forks:
+            - sandbox:
+                sandbox_id: 02b1f02b-e984-7a4e-bf7b-6ee7340cf73b
+                state: SANDBOX_STATE_RUNNING
+                size_slug: s-1vcpu-2gb
+                created_at: "2026-11-20T12:00:00Z"
+                snapshot_id: 33333333-4444-4555-8666-777777777777
+            - error:
+                id: too_many_requests
+                message: The team is at its sandbox limit.

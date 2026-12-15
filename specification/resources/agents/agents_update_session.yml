@@ -6,11 +6,32 @@ description: |-
 
   Each request makes one of two kinds of update, and the two can't be combined:
 
-  - **Session preferences**: set `resume_on_topoff`. Applied immediately; returns `200`.
+  - **Session preferences**: set `name`, `keep_warm`, or `resume_on_topoff`, in any combination.
+    Applied immediately; returns `200`.
   - **Session settings**: set `manifest_yaml` to a partial manifest that holds only the sections
     to change. Applied in the background; returns `202`.
 
   An empty body (`{}`) returns `400`.
+
+  ### Renaming a session
+
+  `name` renames the session. The name must be unique among your team's live sessions, and the
+  rename takes effect at once: `GET /v2/harness-runtime/sessions?name=` finds the session under
+  the new name only, and the old name is free for another session. Everything else keeps the name
+  the session was created with: the agent config, the billing records of the session, and the
+  `X-Session-Name` header the sandbox sends on outbound requests.
+
+  ### Keeping a session warm
+
+  `keep_warm` turns the session's exemption from idle auto-pause on or off, whatever the manifest
+  or the agent set when the session was created. Setting it to `false` starts a full idle timeout
+  from the time of the request, so the session pauses after that much inactivity. Setting it to
+  `true` stops the next auto-pause, but it doesn't resume a session that is already paused (use
+  `POST /v2/harness-runtime/sessions/{session_id}/resume`) and doesn't stop a pause that is
+  already running. A session with `idle_timeout_seconds` set can't be made warm (`409`), the same
+  as at creation. A fork of the session inherits the current value.
+
+  Renaming a session and changing `keep_warm` must be enabled for your team (`403` otherwise).
 
   ### Updatable session settings
 
@@ -273,12 +294,14 @@ requestBody:
     application/json:
       schema:
         $ref: models/definitions.yml#/patch_session_request
-  description: Set either `resume_on_topoff` or `manifest_yaml`, not both.
+  description: >-
+    Set the session preferences (`name`, `keep_warm`, `resume_on_topoff`) or `manifest_yaml`, not
+    both.
 responses:
   '200':
     description: >-
-      The session was updated (`resume_on_topoff`), or the requested session settings match the
-      current ones and nothing was applied (`outcome` is `UNCHANGED`).
+      The session was updated (`name`, `keep_warm`, or `resume_on_topoff`), or the requested
+      session settings match the current ones and nothing was applied (`outcome` is `UNCHANGED`).
     headers: &id001
       ratelimit-limit:
         $ref: ../../shared/headers.yml#/ratelimit-limit
@@ -304,8 +327,10 @@ responses:
   '400':
     description: >-
       The request is invalid. For example: the body is empty or not valid JSON, `manifest_yaml` is
-      not valid YAML, a field or manifest section is not recognized, a value is invalid, or both
-      `resume_on_topoff` and `manifest_yaml` are set. A top-level `model` section (set the model in
+      not valid YAML, a field or manifest section is not recognized, a value is invalid, or both a
+      session preference (`name`, `keep_warm`, `resume_on_topoff`) and `manifest_yaml` are set. An
+      empty `name`, a `name` with characters that aren't allowed, and a `name` in the form of a
+      UUID also return `400`. A top-level `model` section (set the model in
       `env` instead), `permissions: null`, and `skills: null` also return `400`, as do a malformed
       model name and a `skills` list that isn't valid (for example, a duplicate or badly formed
       skill name, a missing `description` or `instructions`, more than 32 skills, or more than
@@ -324,7 +349,9 @@ responses:
   '403':
     description: >-
       You don't have access to this session, or session settings updates are not enabled for your
-      team (`manifest_yaml` only). A URL-bound secret or `egress` change also returns `403` when
+      team (`manifest_yaml`, `name`, and `keep_warm`; `resume_on_topoff` is always allowed). A
+      request with `name` or `keep_warm` from a team that isn't enabled returns `403` whether or
+      not the session exists. A URL-bound secret or `egress` change also returns `403` when
       URL-bound secret and egress updates are not enabled for your team, a manifest with a
       `permissions` section returns `403` when permission updates are not enabled for your team,
       a manifest with a `skills` section returns `403` when skills updates are not enabled for
@@ -341,7 +368,10 @@ responses:
     description: >-
       The session can't be updated right now. For example, it is still provisioning, already
       updating, running an agent turn, waiting on an approval, paused for zero balance, or
-      destroyed, or its agent runtime doesn't support the change (including an `egress` change on a
+      destroyed. A `name` that another live session of your team already has returns `409`, as
+      does `keep_warm` set to `true` on a session that has `idle_timeout_seconds`. A session
+      settings update also returns `409` when its agent runtime doesn't support the change
+      (including an `egress` change on a
       session that doesn't support egress updates, and a custom MCP server change on a session
       whose `mutability.custom_tools` is `false`). After a rollback or fork, a URL-bound secret
       that was moved off its agent config's URL also returns `409` until you send its value again.
@@ -407,6 +437,7 @@ responses:
     $ref: ../../shared/responses/unexpected_error.yml
 x-codeSamples:
 - $ref: examples/curl/agents_update_session.yml
+- $ref: examples/curl/agents_update_session_preferences.yml
 - $ref: examples/curl/agents_update_session_permissions.yml
 - $ref: examples/curl/agents_update_session_skills.yml
 security:

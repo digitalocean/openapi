@@ -1,9 +1,13 @@
 type: object
 required:
-  - urn
+  - id
 properties:
+  id:
+    type: string
+    description: "A unique identifier for a sink."
+    example: "f945d774-86e8-4dc8-8f60-cfc76dd3d098"
   destination:
-    $ref: '../models/destination.yml'
+    $ref: '../models/destination_omit_credentials.yml'
   resources:
     type: array
     description: "List of resources identified by their URNs."

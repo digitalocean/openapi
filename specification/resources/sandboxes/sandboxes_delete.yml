@@ -3,7 +3,7 @@ operationId: sandboxes_delete
 summary: Delete a Sandbox
 
 description: |
-  Delete a sandbox.
+  Delete a sandbox. A successful request returns `204 No Content`.
 
 tags:
   - Sandboxes
@@ -12,8 +12,8 @@ parameters:
   - $ref: 'parameters.yml#/sandbox_id'
 
 responses:
-  '200':
-    $ref: 'responses/deleted.yml'
+  '204':
+    $ref: '../../shared/responses/no_content.yml'
 
   '401':
     $ref: '../../shared/responses/unauthorized.yml'

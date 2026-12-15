@@ -1,0 +1,50 @@
+type: object
+
+description: >-
+  One Spaces/S3 FUSE mount attached during create. The key pair is stored
+  outside the sandbox and used to sign the mount's requests; it never enters
+  the sandbox. Deleting the sandbox removes the stored pair. Bucket names with
+  a dot are not supported, and mounts of the same bucket must use the same key
+  pair. Paths must be plain absolute paths below `/workspace`. Cannot be
+  combined with `restore_from_snapshot_id`.
+
+properties:
+  path:
+    type: string
+    description: >-
+      Absolute guest path the mount appears at (for example `/workspace/data`).
+      Must be a plain path below `/workspace`; cannot be `/workspace` itself.
+    example: /workspace/data
+
+  bucket:
+    type: string
+    description: Object-storage bucket name only (not a path or prefix).
+    example: my-bucket
+
+  endpoint:
+    type: string
+    description: >-
+      Storage endpoint as an `https://` URL, for example
+      `https://nyc3.digitaloceanspaces.com`. May name the bucket in the host or
+      first path segment; that form is normalized before mount.
+    example: https://nyc3.digitaloceanspaces.com
+
+  access_key:
+    type: string
+    description: Access key for the bucket. Sensitive; never echoed on get.
+    example: DO00EXAMPLEKEY
+
+  secret_key:
+    type: string
+    description: Secret key for the bucket. Sensitive; never echoed on get.
+    example: example-secret-key
+
+  prefix:
+    type: string
+    description: Optional folder inside the bucket (for example `data/2026`).
+    example: data/2026
+
+  read_only:
+    type: boolean
+    description: When true, the mount is read-only.
+    example: true

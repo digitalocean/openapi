@@ -1,0 +1,50 @@
+description: >-
+  The state of the upload.
+
+headers:
+  ratelimit-limit:
+    $ref: '../../../shared/headers.yml#/ratelimit-limit'
+  ratelimit-remaining:
+    $ref: '../../../shared/headers.yml#/ratelimit-remaining'
+  ratelimit-reset:
+    $ref: '../../../shared/headers.yml#/ratelimit-reset'
+
+content:
+  application/json:
+    schema:
+      type: object
+      properties:
+        transfer_id:
+          type: string
+          description: The ID of the upload.
+          example: 44444444-5555-4666-8777-888888888888
+
+        status:
+          type: string
+          description: '`pending`, `in_progress`, `completed`, `failed` or `aborted`.'
+          example: completed
+
+        bytes_written:
+          type: string
+          format: int64
+          description: >-
+            The size of the file in bytes, once known. Encoded as a string per
+            protobuf JSON.
+          example: "33554432"
+
+        sha256:
+          type: string
+          description: The lowercase hex SHA-256 of the file, once known.
+          example: 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
+
+        error_message:
+          type: string
+          description: Why a failed or canceled upload ended.
+          example: ""
+    examples:
+      Completed Upload:
+        value:
+          transfer_id: 44444444-5555-4666-8777-888888888888
+          status: completed
+          bytes_written: "33554432"
+          sha256: 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08

@@ -3,8 +3,8 @@ operationId: microvms_update
 summary: Update a MicroVM
 
 description: |
-  To change a MicroVM's name or tags, send a PATCH request to
-  `/v2/microvms/{microvm_id}`.
+  To change a MicroVM's name, tags, or auto-pause idle timeout, send a PATCH
+  request to `/v2/microvms/{microvm_id}`.
 
   The MicroVM must be running or paused. Omitted fields keep their current
   value. Every other field is fixed at create; sending one (for example
@@ -13,6 +13,9 @@ description: |
 
   `tags` replaces the whole tag set: tags not in the list are removed, and an
   empty list removes every tag.
+
+  `auto_pause` must include `idle_timeout`. A new idle timeout takes effect
+  within about a minute.
 
 tags:
   - MicroVMs

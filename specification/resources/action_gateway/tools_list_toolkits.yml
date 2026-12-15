@@ -1,10 +1,12 @@
 operationId: tools_list_toolkits
 summary: List Toolkits
 description: >-
-  Returns the providers (toolkits) whose tools your team can use: catalog providers with at least one
-  released tool, plus your team's registered MCP servers.
+  Returns active catalog providers with at least one released tool plus your team's registered MCP
+  servers. Sorted by display name by default, or use `sort=featured`.
 tags:
 - Action Gateway
+parameters:
+- $ref: parameters.yml#/catalog_sort
 responses:
   '200':
     description: The request was successful.

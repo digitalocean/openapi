@@ -1,0 +1,115 @@
+operationId: sandboxes_post_fork
+
+summary: Fork a Sandbox
+
+description: |
+  Start `count` new sandboxes from the current state of a ready or paused
+  sandbox. Each fork starts from a snapshot, named by `snapshot_id` on every
+  fork. The snapshot is yours: it counts against your snapshot quota until you
+  delete it like any snapshot, and deleting it does not affect the forks. A
+  fork request that starts no sandbox leaves no snapshot.
+
+  Without an `Idempotency-Key`, a retry creates new forks. With one, a retry
+  within 24 hours with the same key and body returns the forks the first
+  request started, with the same `201`; a fork deleted since then is an
+  `error` entry in its position. If every fork was deleted, the retry forks
+  again. `count` is 1 to 4.
+  The response is `201` when at least one fork started; a fork that failed to
+  start is an `error` entry in its position in `forks`.
+
+  The source sandbox must be ready or paused, must not be locked, must not
+  have a workspace, and must have a network that can be copied to the forks. A sandbox that was not created through this API is
+  reported as not found.
+
+tags:
+  - Sandboxes
+
+parameters:
+  - $ref: 'parameters.yml#/sandbox_id'
+  - $ref: 'parameters.yml#/idempotency_key'
+
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        $ref: 'models/sandbox_fork.yml'
+      examples:
+        Fork Twice:
+          value:
+            count: 2
+
+responses:
+  '201':
+    $ref: 'responses/sandbox_forked.yml'
+
+  '400':
+    description: The request is invalid, for example `count` is missing or outside 1 to 4.
+    headers:
+      ratelimit-limit:
+        $ref: '../../shared/headers.yml#/ratelimit-limit'
+      ratelimit-remaining:
+        $ref: '../../shared/headers.yml#/ratelimit-remaining'
+      ratelimit-reset:
+        $ref: '../../shared/headers.yml#/ratelimit-reset'
+    content:
+      application/json:
+        schema:
+          $ref: 'models/error.yml'
+        example:
+          id: bad_request
+          message: count must be between 1 and 4.
+          request_id: 4851a473-1621-42ea-b2f9-5071c0ea8414
+
+  '401':
+    $ref: '../../shared/responses/unauthorized.yml'
+
+  '403':
+    $ref: 'responses/errors.yml#/forbidden'
+
+  '404':
+    $ref: 'responses/errors.yml#/not_found'
+
+  '409':
+    description: >-
+      The sandbox cannot be forked in its current state: it is not ready or
+      paused, is locked, has a workspace, or its network cannot be copied to
+      the forks. Or (`idempotency_in_progress`) the first request with this
+      `Idempotency-Key` is still running: retry in a moment with the same key
+      and body.
+    headers:
+      ratelimit-limit:
+        $ref: '../../shared/headers.yml#/ratelimit-limit'
+      ratelimit-remaining:
+        $ref: '../../shared/headers.yml#/ratelimit-remaining'
+      ratelimit-reset:
+        $ref: '../../shared/headers.yml#/ratelimit-reset'
+    content:
+      application/json:
+        schema:
+          $ref: 'models/error.yml'
+        example:
+          id: conflict
+          message: The sandbox cannot be forked in its current state.
+          request_id: 4851a473-1621-42ea-b2f9-5071c0ea8414
+
+  '422':
+    $ref: 'responses/errors.yml#/idempotency_key_reused'
+
+  '429':
+    $ref: 'responses/errors.yml#/too_many_requests_team_limit'
+
+  '500':
+    $ref: '../../shared/responses/server_error.yml'
+
+  default:
+    $ref: '../../shared/responses/unexpected_error.yml'
+
+x-codeSamples:
+  - $ref: 'examples/curl/sandboxes_fork.yml'
+
+security:
+  - bearer_auth:
+      - 'sandbox:read'
+      - 'sandbox:update'
+      - 'sandbox:create'

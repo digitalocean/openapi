@@ -15,15 +15,16 @@ properties:
   size_slug:
     type: string
     description: The size of the sandbox, as a size slug. It must be an enabled size.
-    example: s-1vcpu-2gb
+    example: mars-2vcpu-4gb
 
   allow_internet_access:
     type: boolean
     description: >-
-      Let the sandbox reach the internet. When unset or true, egress is
-      unrestricted. When false, the sandbox can reach only the platform
-      file-transfer host. Allow-lists of hosts and IPs are not part of this
-      contract yet.
+      Let the sandbox reach the internet. When unset or true and `network` is
+      omitted, egress is unrestricted. When false and `network` is omitted, the
+      sandbox can reach only the platform file-transfer host. It cannot be false
+      when `network.allow_hosts`, `network.allow_ips`, or `network.vpc_uuid` is
+      set.
     example: true
 
   env_vars:
@@ -33,3 +34,85 @@ properties:
     description: Environment variables for the sandbox. The values are secrets.
     example:
       MY_KEY: my-value
+
+  restore_from_snapshot_id:
+    type: string
+    description: >-
+      Start the sandbox from a `COMPLETE` snapshot of your team (see the
+      sandbox snapshot endpoints). The sandbox resumes the captured memory and
+      boot disk. `template` and `size_slug` must match the snapshot's source
+      sandbox. `env_vars` must be empty: the snapshot keeps its environment.
+      Cannot be combined with `agent`, `workspace_id`, or `mounts`. A snapshot
+      of a sandbox created with an agent cannot be restored
+      (`FAILED_PRECONDITION`); those snapshots are for rollback only.
+    example: 0192d8f5-3c1e-7b4a-9d2e-5a6f7c8b9e10
+
+  network:
+    $ref: 'sandbox_network.yml'
+
+  workspace_id:
+    type: string
+    description: >-
+      The ID of a persistent workspace to attach to the sandbox. The workspace
+      must be `WORKSPACE_STATE_AVAILABLE`. Create one with
+      `POST /v2/sandboxes/workspaces`.
+    example: 44444444-5555-4666-8777-888888888888
+
+  ingress_ports:
+    type: array
+    description: >-
+      Optional. Guest ports the sandbox may publish as preview URLs (see
+      `GET /v2/sandboxes/{sandbox_id}/ingress`). Empty or omitted takes the
+      default preview ports (8642, 8080, 9090, 8000, 9000); a non-empty list
+      replaces them. At most 5, each 1024–65535, no duplicates. Ports the
+      platform uses inside the sandbox (4317, 4318, 8443, 9100, 9101, 9119,
+      18000, 49983, 50051) are refused. Fixed for the life of the sandbox.
+      The `openhands` template publishes none.
+    maxItems: 5
+    items:
+      type: integer
+      format: int64
+      minimum: 1024
+      maximum: 65535
+    example:
+      - 8080
+      - 3000
+
+  mounts:
+    type: array
+    description: >-
+      Optional Spaces/S3 FUSE mounts attached after the sandbox boots and
+      before create returns. Cap 8. Cannot be combined with
+      `restore_from_snapshot_id` or `agent`. When network/deny-all egress is
+      set, mount endpoint hosts are unioned into the allowlist.
+    maxItems: 8
+    items:
+      $ref: 'sandbox_mount.yml'
+
+  agent:
+    allOf:
+      - $ref: 'sandbox_agent.yml'
+    description: >-
+      Create the sandbox with a managed coding agent already running in it.
+      The template must be one that carries the agent (for example
+      `coding-claude-code` for harness `claude-code`). `env_vars` are given to
+      the agent as secrets. May be combined with `workspace_id`. Cannot be
+      combined with `restore_from_snapshot_id` or `mounts`. Omit it for a
+      sandbox without an agent.
+
+  max_timeout_seconds:
+    type: integer
+    format: int32
+    minimum: 60
+    maximum: 86400
+    description: >-
+      Optional lifetime of the sandbox in seconds (between 60 and 86400, for
+      example 3600), counted from when it becomes ready. When reached, the
+      sandbox is automatically deleted, whether it is running or paused.
+      Traffic, pausing, resuming and rolling back do not extend it;
+      `PATCH /v2/sandboxes/{sandbox_id}` with a new `max_timeout_seconds` does,
+      on a running or paused sandbox. A forked sandbox gets its own
+      `max_timeout_seconds` lifetime, counted from when it becomes ready. When
+      omitted, no max-timeout applies.
+    example: 3600
+
