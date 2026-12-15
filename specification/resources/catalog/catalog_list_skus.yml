@@ -24,19 +24,19 @@ responses:
     $ref: 'responses/skus.yml'
 
   '400':
-    $ref: '../../shared/responses/bad_request.yml'
+    $ref: 'responses/bad_request.yml'
 
   '429':
-    $ref: '../../shared/responses/too_many_requests.yml'
+    $ref: 'responses/too_many_requests.yml'
 
   '500':
-    $ref: '../../shared/responses/server_error.yml'
+    $ref: 'responses/server_error.yml'
 
   '503':
     $ref: 'responses/catalog_unavailable.yml'
 
   default:
-    $ref: '../../shared/responses/unexpected_error.yml'
+    $ref: 'responses/unexpected_error.yml'
 
 x-codeSamples:
   - $ref: 'examples/curl/catalog_list_skus.yml'

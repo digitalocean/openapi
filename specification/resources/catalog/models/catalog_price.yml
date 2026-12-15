@@ -10,7 +10,9 @@ properties:
 
   unit:
     type: string
-    description: What `rate` is charged per, such as `ITEM_PER_HOUR` or `GIB`.
+    description: >-
+      What `rate` is charged per, such as `ITEM_PER_HOUR` or `GIB`. Every unit is
+      listed in the Product Catalog overview.
     example: ITEM_PER_SECOND
 
   rate:

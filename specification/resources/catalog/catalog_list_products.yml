@@ -6,7 +6,8 @@ description: |
   To get the current prices for one SKU, send a GET request to
   `/v2/catalog/products?sku=$SKU`.
 
-  Only prices in effect now are returned.
+  The response is a list holding at most one product, because exactly one SKU is
+  looked up. Only prices in effect now are returned.
 
 tags:
   - Product Catalog [Public Preview]
@@ -19,19 +20,19 @@ responses:
     $ref: 'responses/products.yml'
 
   '400':
-    $ref: '../../shared/responses/bad_request.yml'
+    $ref: 'responses/bad_request.yml'
 
   '429':
-    $ref: '../../shared/responses/too_many_requests.yml'
+    $ref: 'responses/too_many_requests.yml'
 
   '500':
-    $ref: '../../shared/responses/server_error.yml'
+    $ref: 'responses/server_error.yml'
 
   '503':
     $ref: 'responses/catalog_unavailable.yml'
 
   default:
-    $ref: '../../shared/responses/unexpected_error.yml'
+    $ref: 'responses/unexpected_error.yml'
 
 x-codeSamples:
   - $ref: 'examples/curl/catalog_list_products.yml'

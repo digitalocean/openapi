@@ -7,11 +7,12 @@ functions:
 
 rules:
   # Edge does not rate limit the Action Gateway data plane (actions.do-ai.run), so it sends no ratelimit-x headers.
+  # The product catalog sends no ratelimit-x headers either.
   ratelimit-headers:
     description: Response must include ratelimit-x headers
     message: '{{description}}; missing {{property}}'
     severity: error
-    given: "$.paths[?(!@property.match(/^\\/(tools|code|approvals)(\\/|$)/))]..responses.*"
+    given: "$.paths[?(!@property.match(/^\\/((tools|code|approvals)(\\/|$)|v2\\/catalog\\/)/))]..responses.*"
     then:
       - field: headers.ratelimit-limit
         function: truthy
