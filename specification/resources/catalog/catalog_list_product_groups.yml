@@ -10,7 +10,7 @@ description: |
   `searchable_attributes` to see which filters that search accepts.
 
 tags:
-  - Product Catalog
+  - Product Catalog [Public Preview]
 
 responses:
   '200':
@@ -30,5 +30,6 @@ responses:
 
 x-codeSamples:
   - $ref: 'examples/curl/catalog_list_product_groups.yml'
+  - $ref: 'examples/python/catalog_list_product_groups.yml'
 
 security: []

@@ -10,7 +10,7 @@ description: |
   least one group.
 
 tags:
-  - Product Catalog
+  - Product Catalog [Public Preview]
 
 parameters:
   - $ref: 'parameters.yml#/filter'
@@ -40,5 +40,6 @@ responses:
 
 x-codeSamples:
   - $ref: 'examples/curl/catalog_list_skus.yml'
+  - $ref: 'examples/python/catalog_list_skus.yml'
 
 security: []

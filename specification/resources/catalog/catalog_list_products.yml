@@ -9,7 +9,7 @@ description: |
   Only prices in effect now are returned.
 
 tags:
-  - Product Catalog
+  - Product Catalog [Public Preview]
 
 parameters:
   - $ref: 'parameters.yml#/sku'
@@ -35,5 +35,6 @@ responses:
 
 x-codeSamples:
   - $ref: 'examples/curl/catalog_list_products.yml'
+  - $ref: 'examples/python/catalog_list_products.yml'
 
 security: []

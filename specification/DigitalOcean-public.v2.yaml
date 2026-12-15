@@ -586,7 +586,7 @@ tags:
       network connections directly between DigitalOcean VPC networks and other
       public cloud providers or on-premises datacenters.
 
-  - name: Product Catalog
+  - name: Product Catalog [Public Preview]
     description: |-
       The product catalog endpoints list what DigitalOcean sells and what it costs.
 
@@ -919,7 +919,7 @@ x-tagGroups:
       - NFS Actions
       - Organizations
       - Partner Network Connect
-      - Product Catalog
+      - Product Catalog [Public Preview]
       - Project Resources
       - Projects
       - Regions
