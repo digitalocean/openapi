@@ -1,0 +1,70 @@
+operationId: walletDeposits_create
+
+summary: Deposit Into a Wallet
+
+description: >-
+  To buy credit for a wallet, send a POST request to
+  `/v2/billing/my/wallets/$WALLET_TYPE/deposits` with the `amount`. The
+  account's default payment method is charged right away. The request fails
+  if the account has an outstanding balance or the payment is declined.
+
+  Send an `Idempotency-Key` header to make retries safe. Without it, every
+  request is a new purchase.
+
+tags:
+  - Billing
+
+parameters:
+  - $ref: 'parameters.yml#/wallet_type'
+  - $ref: 'parameters.yml#/idempotency_key'
+
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        type: object
+        properties:
+          amount:
+            type: string
+            description: >-
+              Amount to add to the wallet, in USD. Must match an available
+              credit pack, in $5 increments.
+            example: '50.00'
+        required:
+          - amount
+      example:
+        amount: '50.00'
+
+responses:
+  '200':
+    $ref: 'responses/wallet_deposit.yml'
+
+  '400':
+    $ref: '../../shared/responses/bad_request.yml'
+
+  '401':
+    $ref: '../../shared/responses/unauthorized.yml'
+
+  '404':
+    $ref: '../../shared/responses/not_found.yml'
+
+  '409':
+    $ref: '../../shared/responses/conflict.yml'
+
+  '429':
+    $ref: '../../shared/responses/too_many_requests.yml'
+
+  '500':
+    $ref: '../../shared/responses/server_error.yml'
+
+  default:
+    $ref: '../../shared/responses/unexpected_error.yml'
+
+x-codeSamples:
+  - $ref: 'examples/curl/walletDeposits_create.yml'
+  - $ref: 'examples/python/walletDeposits_create.yml'
+
+security:
+  - bearer_auth:
+    - 'billing:update'

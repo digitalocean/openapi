@@ -5,4 +5,4 @@ source: |-
 
   client = Client(token=os.environ.get("DIGITALOCEAN_TOKEN"))
 
-  prepayment_status = client.prepayment_status.get()
+  resp = client.wallet_deposits.list(wallet_type="agents_and_inference")

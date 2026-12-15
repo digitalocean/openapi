@@ -1,0 +1,55 @@
+operationId: spendAlerts_create
+
+summary: Create a Spend Alert
+
+description: >-
+  To create a spend alert, send a POST request to
+  `/v2/billing/my/spend_alerts`. A notification is sent each time spend
+  reaches one of the `milestones_percentages` of `threshold_amount`. An
+  account can have up to 50 spend alerts; creating more returns a 400.
+
+tags:
+  - Billing
+
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        $ref: 'models/spend_alert_request.yml'
+      example:
+        name: Monthly budget
+        threshold_amount: '250.00'
+        milestones_percentages:
+          - 50
+          - 90
+          - 100
+        scope:
+          type: account
+
+responses:
+  '200':
+    $ref: 'responses/spend_alert.yml'
+
+  '400':
+    $ref: '../../shared/responses/bad_request.yml'
+
+  '401':
+    $ref: '../../shared/responses/unauthorized.yml'
+
+  '429':
+    $ref: '../../shared/responses/too_many_requests.yml'
+
+  '500':
+    $ref: '../../shared/responses/server_error.yml'
+
+  default:
+    $ref: '../../shared/responses/unexpected_error.yml'
+
+x-codeSamples:
+  - $ref: 'examples/curl/spendAlerts_create.yml'
+  - $ref: 'examples/python/spendAlerts_create.yml'
+
+security:
+  - bearer_auth:
+    - 'billing:update'

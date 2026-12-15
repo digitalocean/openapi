@@ -1,0 +1,20 @@
+type: object
+
+description: Automatic reload settings for a wallet.
+
+properties:
+  enabled:
+    type: boolean
+    description: Whether automatic reload is turned on.
+    example: true
+  amount:
+    type: string
+    description: >-
+      Amount deposited when automatic reload triggers, in USD. Always matches
+      an available credit pack.
+    example: '50.00'
+  threshold:
+    type: string
+    description: >-
+      Wallet balance, in USD, at or below which automatic reload triggers.
+    example: '10.00'

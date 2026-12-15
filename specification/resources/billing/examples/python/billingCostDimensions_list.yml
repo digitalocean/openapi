@@ -5,4 +5,4 @@ source: |-
 
   client = Client(token=os.environ.get("DIGITALOCEAN_TOKEN"))
 
-  prepayment_config = client.prepayment_config.get()
+  resp = client.billing_cost_dimensions.list(type="projects", start_date="2026-11-01", end_date="2026-11-30")

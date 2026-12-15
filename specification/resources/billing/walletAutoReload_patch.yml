@@ -1,0 +1,72 @@
+operationId: walletAutoReload_patch
+
+summary: Update Wallet Automatic Reload Settings
+
+description: >-
+  To change a wallet's automatic reload settings, send a PATCH request to
+  `/v2/billing/my/wallets/$WALLET_TYPE/auto_reload`. Only the fields you send
+  are changed. `amount` must match an available credit pack, and turning
+  automatic reload on requires a chargeable payment method on the account.
+
+tags:
+  - Billing
+
+parameters:
+  - $ref: 'parameters.yml#/wallet_type'
+
+requestBody:
+  required: true
+  description: Send at least one field.
+  content:
+    application/json:
+      schema:
+        type: object
+        properties:
+          enabled:
+            type: boolean
+            description: Turns automatic reload on or off.
+            example: true
+          amount:
+            type: string
+            description: >-
+              Amount to deposit when automatic reload triggers, in USD. Must
+              match an available credit pack.
+            example: '50.00'
+          threshold:
+            type: string
+            description: >-
+              Wallet balance, in USD, at or below which automatic reload
+              triggers. Must be `0.00` or more.
+            example: '10.00'
+      example:
+        enabled: false
+
+responses:
+  '200':
+    $ref: 'responses/wallet_auto_reload.yml'
+
+  '400':
+    $ref: '../../shared/responses/bad_request.yml'
+
+  '401':
+    $ref: '../../shared/responses/unauthorized.yml'
+
+  '404':
+    $ref: '../../shared/responses/not_found.yml'
+
+  '429':
+    $ref: '../../shared/responses/too_many_requests.yml'
+
+  '500':
+    $ref: '../../shared/responses/server_error.yml'
+
+  default:
+    $ref: '../../shared/responses/unexpected_error.yml'
+
+x-codeSamples:
+  - $ref: 'examples/curl/walletAutoReload_patch.yml'
+  - $ref: 'examples/python/walletAutoReload_patch.yml'
+
+security:
+  - bearer_auth:
+    - 'billing:update'

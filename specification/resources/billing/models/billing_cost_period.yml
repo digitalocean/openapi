@@ -1,0 +1,67 @@
+type: object
+
+description: Costs for one period, broken down by the `group_by` dimension.
+
+properties:
+  period_start:
+    type: string
+    format: date
+    description: First day of the period.
+    example: '2026-11-01'
+  period_end:
+    type: string
+    format: date
+    description: Last day of the period.
+    example: '2026-11-30'
+  status:
+    type: string
+    description: >-
+      `final` once the period is invoiced. `estimated` while usage can still
+      change.
+    enum:
+      - final
+      - estimated
+    example: final
+  gross_total:
+    type: string
+    description: Total before discounts and credits, in USD.
+    example: '120.00'
+  net_total:
+    type: string
+    description: Total after discounts and credits, in USD.
+    example: '100.00'
+  items:
+    type: array
+    description: One item per `group_by` value with costs in the period.
+    items:
+      type: object
+      properties:
+        name:
+          type: string
+          description: >-
+            The `group_by` value. Costs with no value are grouped under
+            `Untagged` (tags), `No project` (projects), or `Other usage`
+            (models, token types, and model access keys).
+          example: Production
+        gross:
+          type: string
+          description: Cost before discounts and credits, in USD.
+          example: '80.00'
+        discount:
+          type: string
+          description: Discounts applied, in USD.
+          example: '-5.00'
+        credit:
+          type: string
+          description: Credits applied, in USD.
+          example: '-10.00'
+        net:
+          type: string
+          description: Cost after discounts and credits, in USD.
+          example: '65.00'
+        resource_count:
+          type: integer
+          description: >-
+            Number of resources in the group. Only present when `group_by` is
+            `tag` or `project`.
+          example: 12

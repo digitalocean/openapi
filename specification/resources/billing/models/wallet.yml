@@ -1,0 +1,29 @@
+type: object
+
+description: A product wallet that holds prepaid credit for specific products.
+
+properties:
+  type:
+    type: string
+    description: The wallet type.
+    enum:
+      - agents_and_inference
+    example: agents_and_inference
+  balance:
+    type: string
+    description: Spendable balance in the wallet, in USD.
+    example: '25.00'
+  blocked_products:
+    type: array
+    description: >-
+      Products currently blocked because the wallet ran out of credit. Empty
+      or omitted when nothing is blocked.
+    items:
+      type: string
+      enum:
+        - inference
+        - agents
+    example:
+      - inference
+  auto_reload:
+    $ref: 'wallet_auto_reload.yml'

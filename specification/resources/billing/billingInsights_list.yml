@@ -10,7 +10,6 @@ tags:
   - Billing
 
 parameters:
-  - $ref: 'parameters.yml#/account_urn'
   - $ref: 'parameters.yml#/start_date'
   - $ref: 'parameters.yml#/end_date'
   - $ref: '../../shared/parameters.yml#/per_page'

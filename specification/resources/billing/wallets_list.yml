@@ -1,0 +1,36 @@
+operationId: wallets_list
+
+summary: List Wallets
+
+description: >-
+  To list the account's prepaid balance, trial credit, and product wallets,
+  send a GET request to `/v2/billing/my/wallets`. Each wallet includes its
+  balance, any products blocked because the wallet ran out of credit, and its
+  automatic reload settings.
+
+tags:
+  - Billing
+
+responses:
+  '200':
+    $ref: 'responses/wallets.yml'
+
+  '401':
+    $ref: '../../shared/responses/unauthorized.yml'
+
+  '429':
+    $ref: '../../shared/responses/too_many_requests.yml'
+
+  '500':
+    $ref: '../../shared/responses/server_error.yml'
+
+  default:
+    $ref: '../../shared/responses/unexpected_error.yml'
+
+x-codeSamples:
+  - $ref: 'examples/curl/wallets_list.yml'
+  - $ref: 'examples/python/wallets_list.yml'
+
+security:
+  - bearer_auth:
+    - 'billing:read'

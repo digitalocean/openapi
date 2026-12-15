@@ -1,18 +1,20 @@
-operationId: prepaymentConfig_get
+operationId: spendAlerts_get
 
-summary: Get Customer Prepayment Configuration
+summary: Retrieve a Spend Alert
 
 description: >-
-  To retrieve the prepayment configuration and current prepayment status for a
-  customer's account, send a GET request to
-  `/v2/customers/my/prepayment_config`.
+  To retrieve a spend alert, send a GET request to
+  `/v2/billing/my/spend_alerts/$SPEND_ALERT_ID`.
 
 tags:
   - Billing
 
+parameters:
+  - $ref: 'parameters.yml#/spend_alert_id'
+
 responses:
   '200':
-    $ref: 'responses/prepayment_config.yml'
+    $ref: 'responses/spend_alert.yml'
 
   '401':
     $ref: '../../shared/responses/unauthorized.yml'
@@ -30,8 +32,8 @@ responses:
     $ref: '../../shared/responses/unexpected_error.yml'
 
 x-codeSamples:
-  - $ref: 'examples/curl/prepaymentConfig_get.yml'
-  - $ref: 'examples/python/prepaymentConfig_get.yml'
+  - $ref: 'examples/curl/spendAlerts_get.yml'
+  - $ref: 'examples/python/spendAlerts_get.yml'
 
 security:
   - bearer_auth:

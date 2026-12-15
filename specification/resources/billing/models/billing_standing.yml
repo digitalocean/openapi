@@ -1,0 +1,30 @@
+type: object
+
+properties:
+  status:
+    type: string
+    description: The account's billing standing.
+    enum:
+      - good_standing
+      - past_due
+      - restricted
+      - suspended
+    example: past_due
+  message:
+    type: string
+    description: >-
+      What the customer needs to do to return to good standing. Omitted when
+      the account is in good standing.
+    example: >-
+      Your account has a past due balance. Please submit a payment of $5.00
+      before Monday, Dec 7 to prevent account restrictions.
+  min_payment_required:
+    type: string
+    description: >-
+      Minimum payment, in USD, needed to return to good standing. `0.00` when
+      no payment is needed.
+    example: '5.00'
+  has_payment_method:
+    type: boolean
+    description: Whether the account has a payment method on file.
+    example: true
