@@ -598,7 +598,10 @@ tags:
          filtering by attributes such as vCPU count or monthly price.
       3. [Get a SKU's full pricing](#operation/catalog_list_products).
 
-      Prices exclude taxes.
+      Prices exclude taxes. These endpoints are in
+      [public preview](https://docs.digitalocean.com/platform/product-lifecycle/)
+      and subject to the
+      [Terms of Service](https://www.digitalocean.com/legal/terms-of-service-agreement/).
 
   - name: Project Resources
     description: |-
