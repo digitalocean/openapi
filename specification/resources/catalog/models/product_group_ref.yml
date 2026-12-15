@@ -1,0 +1,18 @@
+type: object
+
+description: Identifies a product group.
+
+properties:
+  id:
+    type: string
+    description: The group's identifier.
+    example: droplet-dedicated-amd
+
+  name:
+    type: string
+    description: Name of the group.
+    example: Dedicated AMD
+
+required:
+  - id
+  - name

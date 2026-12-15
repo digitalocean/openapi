@@ -1,0 +1,52 @@
+type: object
+
+description: A product as it is sold today.
+
+properties:
+  sku:
+    type: string
+    description: The product's billing identifier.
+    example: 1-DR-DROPL-00700
+
+  display_name:
+    type: string
+    description: Name of the product.
+    example: v5 General Purpose
+
+  category:
+    type: string
+    description: Type of product, such as `IAAS`, `PAAS` or `SAAS`.
+    example: IAAS
+
+  prices:
+    type: array
+    description: How the product is charged. A product can be charged in more than one way.
+    items:
+      $ref: 'price.yml'
+
+  allowances:
+    type: array
+    description: Free usage that comes with the product.
+    items:
+      $ref: 'allowance.yml'
+
+  attributes:
+    type: array
+    description: Properties of the product.
+    items:
+      $ref: 'attribute.yml'
+
+  product_group_id:
+    type: string
+    description: >-
+      The `id` of the product group this product belongs to. Left out when it has no
+      group.
+    example: droplet-dedicated-amd
+
+required:
+  - sku
+  - display_name
+  - category
+  - prices
+  - allowances
+  - attributes

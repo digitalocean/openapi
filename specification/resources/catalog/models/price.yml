@@ -1,0 +1,63 @@
+type: object
+
+description: One way a product is charged.
+
+properties:
+  unit:
+    type: string
+    description: What `rate` is charged per, such as `ITEM_PER_HOUR` or `GIB`.
+    example: ITEM_PER_SECOND
+
+  rate:
+    type: string
+    description: Price per `unit`.
+    example: '0.000322632915'
+
+  min_amount:
+    type: string
+    description: The least you are charged for this price in a month.
+    example: '0.01'
+
+  max_amount:
+    type: string
+    description: The most you are charged for this price in a month.
+    example: '864.14'
+
+  min_usage:
+    type: string
+    description: The least usage that is charged, in `unit`.
+    example: '60'
+
+  max_usage:
+    type: string
+    description: The most usage that is charged in a month, in `unit`.
+    example: '2678400'
+
+  currency:
+    type: string
+    description: Currency of the amounts.
+    example: USD
+
+  price_attributes:
+    type: array
+    description: Properties that tell apart the prices of a product that has more than one.
+    items:
+      $ref: 'attribute.yml'
+
+  scaled_rate:
+    type: string
+    description: >-
+      The rate charged now. Usually the same as `rate`.
+    example: '0.000322632915'
+
+  scaled_max_amount:
+    type: string
+    description: >-
+      The monthly maximum charged now. Usually the same as `max_amount`.
+    example: '864.14'
+
+required:
+  - unit
+  - rate
+  - currency
+  - price_attributes

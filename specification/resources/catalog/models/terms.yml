@@ -1,0 +1,5 @@
+type: string
+
+description: Legal notes that apply to every price returned.
+
+example: All prices are exclusive of applicable taxes. This API is currently in Public Preview.
