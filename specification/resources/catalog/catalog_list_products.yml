@@ -1,0 +1,40 @@
+operationId: catalog_list_products
+
+summary: List Products for a SKU
+
+description: |
+  To get the current prices for one SKU, send a GET request to
+  `/v2/catalog/products?sku=$SKU`.
+
+  Only prices in effect now are returned.
+
+tags:
+  - Product Catalog [Public Preview]
+
+parameters:
+  - $ref: 'parameters.yml#/sku'
+
+responses:
+  '200':
+    $ref: 'responses/products.yml'
+
+  '400':
+    $ref: '../../shared/responses/bad_request.yml'
+
+  '429':
+    $ref: '../../shared/responses/too_many_requests.yml'
+
+  '500':
+    $ref: '../../shared/responses/server_error.yml'
+
+  '503':
+    $ref: 'responses/catalog_unavailable.yml'
+
+  default:
+    $ref: '../../shared/responses/unexpected_error.yml'
+
+x-codeSamples:
+  - $ref: 'examples/curl/catalog_list_products.yml'
+  - $ref: 'examples/python/catalog_list_products.yml'
+
+security: []

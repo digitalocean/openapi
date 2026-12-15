@@ -81,11 +81,12 @@ rules:
       functionOptions:
         match: "^resources\/.*yml$"
 
+  # The product catalog (/v2/catalog) is unauthenticated, so it never returns 401.
   common-responses-unauthorized:
     description: Responses should contain common response - 401 (unauthorized)
     message: '{{description}}. Missing {{property}}'
     severity: error
-    given: $.paths..responses
+    given: "$.paths[?(!@property.match(/^\\/v2\\/catalog\\//))]..responses"
     then:
       field: '401'
       function: truthy

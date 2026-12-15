@@ -586,6 +586,23 @@ tags:
       network connections directly between DigitalOcean VPC networks and other
       public cloud providers or on-premises datacenters.
 
+  - name: Product Catalog [Public Preview]
+    description: |-
+      The product catalog endpoints list what DigitalOcean sells and what it costs.
+
+      Products are organized into product groups, such as Droplets. A product is
+      identified by its SKU, such as `1-DR-DROPL-00700`. To find prices:
+
+      1. [List the product groups](#operation/catalog_list_product_groups).
+      2. [Search a group's SKUs](#operation/catalog_list_group_skus), optionally
+         filtering by attributes such as vCPU count or monthly price.
+      3. [Get a SKU's full pricing](#operation/catalog_list_products).
+
+      Prices exclude taxes. These endpoints are in
+      [public preview](https://docs.digitalocean.com/platform/product-lifecycle/)
+      and subject to the
+      [Terms of Service](https://www.digitalocean.com/legal/terms-of-service-agreement/).
+
   - name: Project Resources
     description: |-
       Project Resources are resources that can be grouped into your projects.
@@ -905,6 +922,7 @@ x-tagGroups:
       - NFS Actions
       - Organizations
       - Partner Network Connect
+      - Product Catalog [Public Preview]
       - Project Resources
       - Projects
       - Regions
@@ -1652,6 +1670,22 @@ paths:
   /v2/billing/{account_urn}/insights/{start_date}/{end_date}:
     get:
       $ref: "resources/billing/billingInsights_list.yml"
+
+  /v2/catalog/products:
+    get:
+      $ref: "resources/catalog/catalog_list_products.yml"
+
+  /v2/catalog/product-groups:
+    get:
+      $ref: "resources/catalog/catalog_list_product_groups.yml"
+
+  /v2/catalog/product-groups/{group_id}/skus:
+    get:
+      $ref: "resources/catalog/catalog_list_group_skus.yml"
+
+  /v2/catalog/skus:
+    get:
+      $ref: "resources/catalog/catalog_list_skus.yml"
 
   /v2/databases/options:
     get:
