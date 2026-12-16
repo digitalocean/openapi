@@ -57,7 +57,12 @@ properties:
         default_gateway:
           type: boolean
           example: true
-          description: The classification of the NAT gateway as the default egress route for the VPC traffic.
+          default: false
+          description: >-
+            Whether to make the VPC NAT gateway the default gateway for the VPC.
+            When `true`, the VPC's default route (`0.0.0.0/0`) is set to send
+            traffic through this NAT gateway, replacing a default route to
+            another NAT gateway.
       required:
         - vpc_uuid
     description: An array of VPCs associated with the VPC NAT gateway.
