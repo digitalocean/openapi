@@ -1,6 +1,6 @@
 all_vpc_subnets:
   value:
-    vpc_subnet:
+    vpc_subnets:
       - id: 4de7ac8b-495b-4884-9a69-1050c6793cd6
         urn: do:vpc_subnet:4de7ac8b-495b-4884-9a69-1050c6793cd6
         name: new-subnet
