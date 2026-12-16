@@ -1,0 +1,38 @@
+operationId: catalog_list_product_groups
+
+summary: List Product Groups
+
+description: |
+  To list the product groups, send a GET request to `/v2/catalog/product-groups`.
+
+  Groups form a tree: a group with a `parent_id` belongs to that group. Use a group's
+  `id` to [search its SKUs](#operation/catalog_list_group_skus), and its
+  `searchable_attributes` to see which filters that search accepts.
+
+tags:
+  - Product Catalog [Public Preview]
+
+responses:
+  '200':
+    $ref: 'responses/product_groups.yml'
+
+  '400':
+    $ref: 'responses/bad_request.yml'
+
+  '429':
+    $ref: 'responses/too_many_requests.yml'
+
+  '500':
+    $ref: 'responses/server_error.yml'
+
+  '503':
+    $ref: 'responses/catalog_unavailable.yml'
+
+  default:
+    $ref: 'responses/unexpected_error.yml'
+
+x-codeSamples:
+  - $ref: 'examples/curl/catalog_list_product_groups.yml'
+  - $ref: 'examples/python/catalog_list_product_groups.yml'
+
+security: []

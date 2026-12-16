@@ -586,6 +586,47 @@ tags:
       network connections directly between DigitalOcean VPC networks and other
       public cloud providers or on-premises datacenters.
 
+  - name: Product Catalog [Public Preview]
+    description: |-
+      The product catalog endpoints list what DigitalOcean sells and what it costs.
+
+      Products are organized into product groups, such as Droplets. A product is
+      identified by its SKU, such as `1-DR-DROPL-00700`. To find prices:
+
+      1. [List the product groups](#operation/catalog_list_product_groups).
+      2. [Search a group's SKUs](#operation/catalog_list_group_skus), optionally
+         filtering by attributes such as vCPU count or monthly price.
+      3. [Get a SKU's full pricing](#operation/catalog_list_products).
+
+      Each group has an `id`, a `name`, the `parent_id` of the group it belongs to,
+      and the `searchable_attributes` its SKUs can be filtered by. SKUs and products
+      refer to their most specific group by its `id`.
+
+      Prices are charged per `unit`:
+
+      | Unit | Charged per |
+      | --- | --- |
+      | `ITEM` | Item, such as a request or token |
+      | `ITEM_PER_HOUR`, `ITEM_PER_SECOND` | Item per hour or second of use |
+      | `GB`, `GIB` | Gigabyte or gibibyte |
+      | `GB_PER_HOUR`, `GIB_PER_HOUR` | Gigabyte or gibibyte per hour |
+      | `GB_PER_SECOND`, `GIB_PER_SECOND`, `MB_PER_SECOND` | Gigabyte, gibibyte or megabyte per second |
+      | `GIB_SECOND`, `BYTE_SECOND`, `UNIT_SECOND` | Gibibyte, byte or unit, such as a vCPU, multiplied by seconds of use |
+      | `PERCENTAGE_PER_ITEM`, `PERCENTAGE_PER_HOUR` | Percentage of another item's price, per item or per hour |
+      | `UPFRONT` | One payment up front |
+      | `HOURS`, `SECONDS`, `MINUTES` | Hour, second or minute |
+
+      More units may be added.
+
+      These endpoints don't need authentication and ignore any token that is sent.
+      Responses don't include rate limit headers; after a `429`, wait for the number
+      of seconds in `retry-after` before trying again.
+
+      Prices exclude taxes. These endpoints are in
+      [public preview](https://docs.digitalocean.com/platform/product-lifecycle/)
+      and subject to the
+      [Terms of Service](https://www.digitalocean.com/legal/terms-of-service-agreement/).
+
   - name: Project Resources
     description: |-
       Project Resources are resources that can be grouped into your projects.
@@ -905,6 +946,7 @@ x-tagGroups:
       - NFS Actions
       - Organizations
       - Partner Network Connect
+      - Product Catalog [Public Preview]
       - Project Resources
       - Projects
       - Regions
@@ -975,6 +1017,18 @@ paths:
       $ref: "resources/action_gateway/connections_patch.yml"
     delete:
       $ref: "resources/action_gateway/connections_delete.yml"
+
+  /v2/action-gateway/connections/{id}/reconnect:
+    post:
+      $ref: "resources/action_gateway/connections_restart.yml"
+
+  /v2/action-gateway/connections/{id}/authorization/start:
+    post:
+      $ref: "resources/action_gateway/connections_run_authorization_start.yml"
+
+  /v2/action-gateway/connections/{id}/authorization/complete:
+    post:
+      $ref: "resources/action_gateway/connections_run_authorization_complete.yml"
 
   /v2/action-gateway/mcp-servers:
     post:
@@ -1652,6 +1706,22 @@ paths:
   /v2/billing/{account_urn}/insights/{start_date}/{end_date}:
     get:
       $ref: "resources/billing/billingInsights_list.yml"
+
+  /v2/catalog/products:
+    get:
+      $ref: "resources/catalog/catalog_list_products.yml"
+
+  /v2/catalog/product-groups:
+    get:
+      $ref: "resources/catalog/catalog_list_product_groups.yml"
+
+  /v2/catalog/product-groups/{group_id}/skus:
+    get:
+      $ref: "resources/catalog/catalog_list_group_skus.yml"
+
+  /v2/catalog/skus:
+    get:
+      $ref: "resources/catalog/catalog_list_skus.yml"
 
   /v2/databases/options:
     get:

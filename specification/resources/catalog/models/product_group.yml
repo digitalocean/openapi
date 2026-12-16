@@ -1,0 +1,37 @@
+type: object
+
+description: A group of related SKUs, such as Droplets or GPU Droplets.
+
+properties:
+  id:
+    type: string
+    description: The group's identifier. Use it as `group_id` when searching SKUs.
+    example: droplet-dedicated-amd
+
+  name:
+    type: string
+    description: Name of the group.
+    example: Dedicated AMD
+
+  parent_id:
+    type: string
+    description: The `id` of the group this group belongs to. Left out for top-level groups.
+    example: droplets
+
+  searchable_attributes:
+    type: array
+    description: Attribute names that can be used in `filter` when searching this group.
+    items:
+      type: string
+    example:
+      - cpu_type
+      - disk_gb
+      - memory_gb
+      - network_throughput_gbps
+      - plan_family
+      - vcpu
+
+required:
+  - id
+  - name
+  - searchable_attributes

@@ -1,0 +1,18 @@
+description: >-
+  Too many requests. Wait for the number of seconds in `retry-after` before trying
+  again.
+
+headers:
+  retry-after:
+    description: Seconds to wait before retrying.
+    schema:
+      type: integer
+    example: 5
+
+content:
+  application/json:
+    schema:
+      $ref: '../../../shared/models/error.yml'
+    example:
+      id: Too Many Requests
+      message: Too many requests
