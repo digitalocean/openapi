@@ -419,6 +419,32 @@ search_connection:
         True for the connection a call that names no connection runs on. No connection is
         marked when the call must name one.
       example: true
+    credential_kind:
+      type: string
+      enum:
+        - digitalocean_oauth
+        - private_oauth
+        - team_api_key
+        - none
+      description: >-
+        `digitalocean_oauth`, `private_oauth`, `team_api_key`, or `none`. Absent on a query that
+        sets `connection_id`.
+      example: private_oauth
+    reusable_by_team:
+      type: boolean
+      description: >-
+        True when the connection is shared with your team. Absent on a query that sets
+        `connection_id`.
+      example: false
+    provider_data:
+      type: object
+      additionalProperties: true
+      description: >-
+        Account or workspace details the provider returned when the account was connected, such
+        as an account email or workspace name, to help the agent choose between accounts. Fields
+        depend on the provider. Credentials are removed. Absent when the provider returned none.
+      example:
+        workspace_name: Acme
 
 search_tools_group:
   type: object
