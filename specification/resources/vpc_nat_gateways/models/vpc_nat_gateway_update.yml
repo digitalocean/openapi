@@ -36,8 +36,14 @@ properties:
             traffic through this NAT gateway, replacing a default route to
             another NAT gateway. When `false` or omitted, the default route is
             removed if it points to this NAT gateway.
-    description:
+    description: >-
       An array of VPCs associated with the VPC NAT gateway.
+      An update applies the default route setting to every VPC attached to the
+      NAT gateway, not only the VPCs in this array. Any attached VPC that isn't
+      sent with `default_gateway: true` loses its default route if that route
+      points to this NAT gateway. This includes updates that omit `vpcs`, such
+      as a rename. To keep this NAT gateway as a VPC's default gateway, include
+      the VPC with `default_gateway: true` in every update.
 
   udp_timeout_seconds:
     type: integer
