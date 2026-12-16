@@ -1,0 +1,13 @@
+lang: Python
+source: |-
+  import os
+  from pydo import Client
+
+  client = Client(token=os.environ.get("DIGITALOCEAN_TOKEN"))
+
+  resp = client.catalog.list_group_skus(
+      group_id="droplet-dedicated-amd",
+      filter=["vcpu>=32", "disk_gb>=50"],
+      max_monthly_price="900",
+      page_size=1,
+  )

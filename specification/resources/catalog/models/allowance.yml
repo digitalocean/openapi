@@ -1,0 +1,23 @@
+type: object
+
+description: Free usage that comes with a product.
+
+properties:
+  allowance_id:
+    type: string
+    description: Identifier of the allowance.
+    example: DROPLET_BANDWIDTH
+
+  quantity:
+    type: string
+    description: How much free usage is included, in `unit`.
+    example: '9000'
+
+  unit:
+    type: string
+    description: Unit of `quantity`.
+    example: GIB
+
+required:
+  - quantity
+  - unit

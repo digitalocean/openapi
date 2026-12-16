@@ -1,0 +1,7 @@
+lang: cURL
+source: |-
+  curl -G "https://api.digitalocean.com/v2/catalog/product-groups/droplet-dedicated-amd/skus" \
+    --data-urlencode "filter=vcpu>=32" \
+    --data-urlencode "filter=disk_gb>=50" \
+    --data-urlencode "max_monthly_price=900" \
+    --data-urlencode "page_size=1"
