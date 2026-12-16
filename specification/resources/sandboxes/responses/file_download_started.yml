@@ -1,0 +1,31 @@
+description: >-
+  The download was accepted and the file is being exported out of the sandbox.
+  Poll Retrieve a File Download until the status is `completed`.
+
+headers:
+  ratelimit-limit:
+    $ref: '../../../shared/headers.yml#/ratelimit-limit'
+  ratelimit-remaining:
+    $ref: '../../../shared/headers.yml#/ratelimit-remaining'
+  ratelimit-reset:
+    $ref: '../../../shared/headers.yml#/ratelimit-reset'
+
+content:
+  application/json:
+    schema:
+      type: object
+      properties:
+        transfer_id:
+          type: string
+          description: The ID of the download, used to poll or cancel.
+          example: 44444444-5555-4666-8777-888888888888
+
+        status:
+          type: string
+          description: Always `pending` at creation.
+          example: pending
+    examples:
+      Started Download:
+        value:
+          transfer_id: 44444444-5555-4666-8777-888888888888
+          status: pending

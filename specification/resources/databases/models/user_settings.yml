@@ -70,6 +70,44 @@ properties:
     description: >-
       ACLs (Access Control Lists) specifying permissions on topics within a
       Kafka cluster.
+  valkey_acl_categories:
+    type: array
+    items:
+      type: string
+    example: ["+@read"]
+    description: >-
+      For Valkey clusters, command categories granted to the user, written as
+      Valkey ACL rules (for example, `+@read`). This option is not currently
+      supported for other database engines.
+  valkey_acl_commands:
+    type: array
+    items:
+      type: string
+    example: ["+get", "+mget"]
+    description: >-
+      For Valkey clusters, individual commands granted to the user, written as
+      Valkey ACL rules (for example, `+get`). This option is not currently
+      supported for other database engines.
+  valkey_acl_keys:
+    type: array
+    items:
+      type: string
+    example: ["cache:*"]
+    description: >-
+      For Valkey clusters, key patterns the user can access (for example,
+      `cache:*`). Write patterns without the `~` prefix used in Valkey ACL
+      rules; a leading `~` is treated as part of the key name. This option is
+      not currently supported for other database engines.
+  valkey_acl_channels:
+    type: array
+    items:
+      type: string
+    example: ["*"]
+    description: >-
+      For Valkey clusters, Pub/Sub channel patterns the user can access (for
+      example, `*` or `news:*`). Write patterns without the `&` prefix used in
+      Valkey ACL rules. Defaults to `*` when omitted. This option is not
+      currently supported for other database engines.
   mongo_user_settings:
     type: object
     properties:

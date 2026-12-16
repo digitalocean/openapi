@@ -14,6 +14,11 @@ properties:
     type: string
     description: >-
       How long the MicroVM is idle before it pauses, as a duration such as
-      `30s`, `5m`, or `1h`. Defaults to `5m`. The maximum is `4h`. Responses
-      show the duration in the form `5m0s`.
+      `30s`, `5m`, or `1h`. Defaults to `5m`. The minimum is `1s`; shorter
+      durations, including zero and negative ones, are rejected. The maximum
+      depends on your account and is between `1h` and `4h`; see
+      `account_limits.max_idle_timeout_seconds` in
+      `GET /v2/microvms/options`. Fractional seconds are rounded down, so
+      `1500ms` is stored as `1s`. Responses show the duration in the form
+      `5m0s`.
     example: 5m0s

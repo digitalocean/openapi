@@ -1,0 +1,64 @@
+description: >-
+  The state of the download.
+
+headers:
+  ratelimit-limit:
+    $ref: '../../../shared/headers.yml#/ratelimit-limit'
+  ratelimit-remaining:
+    $ref: '../../../shared/headers.yml#/ratelimit-remaining'
+  ratelimit-reset:
+    $ref: '../../../shared/headers.yml#/ratelimit-reset'
+
+content:
+  application/json:
+    schema:
+      type: object
+      properties:
+        transfer_id:
+          type: string
+          description: The ID of the download.
+          example: 44444444-5555-4666-8777-888888888888
+
+        status:
+          type: string
+          description: '`pending`, `in_progress`, `completed`, `failed` or `aborted`.'
+          example: completed
+
+        bytes_written:
+          type: string
+          format: int64
+          description: >-
+            The size of the exported file or archive in bytes, once known. Encoded as
+            a string per protobuf JSON.
+          example: "33554432"
+
+        sha256:
+          type: string
+          description: The lowercase hex SHA-256 of the exported payload, once known.
+          example: 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
+
+        download_url:
+          type: string
+          description: >-
+            Set on a completed download only. Fetch the bytes here with an HTTP `GET`.
+          example: "https://example-transfers.nyc3.digitaloceanspaces.com/downloads/44444444-5555-4666-8777-888888888888/payload?X-Amz-Signature=EXAMPLE"
+
+        expires_at:
+          type: string
+          format: date-time
+          description: When `download_url` expires.
+          example: "2026-11-20T13:00:00Z"
+
+        error_message:
+          type: string
+          description: Why a failed or canceled download ended.
+          example: ""
+    examples:
+      Completed Download:
+        value:
+          transfer_id: 44444444-5555-4666-8777-888888888888
+          status: completed
+          bytes_written: "33554432"
+          sha256: 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
+          download_url: "https://example-transfers.nyc3.digitaloceanspaces.com/downloads/44444444-5555-4666-8777-888888888888/payload?X-Amz-Signature=EXAMPLE"
+          expires_at: "2026-11-20T13:00:00Z"

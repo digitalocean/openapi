@@ -1,0 +1,45 @@
+operationId: catalog_list_skus
+
+summary: Search All SKUs
+
+description: |
+  To search every SKU in the catalog, send a GET request to `/v2/catalog/skus`.
+
+  This works like [Search SKUs in a Product Group](#operation/catalog_list_group_skus),
+  but across all groups. A `filter` can use any attribute that is searchable in at
+  least one group.
+
+tags:
+  - Product Catalog [Public Preview]
+
+parameters:
+  - $ref: 'parameters.yml#/filter'
+  - $ref: 'parameters.yml#/max_monthly_price'
+  - $ref: 'parameters.yml#/skus'
+  - $ref: 'parameters.yml#/page_size'
+  - $ref: 'parameters.yml#/page_token'
+
+responses:
+  '200':
+    $ref: 'responses/skus.yml'
+
+  '400':
+    $ref: 'responses/bad_request.yml'
+
+  '429':
+    $ref: 'responses/too_many_requests.yml'
+
+  '500':
+    $ref: 'responses/server_error.yml'
+
+  '503':
+    $ref: 'responses/catalog_unavailable.yml'
+
+  default:
+    $ref: 'responses/unexpected_error.yml'
+
+x-codeSamples:
+  - $ref: 'examples/curl/catalog_list_skus.yml'
+  - $ref: 'examples/python/catalog_list_skus.yml'
+
+security: []

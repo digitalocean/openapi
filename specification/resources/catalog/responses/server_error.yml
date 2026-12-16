@@ -1,0 +1,9 @@
+description: There was a server error.
+
+content:
+  application/json:
+    schema:
+      $ref: '../../../shared/models/error.yml'
+    example:
+      id: server_error
+      message: Unexpected server-side error

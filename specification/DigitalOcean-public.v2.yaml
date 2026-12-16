@@ -586,6 +586,47 @@ tags:
       network connections directly between DigitalOcean VPC networks and other
       public cloud providers or on-premises datacenters.
 
+  - name: Product Catalog [Public Preview]
+    description: |-
+      The product catalog endpoints list what DigitalOcean sells and what it costs.
+
+      Products are organized into product groups, such as Droplets. A product is
+      identified by its SKU, such as `1-DR-DROPL-00700`. To find prices:
+
+      1. [List the product groups](#operation/catalog_list_product_groups).
+      2. [Search a group's SKUs](#operation/catalog_list_group_skus), optionally
+         filtering by attributes such as vCPU count or monthly price.
+      3. [Get a SKU's full pricing](#operation/catalog_list_products).
+
+      Each group has an `id`, a `name`, the `parent_id` of the group it belongs to,
+      and the `searchable_attributes` its SKUs can be filtered by. SKUs and products
+      refer to their most specific group by its `id`.
+
+      Prices are charged per `unit`:
+
+      | Unit | Charged per |
+      | --- | --- |
+      | `ITEM` | Item, such as a request or token |
+      | `ITEM_PER_HOUR`, `ITEM_PER_SECOND` | Item per hour or second of use |
+      | `GB`, `GIB` | Gigabyte or gibibyte |
+      | `GB_PER_HOUR`, `GIB_PER_HOUR` | Gigabyte or gibibyte per hour |
+      | `GB_PER_SECOND`, `GIB_PER_SECOND`, `MB_PER_SECOND` | Gigabyte, gibibyte or megabyte per second |
+      | `GIB_SECOND`, `BYTE_SECOND`, `UNIT_SECOND` | Gibibyte, byte or unit, such as a vCPU, multiplied by seconds of use |
+      | `PERCENTAGE_PER_ITEM`, `PERCENTAGE_PER_HOUR` | Percentage of another item's price, per item or per hour |
+      | `UPFRONT` | One payment up front |
+      | `HOURS`, `SECONDS`, `MINUTES` | Hour, second or minute |
+
+      More units may be added.
+
+      These endpoints don't need authentication and ignore any token that is sent.
+      Responses don't include rate limit headers; after a `429`, wait for the number
+      of seconds in `retry-after` before trying again.
+
+      Prices exclude taxes. These endpoints are in
+      [public preview](https://docs.digitalocean.com/platform/product-lifecycle/)
+      and subject to the
+      [Terms of Service](https://www.digitalocean.com/legal/terms-of-service-agreement/).
+
   - name: Project Resources
     description: |-
       Project Resources are resources that can be grouped into your projects.
@@ -696,16 +737,20 @@ tags:
   - name: Sandboxes
     description: |-
       Sandboxes are isolated microVMs that run your code. By sending requests
-      to the `/v2/sandboxes` endpoints, you can create, list, retrieve, pause,
-      resume, fork, roll back, and delete sandboxes; start, list, signal,
-      write stdin to, and attach to commands inside a sandbox; start exec
-      sessions with streaming output, resize, and stdin; upload, download,
-      list, and manage files;
-      create, list, update, and delete team custom templates and poll their
-      builds; create, list, retrieve, and delete sandbox snapshots; create,
-      list, retrieve, and delete persistent workspaces that outlive any one
-      sandbox and attach to a sandbox on create; and retrieve HTTPS preview
-      URLs for guest ports published on create (`ingress_ports`).
+      to the `/v2/sandboxes` endpoints, you can create, list, retrieve, update
+      (for example `max_timeout_seconds`), pause, resume, fork, roll back, and
+      delete sandboxes; optionally create a sandbox with a managed coding
+      agent (`agent` on create) and drive it through `/agent/runs`,
+      `/agent/approvals/{request_id}`, `/agent/cancel`, and `/agent/events`;
+      start,
+      list, signal, write stdin to, and attach to commands inside a sandbox;
+      start exec sessions with streaming output, list and reattach keep-alive
+      PTYs, resize, stdin, and kill; upload, download, list, watch, and manage
+      files; create, list, update, and delete team custom templates and poll
+      their builds; create, list, retrieve, and delete sandbox snapshots;
+      create, list, retrieve, and delete persistent workspaces that outlive
+      any one sandbox and attach to a sandbox on create; and retrieve HTTPS
+      preview URLs for guest ports published on create (`ingress_ports`).
 
   - name: Security
     description: |-
@@ -901,6 +946,7 @@ x-tagGroups:
       - NFS Actions
       - Organizations
       - Partner Network Connect
+      - Product Catalog [Public Preview]
       - Project Resources
       - Projects
       - Regions
@@ -967,8 +1013,22 @@ paths:
   /v2/action-gateway/connections/{id}:
     get:
       $ref: "resources/action_gateway/connections_get.yml"
+    patch:
+      $ref: "resources/action_gateway/connections_patch.yml"
     delete:
       $ref: "resources/action_gateway/connections_delete.yml"
+
+  /v2/action-gateway/connections/{id}/reconnect:
+    post:
+      $ref: "resources/action_gateway/connections_restart.yml"
+
+  /v2/action-gateway/connections/{id}/authorization/start:
+    post:
+      $ref: "resources/action_gateway/connections_run_authorization_start.yml"
+
+  /v2/action-gateway/connections/{id}/authorization/complete:
+    post:
+      $ref: "resources/action_gateway/connections_run_authorization_complete.yml"
 
   /v2/action-gateway/mcp-servers:
     post:
@@ -983,6 +1043,10 @@ paths:
       $ref: "resources/action_gateway/mcpServers_patch.yml"
     delete:
       $ref: "resources/action_gateway/mcpServers_delete.yml"
+
+  /v2/action-gateway/mcp-servers/{server_ref}/openapi:
+    put:
+      $ref: "resources/action_gateway/mcpServers_update_openapi.yml"
 
   /v2/action-gateway/mcp-servers/{server_ref}/resync:
     post:
@@ -1299,6 +1363,12 @@ paths:
   /v2/harness-runtime/sessions/{session_id}/fork:
     post:
       $ref: "resources/agents/agents_create_session_fork.yml"
+  /v2/harness-runtime/sessions/{session_id}/upgrade:
+    post:
+      $ref: "resources/agents/agents_create_session_upgrade.yml"
+  /v2/harness-runtime/sessions/{session_id}/upgrades/{upgrade_id}:
+    get:
+      $ref: "resources/agents/agents_get_session_upgrade.yml"
   /v2/harness-runtime/sessions/{session_id}/hitl/{request_id}:
     post:
       $ref: "resources/agents/agents_post_session_hitl.yml"
@@ -1636,6 +1706,22 @@ paths:
   /v2/billing/{account_urn}/insights/{start_date}/{end_date}:
     get:
       $ref: "resources/billing/billingInsights_list.yml"
+
+  /v2/catalog/products:
+    get:
+      $ref: "resources/catalog/catalog_list_products.yml"
+
+  /v2/catalog/product-groups:
+    get:
+      $ref: "resources/catalog/catalog_list_product_groups.yml"
+
+  /v2/catalog/product-groups/{group_id}/skus:
+    get:
+      $ref: "resources/catalog/catalog_list_group_skus.yml"
+
+  /v2/catalog/skus:
+    get:
+      $ref: "resources/catalog/catalog_list_skus.yml"
 
   /v2/databases/options:
     get:
@@ -3161,6 +3247,10 @@ paths:
     get:
       $ref: "resources/droplets/droplets_list_neighborsIds.yml"
 
+  /v2/reports/droplet_pending_reclaim:
+    get:
+      $ref: "resources/droplets/droplets_list_pendingReclaim.yml"
+
   /v2/reserved_ips:
     get:
       $ref: "resources/reserved_ips/reservedIPs_list.yml"
@@ -3284,6 +3374,9 @@ paths:
     get:
       $ref: "resources/sandboxes/sandboxes_get.yml"
 
+    patch:
+      $ref: "resources/sandboxes/sandboxes_update.yml"
+
     delete:
       $ref: "resources/sandboxes/sandboxes_delete.yml"
 
@@ -3331,8 +3424,15 @@ paths:
       $ref: "resources/sandboxes/sandboxes_commands_attach.yml"
 
   /v2/sandboxes/{sandbox_id}/exec:
+    get:
+      $ref: "resources/sandboxes/sandboxes_exec_list.yml"
+
     post:
       $ref: "resources/sandboxes/sandboxes_exec_start.yml"
+
+  /v2/sandboxes/{sandbox_id}/exec/{exec_id}/kill:
+    post:
+      $ref: "resources/sandboxes/sandboxes_exec_kill.yml"
 
   /v2/sandboxes/{sandbox_id}/exec/{exec_id}/resize:
     post:
@@ -3342,9 +3442,37 @@ paths:
     post:
       $ref: "resources/sandboxes/sandboxes_exec_stdin.yml"
 
-  /v2/sandboxes/{sandbox_id}/files/download:
+  /v2/sandboxes/{sandbox_id}/exec/{exec_id}/stream:
     get:
+      $ref: "resources/sandboxes/sandboxes_exec_attach.yml"
+
+  /v2/sandboxes/{sandbox_id}/agent/events:
+    get:
+      $ref: "resources/sandboxes/sandboxes_agent_events.yml"
+
+  /v2/sandboxes/{sandbox_id}/agent/runs:
+    post:
+      $ref: "resources/sandboxes/sandboxes_agent_runs.yml"
+
+  /v2/sandboxes/{sandbox_id}/agent/approvals/{request_id}:
+    post:
+      $ref: "resources/sandboxes/sandboxes_agent_approvals.yml"
+
+  /v2/sandboxes/{sandbox_id}/agent/cancel:
+    post:
+      $ref: "resources/sandboxes/sandboxes_agent_cancel.yml"
+
+  /v2/sandboxes/{sandbox_id}/files/download:
+    post:
       $ref: "resources/sandboxes/sandboxes_files_download.yml"
+
+  /v2/sandboxes/{sandbox_id}/files/download/{transfer_id}:
+    get:
+      $ref: "resources/sandboxes/sandboxes_files_download_get.yml"
+
+  /v2/sandboxes/{sandbox_id}/files/download/{transfer_id}/cancel:
+    post:
+      $ref: "resources/sandboxes/sandboxes_files_download_cancel.yml"
 
   /v2/sandboxes/{sandbox_id}/files/exists:
     get:
@@ -3373,6 +3501,26 @@ paths:
   /v2/sandboxes/{sandbox_id}/files/upload:
     post:
       $ref: "resources/sandboxes/sandboxes_files_upload.yml"
+
+  /v2/sandboxes/{sandbox_id}/files/upload/{transfer_id}:
+    get:
+      $ref: "resources/sandboxes/sandboxes_files_upload_get.yml"
+
+  /v2/sandboxes/{sandbox_id}/files/upload/{transfer_id}/cancel:
+    post:
+      $ref: "resources/sandboxes/sandboxes_files_upload_cancel.yml"
+
+  /v2/sandboxes/{sandbox_id}/files/upload/{transfer_id}/commit:
+    post:
+      $ref: "resources/sandboxes/sandboxes_files_upload_commit.yml"
+
+  /v2/sandboxes/{sandbox_id}/files/upload/{transfer_id}/part-upload-urls:
+    post:
+      $ref: "resources/sandboxes/sandboxes_files_upload_part_urls.yml"
+
+  /v2/sandboxes/{sandbox_id}/files/watch:
+    get:
+      $ref: "resources/sandboxes/sandboxes_files_watch.yml"
 
   /v2/security/scans:
     get:

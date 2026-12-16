@@ -1,0 +1,3 @@
+lang: cURL
+source: |-
+  curl "https://api.digitalocean.com/v2/catalog/skus?skus=1-DR-DROPL-00700&skus=1-DR-DROPL-00701"

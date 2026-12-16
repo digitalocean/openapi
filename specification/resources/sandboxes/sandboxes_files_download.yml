@@ -1,27 +1,37 @@
-operationId: sandboxes_get_files_download
+operationId: sandboxes_post_files_download
 
-summary: Download a File
+summary: Start a File Download
 
 description: |
-  Stream a file from the sandbox, or a directory as a tar archive when
-  `as_archive` is set, up to 50 MiB. The `path` query parameter is required.
+  Start a staged download of a file, or of a directory as a tar archive when
+  `as_archive` is set, up to 50 GiB. The response is 202 and the file is
+  exported out of the sandbox in the background.
 
-  The body is the payload followed by a 73-byte integrity footer: `DOWSSHA1`
-  (8 bytes), the 64-character lowercase hex SHA-256 of the payload, and a
-  newline. Strip the footer before you save the payload. Concurrent direct
-  transfers are limited; over the limit the request answers `503`.
+  Poll Retrieve a File Download until `status` is `completed`; the response
+  then carries `download_url` for fetching the bytes directly. A paused sandbox
+  resumes when the export starts. A sandbox runs a limited number of transfers
+  at once; over the limit the request answers 429.
 
 tags:
   - Sandboxes
 
 parameters:
   - $ref: 'parameters.yml#/sandbox_id'
-  - $ref: 'parameters.yml#/file_path'
-  - $ref: 'parameters.yml#/as_archive'
+
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        $ref: 'models/file_download.yml'
+      examples:
+        Start Download:
+          value:
+            path: /workspace/data/big.bin
 
 responses:
-  '200':
-    $ref: 'responses/file_content.yml'
+  '202':
+    $ref: 'responses/file_download_started.yml'
 
   '400':
     $ref: 'responses/errors.yml#/bad_request'
@@ -36,10 +46,7 @@ responses:
     $ref: 'responses/errors.yml#/not_found'
 
   '409':
-    $ref: 'responses/errors.yml#/conflict'
-
-  '413':
-    $ref: 'responses/errors.yml#/payload_too_large'
+    $ref: 'responses/errors.yml#/transfer_conflict'
 
   '429':
     $ref: '../../shared/responses/too_many_requests.yml'
