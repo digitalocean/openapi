@@ -1,0 +1,113 @@
+operationId: harness_create_session_steer
+summary: Add a message to the agent turn in flight.
+description: Adds a message to the turn the agent is running now, without stopping it. The agent reads
+  it at its next step and carries on in the new direction. Pass the `run_id` `POST /input` returned
+  for the turn, which its `run.started` event also carries. `outcome` is `steered` when the agent
+  accepted the message; where it landed then follows on the event stream as `run.steered`. `no_turn`
+  means the named turn is not in flight (it already finished, or the agent has not started one), and
+  `unsupported` means this agent cannot take a message mid-turn. In both cases nothing was sent, and
+  the text is not sent as the next turn on its own; call `POST /input` for that. A message sent while
+  a tool approval is pending is held until the approval is resolved. A steer spends tokens, so it is
+  blocked by the prepayment gate like `POST /input`. A team that is not enabled for turn steering
+  receives 403.
+tags:
+- Harness Runtime
+parameters:
+- in: path
+  name: session_id
+  required: true
+  description: The session UUID.
+  schema:
+    type: string
+    example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+  example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        $ref: models/definitions.yml#/steer_session_turn_request
+responses:
+  '200':
+    description: The steer was delivered. See `outcome` for what the agent did with it.
+    headers:
+      ratelimit-limit:
+        $ref: ../../shared/headers.yml#/ratelimit-limit
+      ratelimit-remaining:
+        $ref: ../../shared/headers.yml#/ratelimit-remaining
+      ratelimit-reset:
+        $ref: ../../shared/headers.yml#/ratelimit-reset
+    content:
+      application/json:
+        schema:
+          $ref: models/definitions.yml#/steer_session_turn_response
+  '400':
+    description: The body is not valid JSON, `run_id` or `text` is missing, or the agent rejected the
+      steer as malformed.
+    headers: &id001
+      ratelimit-limit:
+        $ref: ../../shared/headers.yml#/ratelimit-limit
+      ratelimit-remaining:
+        $ref: ../../shared/headers.yml#/ratelimit-remaining
+      ratelimit-reset:
+        $ref: ../../shared/headers.yml#/ratelimit-reset
+    content:
+      application/json:
+        schema:
+          $ref: models/definitions.yml#/error
+  '401':
+    $ref: ../../shared/responses/unauthorized.yml
+  '402':
+    description: The team is blocked by the prepayment gate.
+    headers: *id001
+    content:
+      application/json:
+        schema:
+          $ref: models/definitions.yml#/error
+  '403':
+    description: The caller holds no access grant on the session, or this team is not enabled for turn
+      steering.
+    headers: *id001
+    content:
+      application/json:
+        schema:
+          $ref: models/definitions.yml#/error
+  '404':
+    $ref: ../../shared/responses/not_found.yml
+  '409':
+    description: >-
+      Nothing can be running in the session's current state: it runs no agent, is paused, still
+      provisioning, being destroyed or updated, has no sandbox, or the agent has no active run for
+      it. A turn that was running and has already finished returns 200 with `outcome` `no_turn`
+      instead.
+    headers: *id001
+    content:
+      application/json:
+        schema:
+          $ref: models/definitions.yml#/error
+  '423':
+    description: This session is unavailable; contact support.
+    headers: *id001
+    content:
+      application/json:
+        schema:
+          $ref: models/definitions.yml#/error
+  '503':
+    description: The agent is not accepting requests yet, or did not acknowledge the steer in time, so
+      it may or may not have landed. Check the event stream for `run.steered` before sending it again.
+    headers: *id001
+    content:
+      application/json:
+        schema:
+          $ref: models/definitions.yml#/error
+  '500':
+    $ref: ../../shared/responses/server_error.yml
+  '429':
+    $ref: ../../shared/responses/too_many_requests.yml
+  default:
+    $ref: ../../shared/responses/unexpected_error.yml
+x-codeSamples:
+- $ref: examples/curl/agents_create_session_steer.yml
+security:
+- bearer_auth:
+  - agent_harness_session:operate

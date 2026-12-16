@@ -1326,6 +1326,7 @@ stream_event:
       - run.failed
       - run.paused
       - run.resumed
+      - run.steered
       - session.updated
       - run.state_checkpointed
       - run.handoff
@@ -1361,6 +1362,11 @@ stream_event:
         - run.paused: {reason}
 
         - run.resumed: {}
+
+        - run.steered: {outcome, run_id, text, actor}. The event''s own run_id is the turn the steer
+        was aimed at. outcome is 1 when the message was delivered into that turn, 2 when the turn had
+        ended and it ran as the next turn (data.run_id names that turn), and 3 when the turn was
+        cancelled first and it was dropped (no data.run_id)
 
         - session.updated: {}
 
@@ -3484,6 +3490,42 @@ cancel_session_turn_response:
     run_id:
       type: string
       description: The turn the cancel was aimed at. Omitted when an unnamed cancel found no turn.
+      example: run_example
+
+steer_session_turn_request:
+  type: object
+  required:
+  - run_id
+  - text
+  properties:
+    run_id:
+      type: string
+      description: The turn to steer, as returned by POST /input and carried on its run.started event.
+        Naming any turn but the one in flight answers no_turn.
+      example: run_example
+    text:
+      type: string
+      description: The message to add to the turn.
+      example: Make it about windmills instead
+
+steer_session_turn_response:
+  type: object
+  required:
+  - outcome
+  properties:
+    outcome:
+      type: string
+      enum:
+      - steered
+      - no_turn
+      - unsupported
+      description: steered means the agent accepted the message; a run.steered event follows. no_turn
+        means the named turn is not in flight, and unsupported means this agent cannot take a message
+        mid-turn. In both cases nothing was sent and no run.steered follows.
+      example: steered
+    run_id:
+      type: string
+      description: The turn the steer was aimed at, always the request's run_id.
       example: run_example
 
 image_message:

@@ -167,7 +167,8 @@ tags:
       (`GET /v2/harness-runtime/sessions/{session_id}/port-forward/{port}`) opens
       a WebSocket tunnel to a guest port.
 
-      `POST /v2/harness-runtime/sessions/{session_id}/cancel` stops the turn in flight.
+      `POST /v2/harness-runtime/sessions/{session_id}/cancel` stops the turn in flight, and
+      `POST /v2/harness-runtime/sessions/{session_id}/steer` adds a message to it without stopping it.
       `GET /v2/harness-runtime/image-messages` lists sandbox-image notices on the team's
       sessions and checkpoints. `POST /v2/harness-runtime/auth/{provider}` starts the
       interactive provider login a session uses; `github` is the provider served
@@ -1375,6 +1376,9 @@ paths:
   /v2/harness-runtime/sessions/{session_id}/cancel:
     post:
       $ref: "resources/agents/agents_cancel_session_turn.yml"
+  /v2/harness-runtime/sessions/{session_id}/steer:
+    post:
+      $ref: "resources/agents/agents_create_session_steer.yml"
   /v2/harness-runtime/sessions/{session_id}/image-messages:
     get:
       $ref: "resources/agents/agents_get_session_image_messages.yml"
