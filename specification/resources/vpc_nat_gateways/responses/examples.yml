@@ -11,6 +11,7 @@ vpc_nat_gateways:
         - vpc_uuid: "0eb1752f-807b-4562-a077-8018e13ab1fb"
           subnet_uuid: "cbd79771-23eb-49be-b5ea-59cc56222622"
           gateway_ip: "10.118.0.35"
+          default_gateway: true
       egresses:
         public_gateways:
           - ipv4: "174.138.113.197"
@@ -80,6 +81,7 @@ vpc_nat_gateway_update:
         - vpc_uuid: "0eb1752f-807b-4562-a077-8018e13ab1fb"
           subnet_uuid: "cbd79771-23eb-49be-b5ea-59cc56222622"
           gateway_ip: "10.118.0.35"
+          default_gateway: false
       egresses:
         public_gateways:
           - ipv4: "174.138.113.197"
