@@ -75,6 +75,13 @@ properties:
           type: string
           example: 10.118.0.35
           description: The gateway IP address of the VPC NAT gateway.
+        default_gateway:
+          type: boolean
+          example: true
+          description: >-
+            Whether the VPC NAT gateway is the default gateway for the VPC. When
+            `true`, the VPC's default route (`0.0.0.0/0`) sends traffic through
+            this NAT gateway.
     description: An array of VPCs associated with the VPC NAT gateway.
 
   egresses:
