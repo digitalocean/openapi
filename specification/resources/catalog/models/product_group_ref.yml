@@ -5,7 +5,10 @@ description: Identifies a product group.
 properties:
   id:
     type: string
-    description: The group's identifier.
+    description: >-
+      The group's identifier, as returned by
+      [List Product Groups](#operation/catalog_list_product_groups). Use it as
+      `group_id` when searching SKUs.
     example: droplet-dedicated-amd
 
   name:

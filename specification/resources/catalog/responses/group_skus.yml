@@ -1,0 +1,69 @@
+description: >-
+  The searched group under the `group` key, and one page of matching SKUs, sorted by
+  SKU, under the `skus` key.
+
+content:
+  application/json:
+    schema:
+      type: object
+      properties:
+        group:
+          description: The searched group.
+          allOf:
+            - $ref: '../models/product_group_ref.yml'
+        skus:
+          type: array
+          items:
+            $ref: '../models/catalog_sku.yml'
+        total_count:
+          type: integer
+          description: Number of matching SKUs across all pages.
+          example: 2
+        next_page_token:
+          type: string
+          description: Pass as `page_token` to get the next page. Left out on the last page.
+          example: eyJvZmZzZXQiOjF9
+        terms:
+          $ref: '../models/terms.yml'
+      required:
+        - group
+        - skus
+        - total_count
+        - terms
+
+    example:
+      group:
+        id: droplet-dedicated-amd
+        name: Dedicated AMD
+      skus:
+        - sku: 1-DR-DROPL-00700
+          display_name: v5 General Purpose
+          group:
+            id: droplet-dedicated-amd
+            name: Dedicated AMD
+          attributes:
+            - name: cpu_type
+              value: Dedicated
+            - name: disk_gb
+              value: '50'
+              unit: GIB
+            - name: memory_gb
+              value: '64'
+              unit: GIB
+            - name: network_throughput_gbps
+              value: '32'
+            - name: plan_family
+              value: General Purpose
+            - name: vcpu
+              value: '32'
+          prices:
+            - currency: USD
+              unit: ITEM_PER_SECOND
+              rate: '0.000322632915'
+              monthly_cap: '864.14'
+          allowances:
+            - quantity: '9000'
+              unit: GIB
+      total_count: 2
+      next_page_token: eyJvZmZzZXQiOjF9
+      terms: All prices are exclusive of applicable taxes. This API is currently in Public Preview.
