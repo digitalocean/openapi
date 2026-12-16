@@ -171,8 +171,10 @@ connection:
       type: boolean
       readOnly: true
       description: >-
-        True for your oldest active connection for this provider and `user_id` (used when no
-        specific connection is selected). Never true for team-shared connections.
+        True for your default connection for this provider and `user_id`, which `single` endpoint
+        versions use when a call names no connection. Your first active connection becomes the
+        default until you set another with `update_mask` `is_default`. Deleting the default does
+        not promote another connection. Never true for team-shared connections.
       example: true
     name:
       type: string
@@ -503,10 +505,10 @@ connection_update:
   properties:
     update_mask:
       description: >-
-        Fields to update: `connection_parameters`, `network`, `deletion_protected`, `name`, or
-        `api_key` (comma-separated string, array of strings, or `{"paths": [...]}`). Omitted
-        defaults to `connection_parameters`. Pass `"status"` alone with no other fields to check
-        credential health.
+        Fields to update: `connection_parameters`, `network`, `deletion_protected`, `name`,
+        `api_key`, or `is_default` (comma-separated string, array of strings, or
+        `{"paths": [...]}`). Omitted defaults to `connection_parameters`. Pass `"status"` alone
+        with no other fields to check credential health. Pass `is_default` alone.
       oneOf:
         - type: string
           example: deletion_protected
@@ -531,6 +533,15 @@ connection_update:
         Replacement label. Requires `name` in `update_mask` and multiple connections enabled for
         your account (400 otherwise).
       example: Work Jira
+    is_default:
+      type: boolean
+      description: >-
+        Set to `true` with `is_default` as the only `update_mask` path to make this active
+        connection your default for its provider and `user_id`. The new default applies to every
+        `single` endpoint version for that actor. Clearing the default is not supported. Requires
+        a connection you own and multiple connections enabled for your account. Team-shared
+        connections cannot be the default.
+      example: true
     connection_parameters:
       type: object
       description: Replaces all existing connection parameters and validates them against the provider.

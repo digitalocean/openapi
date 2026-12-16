@@ -74,7 +74,8 @@ endpoint_policy:
             type: string
             description: >-
               Optional, endpoint versions only. Narrows the rule to calls through this connection
-              (must belong to the endpoint actor or `additional_connection_ids`). `tool` may be `*`
+              (must belong to the endpoint actor or `additional_connection_ids`, or be listed in
+              `selected_connection_ids` on a `selected` version). `tool` may be `*`
               for all tools on that connection's provider. Requires multiple connections enabled.
             example: 39f9f768-a7f9-4c91-9557-3328c53dd054
           connectionProvider:
@@ -190,20 +191,40 @@ endpoint_version_spec:
       example: alice
     connection_selection:
       type: string
-      enum: [single, multiple]
+      enum: [single, multiple, selected]
       description: >-
-        Account selection mode: `single` (default) or `multiple`. Requires `actor_id` and multiple
-        connections enabled on your account.
+        Account selection mode. `single` (default when omitted) runs a call that names no
+        connection on the actor's default connection for the provider. `multiple` requires the
+        call to name a connection when the version can use several for the provider. `selected`
+        limits the version to `selected_connection_ids`. Setting a mode requires `actor_id` and
+        multiple connections enabled on your account. When the endpoint's current version uses
+        `selected`, the request must set this field.
       example: single
     additional_connection_ids:
       type: array
       maxItems: 1000
       description: >-
         Extra connection IDs in your team (owned by you or shared with your team) added alongside
-        the actor's own connections. Requires `actor_id` and multiple connections enabled.
+        the actor's own connections. Requires `actor_id` and multiple connections enabled. Cannot
+        be combined with `selected` mode.
       items:
         type: string
       example: []
+    selected_connection_ids:
+      type: array
+      maxItems: 1000
+      description: >-
+        Complete list of connection IDs a `selected` version can use, across all providers.
+        Include the actor's own connections. Each ID must be a connection in your team that you
+        hold or that is shared with your team. With one ID for a provider, calls for that provider
+        run on it. With several, every call for that provider must name one with
+        `connection_id`. An empty list blocks tools that need a connection. Allowed only with
+        `selected` mode.
+      items:
+        type: string
+      example:
+        - 39f9f768-a7f9-4c91-9557-3328c53dd054
+        - 6c0e2f1a-8b4d-4c3e-9f7a-1d2e3f4a5b6c
     policy:
       $ref: '#/endpoint_policy'
     tools:
@@ -259,12 +280,18 @@ endpoint_version:
       example: alice
     connection_selection:
       type: string
-      enum: [connectionSelectionUnspecified, single, multiple]
-      description: Account selection mode for this version (`single` or `multiple`).
+      enum: [connectionSelectionUnspecified, single, multiple, selected]
+      description: Account selection mode for this version (`single`, `multiple`, or `selected`).
       example: single
     additional_connection_ids:
       type: array
       description: Extra connection IDs explicitly added alongside the actor's own connections.
+      items:
+        type: string
+      example: []
+    selected_connection_ids:
+      type: array
+      description: Complete list of connection IDs a `selected` version can use, including the actor's own.
       items:
         type: string
       example: []
