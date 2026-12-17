@@ -19,15 +19,15 @@ dev-dependencies: ## Install development tooling using npm
 
 .PHONY: start-mockedproxy
 start-mockedproxy: ## Start a prism proxy (port 8000) targeting a local mock api (port 4010)
-	PROXY_TARGET=$(PROXY_TARGET) docker-compose up -d
+	PROXY_TARGET=$(PROXY_TARGET) docker compose up -d
 
 .PHONY: stop-services
 stop-services: ## Stop the proxy with mock docker services
-	docker-compose down
+	docker compose down
 
 .PHONY: start-prodproxy
 start-prodproxy: ## Start a proxy to the production
-	 PROXY_TARGET=https://api.digitalocean.com docker-compose up proxy
+	 PROXY_TARGET=https://api.digitalocean.com docker compose up proxy
 
 .PHONY: _sleep
 _sleep:
