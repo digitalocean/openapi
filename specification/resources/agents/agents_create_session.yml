@@ -20,6 +20,10 @@ description: |-
   persisted on the session row. Query parameters `openai_session_id` and `resume_on_topoff` apply to
   both forms; when both the JSON body field and `?resume_on_topoff=` are present, the query
   parameter wins.
+
+  Send an `Idempotency-Key` with every create so that a retry after a timeout cannot make a second
+  session. A retry with the same key and body within 24 hours returns the session the first request
+  created. Use the same key on every retry of one call.
 tags:
 - Harness Runtime
 parameters:
@@ -32,6 +36,18 @@ parameters:
     type: string
     example: device-uuid-example
   example: device-uuid-example
+- in: header
+  name: Idempotency-Key
+  required: false
+  description: >-
+    Optional key that makes retries safe. Within 24 hours, the same key and body return the
+    session the first request created, and the same key with a different body returns `422`.
+    Applies to both the JSON and the YAML request forms.
+  schema:
+    type: string
+    maxLength: 255
+    example: 7f9c2ba4-e88f-4c2a-9d1e-0b6a1f3c5d21
+  example: 7f9c2ba4-e88f-4c2a-9d1e-0b6a1f3c5d21
 - in: query
   name: openai_session_id
   required: false
@@ -65,7 +81,10 @@ requestBody:
         $ref: models/definitions.yml#/create_session_config_request
 responses:
   '200':
-    description: Session row allocated; sandbox boot continues asynchronously.
+    description: >-
+      Session row allocated (for a team whose sessions are not region-aware), or a replay of an
+      earlier create with the same Idempotency-Key and body. Sandbox boot continues asynchronously.
+      Do not use the status code to tell a replay from a new session.
     headers: &id002
       ratelimit-limit:
         $ref: ../../shared/headers.yml#/ratelimit-limit
@@ -73,6 +92,16 @@ responses:
         $ref: ../../shared/headers.yml#/ratelimit-remaining
       ratelimit-reset:
         $ref: ../../shared/headers.yml#/ratelimit-reset
+    content:
+      application/json:
+        schema:
+          $ref: models/definitions.yml#/create_session_response
+  '201':
+    description: >-
+      Session row allocated, for a team whose sessions are region-aware, or a replay of an earlier
+      create with the same Idempotency-Key and body. The `Location` header names the session.
+      Sandbox boot continues asynchronously.
+    headers: *id002
     content:
       application/json:
         schema:
@@ -108,9 +137,12 @@ responses:
     $ref: ../../shared/responses/not_found.yml
   '409':
     description: >-
-      Team is at the active-session quota, a live session name already exists, or the requested
-      workspace_id is not AVAILABLE (attached to another session, still being saved, FAILED, or being
-      deleted).
+      Branch on the error `id`. Permanent until the caller changes the request or frees capacity:
+      `session_quota_exceeded` (the team is at its active-session limit) or `name_conflict` (a live
+      session already has this name). Transient, retry in a moment with the same Idempotency-Key:
+      `idempotency_in_progress` (the first request with this key is still running). Any other `id`
+      is not retried automatically, for example when the requested `workspace_id` is not AVAILABLE
+      (attached to another session, still being saved, FAILED, or being deleted).
     headers: *id002
     content:
       application/json:
@@ -130,6 +162,15 @@ responses:
       application/json:
         schema:
           $ref: models/definitions.yml#/error
+  '422':
+    description: >-
+      `idempotency_key_reused`: the Idempotency-Key was already used with a different body.
+      Permanent for this key; send the new request with a new key.
+    headers: *id002
+    content:
+      application/json:
+        schema:
+          $ref: models/definitions.yml#/error
   '500':
     $ref: ../../shared/responses/server_error.yml
   '501':
@@ -140,7 +181,7 @@ responses:
         schema:
           $ref: models/definitions.yml#/error
   '503':
-    description: Secrets Manager is unavailable.
+    description: Secrets Manager is unavailable. Retry with the same Idempotency-Key.
     headers: *id002
     content:
       application/json:
