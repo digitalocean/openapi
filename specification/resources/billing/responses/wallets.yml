@@ -22,6 +22,12 @@ content:
       wallets:
         - type: agents_and_inference
           balance: '25.00'
+          supported_deposit_amounts:
+            - '5.00'
+            - '10.00'
+            - '25.00'
+            - '50.00'
+            - '100.00'
           auto_reload:
             enabled: true
             amount: '50.00'

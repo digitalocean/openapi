@@ -4,8 +4,9 @@ summary: Update a Spend Alert
 
 description: >-
   To replace a spend alert, send a PUT request to
-  `/v2/billing/my/spend_alerts/$SPEND_ALERT_ID` with every field. Alerts
-  with a `model_access_key` scope can't be updated through the API yet.
+  `/v2/billing/my/spend_alerts/$SPEND_ALERT_ID`. `scope` is optional and
+  defaults to `{"type": "account"}` when omitted. Alerts with a
+  `model_access_key` scope can't be updated through the API yet.
 
 tags:
   - Billing

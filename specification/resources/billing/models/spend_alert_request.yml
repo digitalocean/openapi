@@ -29,7 +29,9 @@ properties:
       - 100
   scope:
     type: object
-    description: What spend the alert covers. Only `account` is supported.
+    description: >-
+      What spend the alert covers. Optional; defaults to `{"type": "account"}`
+      when omitted. Only `account` is supported.
     properties:
       type:
         type: string
@@ -43,4 +45,3 @@ required:
   - name
   - threshold_amount
   - milestones_percentages
-  - scope

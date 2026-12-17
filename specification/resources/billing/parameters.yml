@@ -56,8 +56,8 @@ idempotency_key:
   description: >-
     Optional key that makes retries safe. Retrying with the same key returns
     the original deposit instead of charging again, and reusing a key with a
-    different `amount` returns `400`. Up to 176 bytes. Without the header,
-    every request is a new purchase.
+    different `amount` returns `400`. Up to 176 bytes. Without this header,
+    retrying a request charges the payment method again as a new purchase.
   in: header
   schema:
     type: string
@@ -68,8 +68,8 @@ idempotency_key:
 deposit_amount:
   name: amount
   description: >-
-    The deposit amount in USD. Must match an available credit pack, in $5
-    increments.
+    The deposit amount in decimal USD. Must match one of the wallet's
+    `supported_deposit_amounts` returned by `GET /v2/billing/my/wallets`.
   in: query
   schema:
     type: string

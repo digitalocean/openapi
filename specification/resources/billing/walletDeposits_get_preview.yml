@@ -4,9 +4,11 @@ summary: Preview a Wallet Deposit
 
 description: >-
   To see what a deposit would cost before making it, send a GET request to
-  `/v2/billing/my/wallets/$WALLET_TYPE/deposits/preview` with the `amount`.
-  The response includes the tax charged with the deposit and the total the
-  default payment method would be charged. Nothing is charged.
+  `/v2/billing/my/wallets/$WALLET_TYPE/deposits/preview` with the `amount`
+  (valid amounts are listed in `supported_deposit_amounts` from
+  `GET /v2/billing/my/wallets`). The response includes the tax charged with
+  the deposit and the total the default payment method would be charged.
+  Nothing is charged.
 
 tags:
   - Billing

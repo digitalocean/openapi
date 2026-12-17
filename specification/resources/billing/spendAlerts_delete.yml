@@ -4,8 +4,9 @@ summary: Delete a Spend Alert
 
 description: >-
   To delete a spend alert, send a DELETE request to
-  `/v2/billing/my/spend_alerts/$SPEND_ALERT_ID`. Deleting a
-  `model_access_key` alert that paused its key resumes the key.
+  `/v2/billing/my/spend_alerts/$SPEND_ALERT_ID`. A `204` status code with no
+  body is returned when the alert is deleted. Deleting a `model_access_key`
+  alert that paused its key resumes the key.
 
 tags:
   - Billing
@@ -14,8 +15,8 @@ parameters:
   - $ref: 'parameters.yml#/spend_alert_id'
 
 responses:
-  '200':
-    $ref: 'responses/spend_alert_deleted.yml'
+  '204':
+    $ref: '../../shared/responses/no_content.yml'
 
   '401':
     $ref: '../../shared/responses/unauthorized.yml'

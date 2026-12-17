@@ -5,8 +5,9 @@ summary: Create a Spend Alert
 description: >-
   To create a spend alert, send a POST request to
   `/v2/billing/my/spend_alerts`. A notification is sent each time spend
-  reaches one of the `milestones_percentages` of `threshold_amount`. An
-  account can have up to 50 spend alerts; creating more returns a 400.
+  reaches one of the `milestones_percentages` of `threshold_amount`. `scope`
+  is optional and defaults to `{"type": "account"}` when omitted. An account
+  can have up to 50 spend alerts; creating more returns a 400.
 
 tags:
   - Billing
@@ -28,7 +29,7 @@ requestBody:
           type: account
 
 responses:
-  '200':
+  '201':
     $ref: 'responses/spend_alert.yml'
 
   '400':

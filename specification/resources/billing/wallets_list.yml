@@ -5,8 +5,8 @@ summary: List Wallets
 description: >-
   To list the account's prepaid balance, trial credit, and product wallets,
   send a GET request to `/v2/billing/my/wallets`. Each wallet includes its
-  balance, any products blocked because the wallet ran out of credit, and its
-  automatic reload settings.
+  balance, supported deposit amounts, any products blocked because the wallet
+  ran out of credit, and its automatic reload settings.
 
 tags:
   - Billing

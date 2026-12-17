@@ -5,8 +5,10 @@ summary: Update Wallet Automatic Reload Settings
 description: >-
   To change a wallet's automatic reload settings, send a PATCH request to
   `/v2/billing/my/wallets/$WALLET_TYPE/auto_reload`. Only the fields you send
-  are changed. `amount` must match an available credit pack, and turning
-  automatic reload on requires a chargeable payment method on the account.
+  are changed. `amount` must match one of the wallet's
+  `supported_deposit_amounts` returned by `GET /v2/billing/my/wallets`, and
+  turning automatic reload on requires a chargeable payment method on the
+  account.
 
 tags:
   - Billing
@@ -29,8 +31,9 @@ requestBody:
           amount:
             type: string
             description: >-
-              Amount to deposit when automatic reload triggers, in USD. Must
-              match an available credit pack.
+              Amount to deposit when automatic reload triggers, in decimal
+              USD. Must match one of the wallet's `supported_deposit_amounts`
+              returned by `GET /v2/billing/my/wallets`.
             example: '50.00'
           threshold:
             type: string

@@ -2,14 +2,18 @@ operationId: walletDeposits_create
 
 summary: Deposit Into a Wallet
 
-description: >-
+description: |
   To buy credit for a wallet, send a POST request to
-  `/v2/billing/my/wallets/$WALLET_TYPE/deposits` with the `amount`. The
-  account's default payment method is charged right away. The request fails
-  if the account has an outstanding balance or the payment is declined.
+  `/v2/billing/my/wallets/$WALLET_TYPE/deposits` with the `amount` (valid
+  amounts are listed in `supported_deposit_amounts` from
+  `GET /v2/billing/my/wallets`). The account's default payment method is
+  charged right away. The request fails if the account has an outstanding
+  balance or the payment is declined.
 
-  Send an `Idempotency-Key` header to make retries safe. Without it, every
-  request is a new purchase.
+  Send an `Idempotency-Key` header to make retries safe. Retrying with the
+  same key returns the original deposit instead of charging again. Without
+  `Idempotency-Key`, retrying a request charges the payment method again as a
+  new purchase.
 
 tags:
   - Billing
@@ -28,8 +32,9 @@ requestBody:
           amount:
             type: string
             description: >-
-              Amount to add to the wallet, in USD. Must match an available
-              credit pack, in $5 increments.
+              Amount to add to the wallet, in decimal USD. Must match one of
+              the wallet's `supported_deposit_amounts` returned by
+              `GET /v2/billing/my/wallets`.
             example: '50.00'
         required:
           - amount
@@ -37,7 +42,7 @@ requestBody:
         amount: '50.00'
 
 responses:
-  '200':
+  '201':
     $ref: 'responses/wallet_deposit.yml'
 
   '400':

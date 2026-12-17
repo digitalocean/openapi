@@ -3,6 +3,10 @@ type: object
 description: Droplet bandwidth usage for one billing period.
 
 properties:
+  billing_period:
+    type: string
+    description: Billing period in `YYYY-MM` format.
+    example: '2026-12'
   quota_gb:
     type: string
     description: Bandwidth included in the account's pool for the period, in GB.

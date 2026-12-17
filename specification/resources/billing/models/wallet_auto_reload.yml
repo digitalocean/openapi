@@ -10,8 +10,9 @@ properties:
   amount:
     type: string
     description: >-
-      Amount deposited when automatic reload triggers, in USD. Always matches
-      an available credit pack.
+      Amount deposited when automatic reload triggers, in decimal USD.
+      Matches one of the wallet's `supported_deposit_amounts` returned by
+      `GET /v2/billing/my/wallets`.
     example: '50.00'
   threshold:
     type: string

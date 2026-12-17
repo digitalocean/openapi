@@ -21,12 +21,14 @@ content:
 
     example:
       current:
+        billing_period: '2026-12'
         quota_gb: '2000'
         projected_quota_gb: '2000'
         usage_gb: '412.5'
         as_of: '2026-12-15T06:00:00Z'
         updated_at: '2026-12-15T06:05:00Z'
       previous:
+        billing_period: '2026-11'
         quota_gb: '1000'
         projected_quota_gb: '1000'
         usage_gb: '150.25'
