@@ -78,6 +78,14 @@ properties:
       MicroVM when it is paused.
     example: true
 
+  privileged:
+    type: boolean
+    description: >-
+      Whether the workload runs under the privileged profile, which an image
+      that runs its own container engine, such as Docker, needs. Fixed at
+      create.
+    example: false
+
   http_protocol:
     type: string
     enum:

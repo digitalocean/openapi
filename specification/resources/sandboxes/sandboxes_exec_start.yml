@@ -6,7 +6,10 @@ description: |
   Start a command in a sandbox and stream output as Server-Sent Events. Set
   `pty` to allocate a pseudo-terminal. When `pty` or `keep_stdin_open` is set,
   the stream begins with event `started` containing `exec_id` for later
-  resize and stdin writes.
+  resize and stdin writes. With `pty` and `keep_alive`, closing the stream
+  detaches instead of ending the PTY; reattach with
+  `GET .../exec/{exec_id}/stream` and end it with
+  `POST .../exec/{exec_id}/kill`.
 
 tags:
   - Sandboxes

@@ -1,0 +1,18 @@
+type: object
+
+description: One kickoff input declaration for a `crewai` agent.
+
+required:
+  - type
+
+properties:
+  type:
+    type: string
+    description: >-
+      One of `string`, `integer`, `number`, or `boolean`.
+    example: string
+
+  required:
+    type: boolean
+    description: Refuse a turn that leaves the input unset.
+    example: true

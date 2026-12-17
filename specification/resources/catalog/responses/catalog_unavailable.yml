@@ -1,0 +1,9 @@
+description: The catalog can't be read right now. Try again shortly.
+
+content:
+  application/json:
+    schema:
+      $ref: '../../../shared/models/error.yml'
+    example:
+      id: service_unavailable
+      message: product catalog is unavailable

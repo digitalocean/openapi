@@ -1,0 +1,48 @@
+type: object
+
+description: >-
+  Either a DigitalOcean catalog ref (when `url` is empty, for example
+  `name=do.actions`) or an inline MCP server (when `url` is set).
+
+required:
+  - name
+
+properties:
+  name:
+    type: string
+    description: >-
+      Name of an inline MCP server, or a DigitalOcean catalog ref (for example
+      `do.actions`).
+    example: do.actions
+
+  url:
+    type: string
+    description: HTTPS URL of an inline MCP server. Omit for a catalog ref.
+    example: https://mcp.example.com/sse
+
+  tools:
+    type: array
+    items:
+      type: string
+    description: >-
+      Tool names or toolbelt refs to expose from this server. Empty exposes
+      every tool the server offers.
+    example:
+      - list_droplets
+      - create_droplet
+
+  preload_tools:
+    type: array
+    items:
+      type: string
+    description: >-
+      Catalog refs only. Tool names to preload into the agent's context.
+    example:
+      - list_droplets
+
+
+  auth:
+    allOf:
+      - $ref: 'sandbox_agent_tool_auth.yml'
+    description: >-
+      Inline MCP servers only. Authentication header sent to `url`.

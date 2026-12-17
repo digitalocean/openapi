@@ -152,26 +152,14 @@ file_path_optional:
     type: string
   example: /workspace
 
-as_archive:
-  in: query
-  name: as_archive
-  required: false
-  description: >-
-    When true, send the path as a tar archive. Required to download a
-    directory.
+transfer_id:
+  in: path
+  name: transfer_id
+  description: The ID of the file upload or download, from the call that started it.
+  required: true
   schema:
-    type: boolean
-  example: false
-
-is_archive:
-  in: query
-  name: is_archive
-  required: false
-  description: >-
-    When true, the request body is a tar archive to extract at `path`.
-  schema:
-    type: boolean
-  example: false
+    type: string
+  example: 44444444-5555-4666-8777-888888888888
 
 list_depth:
   in: query
@@ -210,3 +198,110 @@ idempotency_key:
     maxLength: 255
     example: 7f9c2ba4-e88f-4c2a-9d1e-0b6a1f3c5d21
   example: 7f9c2ba4-e88f-4c2a-9d1e-0b6a1f3c5d21
+
+wait:
+  in: query
+  name: wait
+  required: false
+  description: >-
+    When true, block until the process exits and fill `stdout`, `stderr`, and
+    `exit_code` in the response. Example:
+    `POST /v2/sandboxes/{id}/commands?wait=true`.
+  schema:
+    type: boolean
+  example: false
+
+file_watch_path:
+  in: query
+  name: path
+  required: true
+  description: >-
+    The directory to watch, relative to the workspace or absolute inside it.
+  schema:
+    type: string
+  example: /workspace
+
+file_watch_recursive:
+  in: query
+  name: recursive
+  required: false
+  description: >-
+    Also watch the directories below `path`, including ones created later.
+  schema:
+    type: boolean
+  example: true
+
+agent_request_id:
+  in: path
+  name: request_id
+  required: true
+  description: The human-in-the-loop request identifier from an agent event.
+  schema:
+    type: string
+  example: hitl_example
+
+agent_device_uuid:
+  in: header
+  name: X-Device-UUID
+  required: false
+  description: >-
+    Optional hardware device id. Recorded on HITL decisions and identifies one
+    client install on the event stream.
+  schema:
+    type: string
+  example: d1e2f3a4-b5c6-7890-abcd-ef1234567890
+
+agent_replay_only:
+  in: query
+  name: replay_only
+  required: false
+  description: >-
+    Write the selected history and then close the stream, rather than going
+    live.
+  schema:
+    type: boolean
+    default: false
+  example: false
+
+agent_replay_from:
+  in: query
+  name: replay_from
+  required: false
+  description: >-
+    Event-id pagination cursor for the `replay_only` lane only; return events
+    after this one.
+  schema:
+    type: string
+  example: ''
+
+agent_cursor:
+  in: query
+  name: cursor
+  required: false
+  description: >-
+    Query-param equivalent of `Last-Event-ID` for clients that cannot set
+    request headers.
+  schema:
+    type: string
+  example: ''
+
+agent_device_id:
+  in: query
+  name: device_id
+  required: false
+  description: Query-param equivalent of `X-Device-UUID`.
+  schema:
+    type: string
+  example: ''
+
+agent_last_event_id:
+  in: header
+  name: Last-Event-ID
+  required: false
+  description: >-
+    The last event this client rendered. Marks the request a reconnect so the
+    stream serves strictly what follows it.
+  schema:
+    type: string
+  example: 01K9YQ0R2M4A7X
+

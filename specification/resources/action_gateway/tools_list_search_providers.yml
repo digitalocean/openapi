@@ -1,9 +1,9 @@
 operationId: tools_list_search_providers
 summary: Search Providers
 description: >-
-  Returns the providers of `GET /v2/action-gateway/tools/providers` whose name, display name, or description
-  contains query, case-insensitively, sorted by name. Cursor-paged with `page_size` and `page_token`;
-  no total is reported.
+  Returns active catalog providers and your team's registered MCP servers whose name, display name,
+  or description matches `query` (case-insensitive), sorted by name. Cursor-paged with `page_size`
+  and `page_token`.
 tags:
 - Action Gateway
 parameters:

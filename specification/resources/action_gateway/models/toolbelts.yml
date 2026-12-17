@@ -211,8 +211,8 @@ toolbelt_create:
       type: string
       pattern: '^[a-z][a-z0-9_-]{0,63}$'
       description: >-
-        Toolbelt name, unique among your team's active toolbelts. Must match `^`[a-z]``[a-z0-9_-]`{0,63}$`;
-        `search` is reserved.
+        Toolbelt name, unique among your team's active toolbelts. Must match
+        `^[a-z][a-z0-9_-]{0,63}$`; `search` is reserved.
       example: search-toolbelt
     version:
       type: string

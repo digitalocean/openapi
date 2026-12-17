@@ -1,8 +1,9 @@
 operationId: actorLimits_delete
 summary: Clear an Actor's Limits
 description: >-
-  Removes the actor's overrides for the listed categories, which then follow your team's limits again.
-  Clearing a category without an override succeeds.
+  Removes overrides for the listed categories so they fall back to your team's limits. Clearing a
+  category without an override succeeds. Returns 404 if the actor has no visible sessions,
+  connections, or existing limit overrides.
 tags:
 - Action Gateway
 parameters:

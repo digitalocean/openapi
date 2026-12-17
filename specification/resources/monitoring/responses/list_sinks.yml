@@ -14,6 +14,6 @@ content:
       properties:
         sinks:
           type: array
-          description: "List of sinks identified by their URNs."
+          description: "List of sinks identified by their IDs."
           items:
             $ref: '../models/sinks_response.yml'

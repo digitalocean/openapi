@@ -1,0 +1,54 @@
+description: >-
+  The product groups, under the `groups` key. Every group comes after the group it
+  belongs to.
+
+content:
+  application/json:
+    schema:
+      type: object
+      properties:
+        groups:
+          type: array
+          items:
+            $ref: '../models/product_group.yml'
+        terms:
+          $ref: '../models/terms.yml'
+      required:
+        - groups
+        - terms
+
+    example:
+      groups:
+        - id: compute
+          name: Compute
+          searchable_attributes:
+            - cpu_generation
+            - cpu_type
+            - disk_gb
+            - memory_gb
+            - network_throughput_gbps
+            - plan_family
+            - size_slug
+            - vcpu
+        - id: droplets
+          name: Droplets
+          parent_id: compute
+          searchable_attributes:
+            - cpu_type
+            - disk_gb
+            - memory_gb
+            - network_throughput_gbps
+            - plan_family
+            - size_slug
+            - vcpu
+        - id: droplet-dedicated-amd
+          name: Dedicated AMD
+          parent_id: droplets
+          searchable_attributes:
+            - cpu_type
+            - disk_gb
+            - memory_gb
+            - network_throughput_gbps
+            - plan_family
+            - vcpu
+      terms: All prices are exclusive of applicable taxes. This API is currently in Public Preview.

@@ -1,0 +1,4 @@
+type: object
+
+description: >-
+  The watcher is armed; changes made after this event are reported.

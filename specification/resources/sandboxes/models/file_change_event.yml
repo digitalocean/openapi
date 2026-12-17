@@ -1,0 +1,12 @@
+type: object
+
+description: A change under a watched directory.
+
+properties:
+  name:
+    type: string
+    description: Path of the changed entry, relative to the watched directory.
+    example: src/main.go
+
+  type:
+    $ref: 'file_event_type.yml'

@@ -1,0 +1,33 @@
+description: >-
+  A streaming response of directory-watch events. Each chunk is a JSON object
+  with either `result` (a watch event) or `error` (a stream transport error),
+  matching the grpc-gateway stream envelope.
+
+headers:
+  ratelimit-limit:
+    $ref: '../../../shared/headers.yml#/ratelimit-limit'
+  ratelimit-remaining:
+    $ref: '../../../shared/headers.yml#/ratelimit-remaining'
+  ratelimit-reset:
+    $ref: '../../../shared/headers.yml#/ratelimit-reset'
+
+content:
+  application/json:
+    schema:
+      type: object
+      properties:
+        result:
+          $ref: '../models/file_watch_event.yml'
+        error:
+          $ref: '../models/stream_error.yml'
+    examples:
+      Started Event:
+        value:
+          result:
+            started: {}
+      Change Event:
+        value:
+          result:
+            change:
+              name: src/main.go
+              type: FILE_EVENT_TYPE_WRITE

@@ -1,0 +1,93 @@
+sku:
+  name: sku
+  description: The SKU to look up, formatted as `1-XX-XXXXX-XXXXX`. Pass exactly one.
+  in: query
+  required: true
+  schema:
+    type: string
+  example: 1-DR-DROPL-00700
+
+group_id:
+  name: group_id
+  description: >-
+    The `id` of a product group, as returned by the
+    [List Product Groups](#operation/catalog_list_product_groups) endpoint.
+  in: path
+  required: true
+  schema:
+    type: string
+  example: droplet-dedicated-amd
+
+filter:
+  name: filter
+  description: |-
+    Only return SKUs whose attribute matches. Written as name, operator and value, such
+    as `vcpu>=32` or `gpu_model=nvidia_h100`. Operators are `=`, `>`, `>=`, `<` and `<=`.
+    `=` compares text without regard to case; the other operators need a number.
+
+    Repeat the parameter to combine filters; a SKU must match all of them. Up to 20
+    filters are allowed. When searching a group, only attributes in the group's
+    `searchable_attributes` can be used. When searching the whole catalog, any
+    attribute that is searchable in at least one group can be used.
+  in: query
+  required: false
+  schema:
+    type: array
+    items:
+      type: string
+  style: form
+  explode: true
+  example:
+    - vcpu>=32
+    - disk_gb>=50
+
+max_monthly_price:
+  name: max_monthly_price
+  description: >-
+    Only return prices whose `monthly_cap` is at or below this amount. SKUs left with no
+    prices are not returned.
+  in: query
+  required: false
+  schema:
+    type: string
+  example: '900'
+
+skus:
+  name: skus
+  description: >-
+    Only return these SKUs, formatted as `1-XX-XXXXX-XXXXX`. Repeat the parameter for
+    each SKU, up to 100.
+  in: query
+  required: false
+  schema:
+    type: array
+    items:
+      type: string
+  style: form
+  explode: true
+  example:
+    - 1-DR-DROPL-00700
+    - 1-DR-DROPL-00701
+
+page_size:
+  name: page_size
+  description: Number of SKUs to return per page.
+  in: query
+  required: false
+  schema:
+    type: integer
+    minimum: 1
+    maximum: 100
+    default: 20
+  example: 20
+
+page_token:
+  name: page_token
+  description: >-
+    The `next_page_token` from the previous response. Leave it out to get the
+    first page.
+  in: query
+  required: false
+  schema:
+    type: string
+  example: eyJvZmZzZXQiOjF9

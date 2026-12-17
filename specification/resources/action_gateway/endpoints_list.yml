@@ -12,6 +12,7 @@ parameters:
 - $ref: endpoint_parameters.yml#/page_token
 - $ref: endpoint_parameters.yml#/name
 - $ref: endpoint_parameters.yml#/actor_id
+- $ref: endpoint_parameters.yml#/default_only
 responses:
   '200':
     description: The request was successful.

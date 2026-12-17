@@ -4,7 +4,7 @@ summary: Delete a Workspace
 
 description: |
   Delete a workspace and its data. Only a workspace that is not attached to a
-  sandbox can be deleted.
+  sandbox can be deleted. A successful request returns `204 No Content`.
 
 tags:
   - Sandboxes
@@ -13,8 +13,8 @@ parameters:
   - $ref: 'parameters.yml#/workspace_id'
 
 responses:
-  '200':
-    $ref: 'responses/deleted.yml'
+  '204':
+    $ref: '../../shared/responses/no_content.yml'
 
   '401':
     $ref: '../../shared/responses/unauthorized.yml'

@@ -1,0 +1,45 @@
+type: object
+
+description: A SKU with its attributes and current prices.
+
+properties:
+  sku:
+    type: string
+    description: The SKU's billing identifier.
+    example: 1-DR-DROPL-00700
+
+  display_name:
+    type: string
+    description: Name of the SKU.
+    example: v5 General Purpose
+
+  group:
+    description: The most specific product group the SKU belongs to.
+    allOf:
+      - $ref: 'product_group_ref.yml'
+
+  attributes:
+    type: array
+    description: Properties of the SKU, sorted by name.
+    items:
+      $ref: 'attribute.yml'
+
+  prices:
+    type: array
+    description: How the SKU is charged.
+    items:
+      $ref: 'catalog_price.yml'
+
+  allowances:
+    type: array
+    description: Free usage that comes with the SKU.
+    items:
+      $ref: 'catalog_allowance.yml'
+
+required:
+  - sku
+  - display_name
+  - group
+  - attributes
+  - prices
+  - allowances

@@ -1,8 +1,9 @@
 operationId: mcpServers_patch
 summary: Update an MCP Server
 description: >-
-  Changes the server's description, which is shown on its catalog card immediately. The endpoint and credentials
-  cannot be changed; to change them, delete the server and register it again.
+  Updates the server's `description` and optional per-vendor discovery rate limit
+  (`discoveries_per_minute`). Endpoint and credentials are immutable; delete and re-register the
+  server to change them.
 tags:
 - Action Gateway
 parameters:

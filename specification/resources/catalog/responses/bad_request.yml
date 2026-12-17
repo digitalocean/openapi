@@ -1,0 +1,11 @@
+description: >-
+  A query parameter is invalid, such as an unknown parameter, a malformed filter or
+  SKU, or a `page_size` out of range. `message` says which.
+
+content:
+  application/json:
+    schema:
+      $ref: '../../../shared/models/error.yml'
+    example:
+      id: bad_request
+      message: filter "vcpu>=abc" needs a numeric value for >=
