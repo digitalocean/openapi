@@ -151,6 +151,25 @@ properties:
     example:
       - exec nginx -g 'daemon off;'
 
+  privileged:
+    type: boolean
+    description: |
+      Whether the workload runs under the privileged profile, which an image
+      that runs its own container engine, such as Docker, needs. A privileged
+      workload has every Linux capability, access to the MicroVM's devices,
+      and a writable `/sys`. Fixed at create.
+
+      Omit it to use your team's default: privileged when Docker workloads
+      are enabled for your team, and unprivileged otherwise. Set it to
+      `false` to run this MicroVM unprivileged on a team that has Docker
+      workloads enabled. `true` is rejected for a team that does not.
+
+      Only valid with `source.oci_ref`. With `source.checkpoint_id`, setting
+      it at all is rejected: a MicroVM restored from a checkpoint captured
+      from a MicroVM keeps its origin's value, and a MicroVM created from a
+      checkpoint prepared from an image is unprivileged.
+    example: false
+
   tags:
     type: array
     items:
