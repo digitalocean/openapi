@@ -24,6 +24,14 @@ bad_request:
           value:
             code: INVALID_AUTO_PAUSE
             message: "auto_pause.enabled cannot be false; omit it to keep the 5 minute default, or set idle_timeout up to the account maximum"
+        Privileged Without an Image Source:
+          value:
+            code: INVALID_PRIVILEGED
+            message: "privileged may only be set when source.oci_ref is set"
+        Privileged Not Available:
+          value:
+            code: FAILED_PRECONDITION
+            message: "privileged is not available for this account"
         Invalid Idle Timeout:
           value:
             code: INVALID_IDLE_TIMEOUT
