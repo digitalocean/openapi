@@ -67,4 +67,4 @@ autorest-typescript: dev-dependencies bundle
 
 .PHONY: preview
 preview: dev-dependencies ## Launch the docs preview server (openapi) and watch for file changes
-	SPEC_FILE=${SPEC_FILE} npm run preview
+	SWAGGER_JSON=${SPEC_FILE} npm run preview
