@@ -1,17 +1,23 @@
 type: object
 
-description: The body of a start-sandbox-command request.
-
-required:
-  - cmd
+description: >-
+  The body of a start-sandbox-command request. Set exactly one of `cmd` (run
+  directly, with `args`) or `command` (run as `bash -lc`).
 
 properties:
   cmd:
     type: string
     description: >-
-      Executable (not a shell string). Use `cmd="bash"`, `args=["-lc", "..."]`
-      for a shell.
+      Executable to run directly, with no shell. Use `command` instead to run a
+      shell string. Not valid together with `command`.
     example: bash
+
+  command:
+    type: string
+    description: >-
+      Shell string, run as `bash -lc <command>`. Not valid together with `cmd`
+      or `args`.
+    example: echo hello
 
   args:
     type: array

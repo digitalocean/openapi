@@ -3,8 +3,9 @@ operationId: sandboxes_create_command
 summary: Start a Sandbox Command
 
 description: |
-  Start a command and return its `pid`. By default the process keeps running
-  after this call returns; use the attach stream to read output.
+  Start a command and return its `pid`. Set either `cmd` and `args` (run
+  directly, no shell) or `command` (run as `bash -lc`). By default the process
+  keeps running after this call returns; use the attach stream to read output.
 
   Pass `wait=true` to block until the process exits. The response then also
   includes `stdout`, `stderr`, `exit_code`, and truncation / timeout flags.
@@ -30,6 +31,10 @@ requestBody:
             args:
               - "-lc"
               - "echo hello"
+            cwd: /workspace
+        Start Shell Command:
+          value:
+            command: echo hello
             cwd: /workspace
         Start And Wait:
           value:

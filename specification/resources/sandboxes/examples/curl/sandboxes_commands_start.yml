@@ -7,6 +7,13 @@ source: |-
     -d '{"cmd":"bash","args":["-lc","echo hello"],"cwd":"/workspace"}' \
     "https://api.digitalocean.com/v2/sandboxes/01a0ef1a-d873-793d-ae6a-5dd6239be62a/commands"
 
+  # Shell string, run as `bash -lc`.
+  curl -X POST \
+    -H "Content-Type: application/json" \
+    -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+    -d '{"command":"echo hello && ls","cwd":"/workspace"}' \
+    "https://api.digitalocean.com/v2/sandboxes/01a0ef1a-d873-793d-ae6a-5dd6239be62a/commands"
+
   # Block until exit: also returns stdout/stderr/exit_code.
   curl -X POST \
     -H "Content-Type: application/json" \
