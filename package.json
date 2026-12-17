@@ -38,5 +38,9 @@
   "bugs": {
     "url": "https://github.com/digitalocean/openapi/issues"
   },
-  "homepage": "https://github.com/digitalocean/openapi#readme"
+  "homepage": "https://github.com/digitalocean/openapi#readme",
+  "overrides": {
+    "@stoplight/spectral-rulesets": "1.18.1",
+    "lodash": "^4.18.1"
+  }
 }
