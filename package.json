@@ -3,14 +3,14 @@
   "version": "2.0.0",
   "description": "OpenAPI v3 specification for DigitalOcean's public API v2.",
   "devDependencies": {
-    "@redocly/cli": "^1.0.0-beta.104",
-    "@stoplight/spectral-cli": "^6.15.0",
-    "ajv": "8.17.1",
-    "ajv-formats": "2.1.1",
-    "autorest": "^3.6.1",
-    "js-yaml": "4.1.0",
-    "newman": "^6.0.0",
-    "openapi-to-postmanv2": "^4.21.0"
+    "@redocly/cli": "^2.95.1",
+    "@stoplight/spectral-cli": "^6.17.1",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "autorest": "^3.8.0",
+    "js-yaml": "5.6.0",
+    "newman": "^6.2.3",
+    "openapi-to-postmanv2": "^6.4.6"
   },
   "scripts": {
     "test:action-gateway": "node tests/action-gateway-endpoints.test.cjs",
@@ -21,7 +21,7 @@
     "collection": "openapi2postmanv2",
     "autorest": " autorest",
     "newman": "newman run",
-    "preview": "openapi preview-docs ${SPEC_FILE}"
+    "preview": "openapi preview"
   },
   "repository": {
     "type": "git",
@@ -38,5 +38,9 @@
   "bugs": {
     "url": "https://github.com/digitalocean/openapi/issues"
   },
-  "homepage": "https://github.com/digitalocean/openapi#readme"
+  "homepage": "https://github.com/digitalocean/openapi#readme",
+  "overrides": {
+    "@stoplight/spectral-rulesets": "1.18.1",
+    "lodash": "^4.18.1"
+  }
 }
