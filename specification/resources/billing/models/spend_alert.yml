@@ -1,0 +1,47 @@
+type: object
+
+properties:
+  id:
+    type: string
+    description: The ID of the spend alert, as a string.
+    example: '7'
+  name:
+    type: string
+    description: The name of the spend alert.
+    example: Monthly budget
+  threshold_amount:
+    type: string
+    description: Spend amount the milestones are measured against, in USD.
+    example: '250.00'
+  milestones_percentages:
+    type: array
+    description: >-
+      Percentages of `threshold_amount` that send a notification, sorted in
+      ascending order.
+    items:
+      type: integer
+      minimum: 1
+      maximum: 100
+    example:
+      - 50
+      - 90
+      - 100
+  scope:
+    $ref: 'spend_alert_scope.yml'
+  pause_requests_enabled:
+    type: boolean
+    description: >-
+      Whether requests made with the model access key are paused when spend
+      reaches the threshold. Only applies to `model_access_key` alerts.
+      Omitted when `false`.
+    example: false
+  created_at:
+    type: string
+    format: date-time
+    description: When the spend alert was created.
+    example: '2026-12-01T15:04:05Z'
+  updated_at:
+    type: string
+    format: date-time
+    description: When the spend alert was last updated.
+    example: '2026-12-02T09:30:00Z'

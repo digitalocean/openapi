@@ -20,5 +20,7 @@ allOf:
       example: PRE_DEPLOY
     termination:
       $ref: app_job_spec_termination.yml
+    insights:
+      $ref: app_insights_spec.yml
   required:
   - name

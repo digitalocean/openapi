@@ -1,0 +1,12 @@
+lang: Python
+source: |-
+  import os
+  from pydo import Client
+
+  client = Client(token=os.environ.get("DIGITALOCEAN_TOKEN"))
+
+  req = {
+    "enabled": False
+  }
+
+  resp = client.wallet_auto_reload.patch(wallet_type="agents_and_inference", body=req)

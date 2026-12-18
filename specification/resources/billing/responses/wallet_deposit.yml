@@ -1,0 +1,29 @@
+description: >-
+  The response is a JSON object with the new deposit.
+
+headers:
+  ratelimit-limit:
+    $ref: '../../../shared/headers.yml#/ratelimit-limit'
+  ratelimit-remaining:
+    $ref: '../../../shared/headers.yml#/ratelimit-remaining'
+  ratelimit-reset:
+    $ref: '../../../shared/headers.yml#/ratelimit-reset'
+
+content:
+  application/json:
+    schema:
+      type: object
+      properties:
+        deposit:
+          $ref: '../models/wallet_deposit.yml'
+
+    example:
+      deposit:
+        id: 3f9a1c2e-5b7d-4e8f-9a0b-1c2d3e4f5a6b
+        amount: '50.00'
+        tax_amount: '4.00'
+        total_amount: '54.00'
+        status: completed
+        source: manual
+        created_at: '2026-12-01T15:04:05Z'
+        completed_at: '2026-12-01T15:04:09Z'

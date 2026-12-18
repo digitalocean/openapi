@@ -1,0 +1,35 @@
+operationId: billingStanding_get
+
+summary: Retrieve Billing Standing
+
+description: >-
+  To check whether the account is in good standing, send a GET request to
+  `/v2/billing/my/standing`. When a payment is past due, the response says how
+  much to pay to return to good standing.
+
+tags:
+  - Billing
+
+responses:
+  '200':
+    $ref: 'responses/billing_standing.yml'
+
+  '401':
+    $ref: '../../shared/responses/unauthorized.yml'
+
+  '429':
+    $ref: '../../shared/responses/too_many_requests.yml'
+
+  '500':
+    $ref: '../../shared/responses/server_error.yml'
+
+  default:
+    $ref: '../../shared/responses/unexpected_error.yml'
+
+x-codeSamples:
+  - $ref: 'examples/curl/billingStanding_get.yml'
+  - $ref: 'examples/python/billingStanding_get.yml'
+
+security:
+  - bearer_auth:
+    - 'billing:read'

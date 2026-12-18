@@ -1,0 +1,72 @@
+type: object
+
+properties:
+  invoice_uuid:
+    type: string
+    description: UUID of the month-to-date invoice preview.
+    example: 9c4c2f6e-4f5a-4d3b-8b2a-1e2f3a4b5c6d
+  billing_period:
+    type: string
+    description: The billing period, in `YYYY-MM` format.
+    example: '2026-12'
+  issue_date:
+    type: string
+    description: Date the preview was generated, in `YYYY-MM-DD` format.
+    example: '2026-12-15'
+  invoice_generated_at:
+    type: string
+    format: date-time
+    description: When the preview was generated.
+    example: '2026-12-15T14:30:00Z'
+  due_date:
+    type: string
+    description: Date the invoice is due, in `YYYY-MM-DD` format.
+    example: '2027-01-01'
+  amount:
+    type: string
+    description: Total amount due so far this month, in USD.
+    example: '45.67'
+  usage_total:
+    type: string
+    description: Usage charges so far this month before credits, discounts, and taxes, in USD.
+    example: '42.00'
+  user_name:
+    type: string
+    description: Name on the invoice.
+    example: Sammy Shark
+  user_email:
+    type: string
+    description: Email address on the invoice.
+    example: sammy@example.com
+  user_company:
+    type: string
+    description: Company name on the invoice.
+    example: DigitalOcean
+  user_billing_address:
+    allOf:
+      - description: Billing address on the invoice.
+      - $ref: 'billing_address.yml'
+  product_charges:
+    allOf:
+      - description: Product usage charges so far this month, grouped by resource type.
+      - $ref: 'product_usage_charges.yml'
+  overages:
+    allOf:
+      - description: Overages so far this month.
+      - $ref: 'product_usage_charges.yml'
+  credits:
+    allOf:
+      - description: Credits applied so far this month.
+      - $ref: 'product_usage_charges.yml'
+  discounts:
+    allOf:
+      - description: Discounts applied so far this month.
+      - $ref: 'product_usage_charges.yml'
+  credits_and_adjustments:
+    allOf:
+      - description: Credits and adjustments applied so far this month.
+      - $ref: 'product_usage_charges.yml'
+  taxes:
+    allOf:
+      - description: Taxes so far this month.
+      - $ref: 'product_usage_charges.yml'

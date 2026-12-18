@@ -1,0 +1,48 @@
+operationId: microvmImages_list
+
+summary: List MicroVM images
+
+description: |
+  To list the images that DigitalOcean builds and maintains, send a GET
+  request to `/v2/microvms/microvm_images`. The list is ordered by category and
+  then by name. Each item is the newest published version of one image for one
+  architecture, and is the same for every caller. An image with no published
+  version is not listed.
+
+  To list only one category, add the `category` query parameter with a slug
+  from `/v2/microvms/microvm_image_categories`.
+
+tags:
+  - MicroVMs
+
+parameters:
+  - $ref: '../../shared/parameters.yml#/page'
+  - $ref: 'parameters.yml#/microvm_per_page'
+  - $ref: 'parameters.yml#/microvm_image_category'
+  - $ref: 'parameters.yml#/microvm_image_arch'
+
+responses:
+  '200':
+    $ref: 'responses/all_microvm_images.yml'
+
+  '400':
+    $ref: 'responses/errors.yml#/bad_request'
+
+  '401':
+    $ref: '../../shared/responses/unauthorized.yml'
+
+  '429':
+    $ref: '../../shared/responses/too_many_requests.yml'
+
+  '500':
+    $ref: '../../shared/responses/server_error.yml'
+
+  default:
+    $ref: '../../shared/responses/unexpected_error.yml'
+
+x-codeSamples:
+  - $ref: 'examples/curl/microvms_images_list.yml'
+
+security:
+  - bearer_auth:
+      - 'microvm:read'

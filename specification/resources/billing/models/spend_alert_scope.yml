@@ -1,0 +1,29 @@
+type: object
+
+description: What spend the alert covers.
+
+properties:
+  type:
+    type: string
+    description: >-
+      `account` covers all spend on the account: one team, or the whole
+      organization when the token belongs to an organization owner.
+      `model_access_key` covers one model access key. It's returned for
+      alerts created in the control panel and can't be created or updated
+      through the API yet.
+    enum:
+      - account
+      - model_access_key
+    example: account
+  model_access_key_uuid:
+    type: string
+    description: >-
+      UUID of the model access key. Only present when `type` is
+      `model_access_key`.
+    example: b6622388-ce06-4a91-8e11-961304516382
+  model_access_key_name:
+    type: string
+    description: >-
+      Name of the model access key. Read-only, and only present when `type`
+      is `model_access_key`.
+    example: prod-key

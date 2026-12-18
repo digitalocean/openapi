@@ -1,0 +1,10 @@
+lang: Python
+source: |-
+  import os
+  from pydo import Client
+
+  client = Client(token=os.getenv("$DIGITALOCEAN_TOKEN"))
+
+  resource_limits = client.account.list_resource_limits(
+      resources=["droplet_count", "droplet_gpu_count", "volume_count"]
+  )

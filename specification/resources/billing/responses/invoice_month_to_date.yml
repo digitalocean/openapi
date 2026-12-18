@@ -1,0 +1,52 @@
+description: >-
+  The response is a JSON object with the month-to-date invoice preview.
+
+headers:
+  ratelimit-limit:
+    $ref: '../../../shared/headers.yml#/ratelimit-limit'
+  ratelimit-remaining:
+    $ref: '../../../shared/headers.yml#/ratelimit-remaining'
+  ratelimit-reset:
+    $ref: '../../../shared/headers.yml#/ratelimit-reset'
+
+content:
+  application/json:
+    schema:
+      $ref: '../models/invoice_month_to_date.yml'
+
+    example:
+      invoice_uuid: 9c4c2f6e-4f5a-4d3b-8b2a-1e2f3a4b5c6d
+      billing_period: '2026-12'
+      issue_date: '2026-12-15'
+      invoice_generated_at: '2026-12-15T14:30:00Z'
+      due_date: '2027-01-01'
+      amount: '45.67'
+      usage_total: '42.00'
+      user_name: Sammy Shark
+      user_email: sammy@example.com
+      product_charges:
+        name: Product charges
+        amount: '37.00'
+        items:
+          - name: Droplets
+            amount: '25.00'
+            count: '2'
+          - name: Serverless Inference
+            amount: '12.00'
+            count: '1'
+      overages:
+        name: Overages
+        amount: '5.00'
+        items:
+          - name: Droplet bandwidth
+            amount: '5.00'
+            count: '1'
+      credits:
+        name: Credits
+        amount: '-4.00'
+      discounts:
+        name: Discounts
+        amount: '-2.00'
+      taxes:
+        name: Taxes
+        amount: '9.67'

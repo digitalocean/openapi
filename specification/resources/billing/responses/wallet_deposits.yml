@@ -1,0 +1,40 @@
+description: >-
+  The response is a JSON object with the wallet's deposits, newest first.
+
+headers:
+  ratelimit-limit:
+    $ref: '../../../shared/headers.yml#/ratelimit-limit'
+  ratelimit-remaining:
+    $ref: '../../../shared/headers.yml#/ratelimit-remaining'
+  ratelimit-reset:
+    $ref: '../../../shared/headers.yml#/ratelimit-reset'
+
+content:
+  application/json:
+    schema:
+      allOf:
+        - type: object
+          properties:
+            deposits:
+              type: array
+              items:
+                $ref: '../models/wallet_deposit.yml'
+        - $ref: '../../../shared/pages.yml#/pagination'
+        - $ref: '../../../shared/meta.yml'
+
+    example:
+      deposits:
+        - id: 3f9a1c2e-5b7d-4e8f-9a0b-1c2d3e4f5a6b
+          amount: '50.00'
+          tax_amount: '4.00'
+          total_amount: '54.00'
+          status: completed
+          source: auto_reload
+          created_at: '2026-12-01T15:04:05Z'
+          completed_at: '2026-12-01T15:04:09Z'
+      links:
+        pages:
+          next: https://api.digitalocean.com/v2/billing/my/wallets/agents_and_inference/deposits?page=2&per_page=1
+          last: https://api.digitalocean.com/v2/billing/my/wallets/agents_and_inference/deposits?page=3&per_page=1
+      meta:
+        total: 3

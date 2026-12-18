@@ -7,15 +7,6 @@ invoice_uuid:
   example: 22737513-0ea7-4206-8ceb-98a575af7681
   required: true
 
-account_urn:
-  name: account_urn
-  description: URN of the customer account, can be a team (do:team:uuid) or an organization (do:teamgroup:uuid)
-  in: path
-  schema:
-    type: string
-  example: do:team:12345678-1234-1234-1234-123456789012
-  required: true
-
 start_date:
   name: start_date
   description: Start date for billing insights in YYYY-MM-DD format
@@ -34,4 +25,145 @@ end_date:
     type: string
     format: date
   example: '2025-01-31'
+  required: true
+
+wallet_type:
+  name: wallet_type
+  description: >-
+    The wallet type. Only `agents_and_inference` is currently supported.
+  in: path
+  schema:
+    type: string
+    enum:
+      - agents_and_inference
+  example: agents_and_inference
+  required: true
+
+spend_alert_id:
+  name: spend_alert_id
+  description: >-
+    The ID of the spend alert, as returned in its `id` field. A numeric
+    string.
+  in: path
+  schema:
+    type: string
+    pattern: '^[1-9][0-9]*$'
+  example: '7'
+  required: true
+
+idempotency_key:
+  name: Idempotency-Key
+  description: >-
+    Optional key that makes retries safe. Retrying with the same key returns
+    the original deposit instead of charging again, and reusing a key with a
+    different `amount` returns `400`. Up to 176 bytes. Without this header,
+    retrying a request charges the payment method again as a new purchase.
+  in: header
+  schema:
+    type: string
+    maxLength: 176
+  example: 8b1f2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d
+  required: false
+
+deposit_amount:
+  name: amount
+  description: >-
+    The deposit amount in decimal USD. Must match one of the wallet's
+    `supported_deposit_amounts` returned by `GET /v2/billing/my/wallets`.
+  in: query
+  schema:
+    type: string
+  example: '50.00'
+  required: true
+
+cost_start_date:
+  name: start_date
+  description: >-
+    First day of the range, in `YYYY-MM-DD` format (UTC). Can't be earlier
+    than `2025-12-01`.
+  in: query
+  schema:
+    type: string
+    format: date
+  example: '2026-11-01'
+  required: true
+
+cost_end_date:
+  name: end_date
+  description: >-
+    Last day of the range, inclusive, in `YYYY-MM-DD` format (UTC). Can't be
+    before `start_date`.
+  in: query
+  schema:
+    type: string
+    format: date
+  example: '2026-11-30'
+  required: true
+
+cost_granularity:
+  name: granularity
+  description: Size of each period in the response.
+  in: query
+  schema:
+    type: string
+    enum:
+      - daily
+      - weekly
+      - monthly
+      - yearly
+    default: monthly
+  example: daily
+  required: false
+
+cost_group_by:
+  name: group_by
+  description: >-
+    Dimension used to break down each period. `tag` and `project` items also
+    include a `resource_count`.
+  in: query
+  schema:
+    type: string
+    enum:
+      - product
+      - tag
+      - project
+      - model
+      - token_type
+      - model_access_key
+    default: product
+  example: project
+  required: false
+
+cost_filter:
+  name: filter
+  description: >-
+    Only return items whose `group_by` value matches one of these values.
+    Repeat the parameter for more than one value, up to 10. Get the valid
+    values from `/v2/billing/my/costs/dimensions/{type}`.
+  in: query
+  schema:
+    type: array
+    maxItems: 10
+    items:
+      type: string
+  style: form
+  explode: true
+  example:
+    - Production
+  required: false
+
+cost_dimension_type:
+  name: type
+  description: The dimension to list values for.
+  in: path
+  schema:
+    type: string
+    enum:
+      - products
+      - tags
+      - projects
+      - models
+      - token_types
+      - model_access_keys
+  example: projects
   required: true

@@ -1,0 +1,35 @@
+operationId: bandwidthUsage_get
+
+summary: Retrieve Droplet Bandwidth Usage
+
+description: >-
+  To retrieve the account's pooled Droplet bandwidth usage for the current and
+  previous billing periods, send a GET request to
+  `/v2/billing/my/bandwidth_usage`.
+
+tags:
+  - Billing
+
+responses:
+  '200':
+    $ref: 'responses/bandwidth_usage.yml'
+
+  '401':
+    $ref: '../../shared/responses/unauthorized.yml'
+
+  '429':
+    $ref: '../../shared/responses/too_many_requests.yml'
+
+  '500':
+    $ref: '../../shared/responses/server_error.yml'
+
+  default:
+    $ref: '../../shared/responses/unexpected_error.yml'
+
+x-codeSamples:
+  - $ref: 'examples/curl/bandwidthUsage_get.yml'
+  - $ref: 'examples/python/bandwidthUsage_get.yml'
+
+security:
+  - bearer_auth:
+    - 'billing:read'

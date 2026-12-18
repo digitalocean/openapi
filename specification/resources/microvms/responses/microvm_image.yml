@@ -1,0 +1,74 @@
+description: >-
+  The response will be a JSON object with a key called `microvm_image`. The
+  value will be an object containing the attributes of the image, including
+  the `versions` that you can pin.
+
+headers:
+  ratelimit-limit:
+    $ref: '../../../shared/headers.yml#/ratelimit-limit'
+  ratelimit-remaining:
+    $ref: '../../../shared/headers.yml#/ratelimit-remaining'
+  ratelimit-reset:
+    $ref: '../../../shared/headers.yml#/ratelimit-reset'
+
+content:
+  application/json:
+    schema:
+      type: object
+      properties:
+        microvm_image:
+          $ref: '../models/microvm_image.yml'
+      required:
+        - microvm_image
+
+    examples:
+      MicroVM Image:
+        value:
+          microvm_image:
+            slug: postgres-17
+            arch: x86_64
+            version: 17.4-r3
+            published_at: "2026-12-01T10:00:00Z"
+            versions:
+              - version: 17.4-r3
+                published_at: "2026-12-01T10:00:00Z"
+                changelog:
+                  upstream_version:
+                    from: 17.4-r2
+                    to: 17.4-r3
+              - version: 17.4-r2
+                published_at: "2026-11-20T10:00:00Z"
+            details:
+              name: PostgreSQL 17
+              tagline: Relational database for agent memory and app state
+              category: databases
+              upstream:
+                project: PostgreSQL
+                url: https://www.postgresql.org
+                license: PostgreSQL
+              ports:
+                - port: 5432
+                  protocol: tcp
+                  description: PostgreSQL
+              default_command: postgres
+              env:
+                - name: POSTGRES_PASSWORD
+                  description: Superuser password
+            create:
+              defaults:
+                size:
+                  cpu: 2
+                  memory: 4096
+                ports:
+                  - 5432
+              requirements:
+                min_size:
+                  cpu: 1
+                  memory: 2048
+                  disk: 50
+                regions:
+                  - nyc1
+                  - mkc1
+                required_env:
+                  - name: POSTGRES_PASSWORD
+                privileged: false
