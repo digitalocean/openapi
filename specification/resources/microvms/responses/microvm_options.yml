@@ -71,3 +71,5 @@ content:
               enabled: true
             - name: exec_pty
               enabled: true
+            - name: image_mounts
+              enabled: true

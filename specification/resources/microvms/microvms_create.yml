@@ -62,6 +62,21 @@ requestBody:
             command:
               - exec nginx -g 'daemon off;'
 
+        With an Image Mount:
+          value:
+            name: example-image-mount
+            region: mkc1
+            size:
+              cpu: 1
+              memory: 2048
+            source:
+              oci_ref: docker.io/library/busybox:1.36
+            image_mounts:
+              - oci_ref: registry.digitalocean.com/my-registry/supervisor:1.4
+                target: /opt/supervisor
+            entrypoint:
+              - /opt/supervisor/bin/supervisor
+
         From a Private Registry:
           value:
             name: example-private-image

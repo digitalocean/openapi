@@ -86,6 +86,19 @@ properties:
       create.
     example: false
 
+  image_mounts:
+    type: array
+    maxItems: 2
+    items:
+      $ref: 'microvm_image_mount.yml'
+    description: >-
+      The read-only OCI images mounted into the workload container at create,
+      in canonical form. Omitted when the MicroVM has no image mounts. Fixed
+      at create. A checkpoint restore keeps the origin's mounts.
+    example:
+      - oci_ref: registry.digitalocean.com/my-registry/supervisor:1.4
+        target: /opt/supervisor
+
   http_protocol:
     type: string
     enum:
