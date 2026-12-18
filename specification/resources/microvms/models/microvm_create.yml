@@ -170,8 +170,8 @@ properties:
 
       When `egress_policy` is set, the registry hosts needed to pull each
       mounted image are allowed automatically, alongside the workload image's
-      registry hosts, and count toward `strict_tls_inspection`'s 32-rule cap.
-      A mount in the same registry as the workload adds no extra hosts.
+      registry hosts. A mount in the same registry as the workload adds no
+      extra hosts.
     example:
       - oci_ref: registry.digitalocean.com/my-registry/supervisor:1.4
         target: /opt/supervisor
