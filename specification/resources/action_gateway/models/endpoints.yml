@@ -76,7 +76,7 @@ endpoint_policy:
               Optional, endpoint versions only. Narrows the rule to calls through this connection
               (must belong to the endpoint actor or `additional_connection_ids`, or be listed in
               `selected_connection_ids` on a `selected` version). `tool` may be `*`
-              for all tools on that connection's provider. Requires multiple connections enabled.
+              for all tools on that connection's provider.
             example: 39f9f768-a7f9-4c91-9557-3328c53dd054
           connectionProvider:
             type: string
@@ -196,17 +196,15 @@ endpoint_version_spec:
         Account selection mode. `single` (default when omitted) runs a call that names no
         connection on the actor's default connection for the provider. `multiple` requires the
         call to name a connection when the version can use several for the provider. `selected`
-        limits the version to `selected_connection_ids`. Setting a mode requires `actor_id` and
-        multiple connections enabled on your account. When the endpoint's current version uses
-        `selected`, the request must set this field.
+        limits the version to `selected_connection_ids`. Setting a mode requires `actor_id`.
+        When the endpoint's current version uses `selected`, the request must set this field.
       example: single
     additional_connection_ids:
       type: array
       maxItems: 1000
       description: >-
         Extra connection IDs in your team (owned by you or shared with your team) added alongside
-        the actor's own connections. Requires `actor_id` and multiple connections enabled. Cannot
-        be combined with `selected` mode.
+        the actor's own connections. Requires `actor_id`. Cannot be combined with `selected` mode.
       items:
         type: string
       example: []

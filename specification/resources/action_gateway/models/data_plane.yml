@@ -305,8 +305,9 @@ search_query:
     connection_id:
       type: string
       description: >-
-        Limits the query to tools that run on this connection, which the endpoint version must
-        be able to use. Excludes tools that need no connection. Endpoints only.
+        Limits the query to tools that require this connection's provider. The endpoint
+        version must include the connection. Search can return results for a revoked
+        connection. Check its `status` before calling a tool. Endpoints only.
       example: 39f9f768-a7f9-4c91-9557-3328c53dd054
   required:
     - use_case
@@ -386,17 +387,17 @@ search_tools_result:
     connections:
       type: array
       description: >-
-        For a tool that needs a connection, the connections a call can run on. Present on
+        Connections for a tool that needs an account. Present on
         endpoint versions that use `multiple` or `selected` mode or list
-        `additional_connection_ids`, and on a query that sets `connection_id`. Empty before the
-        actor connects an account. Omits connections the policy denies for the tool. Absent for
-        tools that need no connection or when the lookup fails.
+        `additional_connection_ids`, and on a query that sets `connection_id`. A query with
+        `connection_id` can return a revoked connection. Omits connections the policy denies
+        for the tool. Absent for tools that need no connection or when the lookup fails.
       items:
         $ref: '#/search_connection'
 
 search_connection:
   type: object
-  description: A connection a tool call can run on.
+  description: A connection for the tool's provider and its current status.
   properties:
     connection_id:
       type: string
@@ -417,7 +418,7 @@ search_connection:
       type: boolean
       description: >-
         True for the connection a call that names no connection runs on. No connection is
-        marked when the call must name one.
+        marked when the call must name one. Absent on a query that sets `connection_id`.
       example: true
     credential_kind:
       type: string

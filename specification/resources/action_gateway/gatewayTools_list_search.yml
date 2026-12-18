@@ -8,7 +8,8 @@ description: >-
   `POST /tools/invoke` without another lookup.
 
 
-  Results include only tools that the session can call. If the session policy
+  Search respects the session's tool selection and policy. A result does not guarantee
+  that the provider still accepts the connection's credentials. If the session policy
   requires approval for `action_search`, the response is a failed result with
   `_meta.status` set to `requires_approval`.
 tags:

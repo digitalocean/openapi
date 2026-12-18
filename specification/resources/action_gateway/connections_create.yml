@@ -16,13 +16,13 @@ description: |-
   `credential.team_credential.credential_id`), a `user_api_key` MCP server (`api_key`), or `none`
   become active immediately.
 
-  By default, each DigitalOcean user holds one connection per provider and `user_id`; creating
-  another while one exists (including `pending` or `expired`) returns 409. Use the existing
+  Each DigitalOcean user can have up to 10 connections per provider and `user_id` in a team.
+  You can share only one connection per provider and `user_id` with your team.
+
+  Creating another private connection gives it a new ID. To restore access, use the existing
   connection ID with `POST /v2/action-gateway/connections/{id}/reconnect` for DigitalOcean-hosted
-  consent, `POST /v2/action-gateway/connections/{id}/authorization/start` for your own callback,
-  or `PATCH /v2/action-gateway/connections/{id}` to change configuration. When multiple connections
-  are enabled for your account, private connections always create a new record (up to 10 per
-  provider and `user_id`); team-shared connections remain one per provider and `user_id`.
+  consent or `POST /v2/action-gateway/connections/{id}/authorization/start` for your own callback.
+  To change the connection's configuration, use `PATCH /v2/action-gateway/connections/{id}`.
 tags:
 - Action Gateway
 requestBody:
