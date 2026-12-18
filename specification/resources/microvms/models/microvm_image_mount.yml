@@ -1,0 +1,34 @@
+type: object
+
+description: >-
+  One read-only OCI image mounted into the workload container before start.
+  The image's `ENTRYPOINT` and `ENV` are ignored.
+
+properties:
+  oci_ref:
+    type: string
+    maxLength: 1024
+    description: >-
+      The OCI image to mount. It must be a public image, pulled anonymously,
+      or an image in your team's own DigitalOcean Container Registry. An image
+      in another team's registry returns 403. Private images in other
+      registries are not supported: `source.registry_credential` covers only
+      the workload image. A digest pin (`@sha256:...`) is recommended. Stored
+      and returned in canonical form.
+    example: registry.digitalocean.com/my-registry/supervisor:1.4
+
+  target:
+    type: string
+    maxLength: 4096
+    description: >-
+      The absolute path inside the workload container where the image's root
+      filesystem is mounted read-only. It must not be `/`, must not overlap
+      `/proc`, `/sys`, `/dev`, `/var/lib/docker`, `/etc/hosts`,
+      `/etc/resolv.conf`, `/etc/mtab`, or platform CA trust paths, and must not
+      equal or nest inside another mount's `target`. File ownership and
+      permissions from the image are preserved.
+    example: /opt/supervisor
+
+required:
+  - oci_ref
+  - target

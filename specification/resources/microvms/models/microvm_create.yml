@@ -151,6 +151,31 @@ properties:
     example:
       - exec nginx -g 'daemon off;'
 
+  image_mounts:
+    type: array
+    maxItems: 2
+    items:
+      $ref: 'microvm_image_mount.yml'
+    description: >-
+      Read-only OCI images mounted into the workload container before start.
+      At most two. Only valid with `source.oci_ref`. A create from
+      `source.checkpoint_id` that sets `image_mounts` at all, an empty list
+      included, returns 400 `INVALID_IMAGE_MOUNTS`: a restore inherits the
+      origin's mounts and cannot change or clear them. Requires the
+      `image_mounts` feature.
+
+      Each `oci_ref` is a public image or an image in your team's own
+      DigitalOcean Container Registry. An image in another team's registry
+      returns 403. Private images in other registries are not supported.
+
+      When `egress_policy` is set, the registry hosts needed to pull each
+      mounted image are allowed automatically, alongside the workload image's
+      registry hosts, and count toward `strict_tls_inspection`'s 32-rule cap.
+      A mount in the same registry as the workload adds no extra hosts.
+    example:
+      - oci_ref: registry.digitalocean.com/my-registry/supervisor:1.4
+        target: /opt/supervisor
+
   privileged:
     type: boolean
     description: |

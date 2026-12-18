@@ -40,6 +40,10 @@ bad_request:
           value:
             code: FAILED_PRECONDITION
             message: "checkpoint 01a11cd5-25dd-790f-a77c-3677f24bca85 is still being captured; retry delete once the capture completes"
+        Invalid Image Mounts:
+          value:
+            code: INVALID_IMAGE_MOUNTS
+            message: "image_mounts may only be set when source.oci_ref is set"
         Invalid Port:
           value:
             code: INVALID_ARGUMENT
