@@ -1,0 +1,56 @@
+description: >-
+  The SKU's product under the `products` key. This is always a list: it holds one
+  product, or none when the SKU doesn't exist or isn't for sale.
+
+content:
+  application/json:
+    schema:
+      type: object
+      properties:
+        products:
+          type: array
+          items:
+            $ref: '../models/product.yml'
+        terms:
+          $ref: '../models/terms.yml'
+      required:
+        - products
+        - terms
+
+    example:
+      products:
+        - sku: 1-DR-DROPL-00700
+          display_name: v5 General Purpose
+          category: IAAS
+          prices:
+            - unit: ITEM_PER_SECOND
+              rate: '0.000322632915'
+              min_amount: '0.01'
+              max_amount: '864.14'
+              min_usage: '60'
+              max_usage: '2678400'
+              currency: USD
+              price_attributes: []
+              scaled_rate: '0.000322632915'
+              scaled_max_amount: '864.14'
+          allowances:
+            - allowance_id: DROPLET_BANDWIDTH
+              quantity: '9000'
+              unit: GIB
+          attributes:
+            - name: network_throughput_gbps
+              value: '32'
+            - name: plan_family
+              value: General Purpose
+            - name: cpu_type
+              value: Dedicated
+            - name: disk_gb
+              value: '50'
+              unit: GIB
+            - name: memory_gb
+              value: '64'
+              unit: GIB
+            - name: vcpu
+              value: '32'
+          product_group_id: droplet-dedicated-amd
+      terms: All prices are exclusive of applicable taxes. This API is currently in Public Preview.

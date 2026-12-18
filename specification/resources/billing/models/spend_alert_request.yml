@@ -1,0 +1,47 @@
+type: object
+
+properties:
+  name:
+    type: string
+    description: The name of the spend alert, up to 255 characters.
+    maxLength: 255
+    example: Monthly budget
+  threshold_amount:
+    type: string
+    description: >-
+      Spend amount the milestones are measured against, in USD. Must be more
+      than `0`, with at most 2 decimal places.
+    example: '250.00'
+  milestones_percentages:
+    type: array
+    description: >-
+      Percentages of `threshold_amount` that send a notification. Between 1
+      and 10 unique values, each from 1 to 100.
+    minItems: 1
+    maxItems: 10
+    items:
+      type: integer
+      minimum: 1
+      maximum: 100
+    example:
+      - 50
+      - 90
+      - 100
+  scope:
+    type: object
+    description: >-
+      What spend the alert covers. Optional; defaults to `{"type": "account"}`
+      when omitted. Only `account` is supported.
+    properties:
+      type:
+        type: string
+        enum:
+          - account
+        example: account
+    required:
+      - type
+
+required:
+  - name
+  - threshold_amount
+  - milestones_percentages

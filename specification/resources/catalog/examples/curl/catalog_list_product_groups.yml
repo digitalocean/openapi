@@ -1,0 +1,3 @@
+lang: cURL
+source: |-
+  curl "https://api.digitalocean.com/v2/catalog/product-groups"

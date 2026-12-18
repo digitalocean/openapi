@@ -1,0 +1,25 @@
+description: >-
+  The response is a JSON object with the account's billing standing.
+
+headers:
+  ratelimit-limit:
+    $ref: '../../../shared/headers.yml#/ratelimit-limit'
+  ratelimit-remaining:
+    $ref: '../../../shared/headers.yml#/ratelimit-remaining'
+  ratelimit-reset:
+    $ref: '../../../shared/headers.yml#/ratelimit-reset'
+
+content:
+  application/json:
+    schema:
+      type: object
+      properties:
+        standing:
+          $ref: '../models/billing_standing.yml'
+
+    example:
+      standing:
+        status: past_due
+        message: Your account has a past due balance. Please submit a payment of $5.00 before Monday, Dec 7 to prevent account restrictions.
+        min_payment_required: '5.00'
+        has_payment_method: true

@@ -1,0 +1,74 @@
+operationId: connections_restart
+summary: Reconnect a Provider Account
+description: |-
+  Reconnects an existing account using its connection ID, actor, and credential. Use the
+  DigitalOcean token of the user who owns the connection. Send an empty JSON object to resume a
+  pending flow or restart an expired or revoked default connection. For DigitalOcean-hosted
+  consent, show the returned `authorization.connect_url` and verification code to the user.
+  An active connection with valid access needs no further authorization.
+
+  If your OAuth app hosts the callback, use
+  `POST /v2/action-gateway/connections/{id}/authorization/start` to get the provider consent URL
+  and state.
+tags:
+- Action Gateway
+parameters:
+- $ref: parameters.yml#/connection_id
+requestBody:
+  required: false
+  content:
+    application/json:
+      schema:
+        type: object
+        properties:
+          force:
+            type: boolean
+            default: false
+            example: false
+            description: >-
+              Invalidate an active or pending direct OAuth grant and require fresh consent.
+              Tools that use the connection may need authorization again. Other credential kinds return 400.
+      example: {}
+responses:
+  '200':
+    description: Returns the connection and any authorization the user needs to complete.
+    headers:
+      $ref: response_headers.yml
+    content:
+      application/json:
+        schema:
+          $ref: models/connections.yml#/connection_response
+        example:
+          connection:
+            id: 39f9f768-a7f9-4c91-9557-3328c53dd054
+            provider: github
+            user_id: user-123
+            status: pending
+          authorization:
+            status: requires_authorization
+            connect_url: https://cloud.digitalocean.com/security/connectlinks/confirm?token=example-token
+            verification_code: example1
+            authorization_url: ''
+            state: ''
+            expires_at: '2026-11-28T16:00:00Z'
+  '400':
+    $ref: ../../shared/responses/bad_request.yml
+  '401':
+    $ref: ../../shared/responses/unauthorized.yml
+  '403':
+    $ref: ../../shared/responses/forbidden.yml
+  '404':
+    $ref: ../../shared/responses/not_found.yml
+  '429':
+    $ref: ../../shared/responses/too_many_requests.yml
+  '500':
+    $ref: ../../shared/responses/server_error.yml
+  '503':
+    $ref: responses/authorization_unavailable.yml
+  default:
+    $ref: ../../shared/responses/unexpected_error.yml
+x-codeSamples:
+- $ref: examples/curl/connections_restart.yml
+security:
+- bearer_auth:
+  - action_gateway:create

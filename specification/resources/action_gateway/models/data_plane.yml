@@ -169,6 +169,10 @@ tool_result:
         - `output_view`: the output view applied to the result.
 
         - `cache`: whether the result came from cache, with its age on a hit.
+
+        - `connections`: when a call must name a connection and did not, the
+          connections the policy permits, each with `connection_id`, `name`,
+          `actor_id`, and `status`. Repeat the call with one as `connection_id`.
       properties:
         cache:
           $ref: '#/cache_status'
@@ -298,6 +302,12 @@ search_query:
         pairs, such as identifiers or settings. Used as context, not for
         keyword matching.
       example: 'project:checkout'
+    connection_id:
+      type: string
+      description: >-
+        Limits the query to tools that run on this connection, which the endpoint version must
+        be able to use. Excludes tools that need no connection. Endpoints only.
+      example: 39f9f768-a7f9-4c91-9557-3328c53dd054
   required:
     - use_case
 
@@ -373,6 +383,68 @@ search_tools_result:
       type: number
       description: The relevance score. Higher is more relevant.
       example: 0.92
+    connections:
+      type: array
+      description: >-
+        For a tool that needs a connection, the connections a call can run on. Present on
+        endpoint versions that use `multiple` or `selected` mode or list
+        `additional_connection_ids`, and on a query that sets `connection_id`. Empty before the
+        actor connects an account. Omits connections the policy denies for the tool. Absent for
+        tools that need no connection or when the lookup fails.
+      items:
+        $ref: '#/search_connection'
+
+search_connection:
+  type: object
+  description: A connection a tool call can run on.
+  properties:
+    connection_id:
+      type: string
+      description: Pass as `connection_id` on the call to run it on this connection.
+      example: 39f9f768-a7f9-4c91-9557-3328c53dd054
+    name:
+      type: string
+      description: The connection's label. Names can repeat.
+      example: Work Jira
+    actor_id:
+      type: string
+      description: The actor that holds the connection, which can differ from the endpoint's actor.
+      example: alice
+    status:
+      type: string
+      example: active
+    default:
+      type: boolean
+      description: >-
+        True for the connection a call that names no connection runs on. No connection is
+        marked when the call must name one.
+      example: true
+    credential_kind:
+      type: string
+      enum:
+        - digitalocean_oauth
+        - private_oauth
+        - team_api_key
+        - none
+      description: >-
+        `digitalocean_oauth`, `private_oauth`, `team_api_key`, or `none`. Absent on a query that
+        sets `connection_id`.
+      example: private_oauth
+    reusable_by_team:
+      type: boolean
+      description: >-
+        True when the connection is shared with your team. Absent on a query that sets
+        `connection_id`.
+      example: false
+    provider_data:
+      type: object
+      additionalProperties: true
+      description: >-
+        Account or workspace details the provider returned when the account was connected, such
+        as an account email or workspace name, to help the agent choose between accounts. Fields
+        depend on the provider. Credentials are removed. Absent when the provider returned none.
+      example:
+        workspace_name: Acme
 
 search_tools_group:
   type: object
@@ -431,6 +503,14 @@ tool_call:
       example:
         query: DigitalOcean cloud computing
         max_results: 1
+    connection_id:
+      type: string
+      description: >-
+        Runs the call on this connection, or fails if the endpoint version cannot use it. Omit or
+        send `null` to use the version's selection for the provider. Required when the version
+        can use several connections for the tool's provider in `multiple` or `selected` mode.
+        Invalid for tools that need no connection. Endpoints only.
+      example: 39f9f768-a7f9-4c91-9557-3328c53dd054
   required:
     - tool
 
@@ -496,9 +576,10 @@ execute_code_request:
       type: string
       description: >-
         Python source to run. The sandbox provides
-        `invoke_digitalocean_tool(name: str, arguments: dict) -> dict`, which
-        calls a catalog tool under the session's policy and returns a tool
-        result.
+        `invoke_digitalocean_tool(name: str, arguments: dict, *, connection_id:
+        str | None = None) -> dict`, which calls a catalog tool under the
+        session's policy and returns a tool result. Pass `connection_id` to run
+        the call on a specific connection.
       example: print("hello from Action Gateway")
   required:
     - code

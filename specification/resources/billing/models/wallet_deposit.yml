@@ -1,0 +1,50 @@
+type: object
+
+description: A deposit into a wallet, made manually or by automatic reload.
+
+properties:
+  id:
+    type: string
+    description: The ID of the deposit.
+    example: 3f9a1c2e-5b7d-4e8f-9a0b-1c2d3e4f5a6b
+  amount:
+    type: string
+    description: Amount added to the wallet, in USD.
+    example: '50.00'
+  tax_amount:
+    type: string
+    description: >-
+      Tax charged with the deposit, in USD. `0.00` when the deposit is taxed
+      on the monthly invoice instead.
+    example: '4.00'
+  total_amount:
+    type: string
+    description: Total charged to the payment method, in USD.
+    example: '54.00'
+  status:
+    type: string
+    description: >-
+      The deposit status. `settling` means the payment, such as a bank
+      transfer, hasn't cleared yet.
+    enum:
+      - completed
+      - settling
+      - failed
+    example: completed
+  source:
+    type: string
+    description: Whether the deposit was made manually or by automatic reload.
+    enum:
+      - manual
+      - auto_reload
+    example: manual
+  created_at:
+    type: string
+    format: date-time
+    description: When the deposit was created.
+    example: '2026-12-01T15:04:05Z'
+  completed_at:
+    type: string
+    format: date-time
+    description: When the deposit completed. Omitted until it completes.
+    example: '2026-12-01T15:04:09Z'

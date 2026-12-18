@@ -1,0 +1,69 @@
+type: object
+
+properties:
+  id:
+    type: string
+    description: The ID of the payment method, as a string.
+    example: '12345'
+  description:
+    type: string
+    description: A description of the payment method.
+    example: Visa ending in 4242
+  type:
+    type: string
+    description: The payment method type.
+    example: credit_card
+  expiration_date:
+    type: string
+    description: When the payment method expires, in `MM/YYYY` format, if it does.
+    example: 04/2029
+  is_default:
+    type: boolean
+    description: Whether this is the account's default payment method. Omitted when `false`.
+    example: true
+  details:
+    type: object
+    description: >-
+      Type-specific details, such as the card brand and last four digits, or
+      the PayPal email address.
+    additionalProperties:
+      type: string
+    example:
+      brand: visa
+      last_four: '4242'
+  address:
+    type: object
+    description: Billing address on the payment method.
+    properties:
+      name:
+        type: string
+        example: Sammy Shark
+      address_line_1:
+        type: string
+        example: 101 Shark Row
+      address_line_2:
+        type: string
+        example: Suite 2
+      city:
+        type: string
+        example: New York
+      region:
+        type: string
+        example: NY
+      country:
+        type: string
+        example: US
+      postal_code:
+        type: string
+        example: '10001'
+  currency:
+    type: string
+    description: Currency of the payment method, when known.
+    example: usd
+  supported_currencies:
+    type: array
+    description: Currencies the payment method can be charged in.
+    items:
+      type: string
+    example:
+      - usd

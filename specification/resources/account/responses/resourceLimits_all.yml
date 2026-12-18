@@ -1,0 +1,49 @@
+description: >-
+  A JSON object with a `resource_limits` key containing the effective resource
+  limits for the authenticated team.
+
+headers:
+  ratelimit-limit:
+    $ref: '../../../shared/headers.yml#/ratelimit-limit'
+  ratelimit-remaining:
+    $ref: '../../../shared/headers.yml#/ratelimit-remaining'
+  ratelimit-reset:
+    $ref: '../../../shared/headers.yml#/ratelimit-reset'
+
+content:
+  application/json:
+    schema:
+      allOf:
+        - type: object
+          properties:
+            resource_limits:
+              type: array
+              readOnly: true
+              description: >-
+                The effective limits for the authenticated team, one entry per
+                exposed limit, sorted by `product` and `resource`.
+              items:
+                $ref: '../models/resource_limit.yml'
+        - $ref: '../../../shared/pages.yml#/pagination'
+        - $ref: '../../../shared/meta.yml'
+    example:
+      resource_limits:
+        - product: droplet
+          resource: droplet_count
+          limit: 25
+          unit: count
+        - product: droplet
+          resource: droplet_gpu_count
+          limit: 4
+          unit: count
+        - product: volume
+          resource: volume_count
+          limit: 5000
+          unit: count
+        - product: volume
+          resource: volume_global_capacity_bytes
+          limit: 17592186044416
+          unit: bytes
+      links: {}
+      meta:
+        total: 4

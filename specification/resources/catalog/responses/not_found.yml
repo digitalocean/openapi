@@ -1,0 +1,9 @@
+description: The product group was not found.
+
+content:
+  application/json:
+    schema:
+      $ref: '../../../shared/models/error.yml'
+    example:
+      id: not_found
+      message: product group "nope" not found
