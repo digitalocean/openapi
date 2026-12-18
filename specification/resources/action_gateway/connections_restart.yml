@@ -3,9 +3,13 @@ summary: Reconnect a Provider Account
 description: |-
   Reconnects an existing account using its connection ID, actor, and credential. Use the
   DigitalOcean token of the user who owns the connection. Send an empty JSON object to resume a
-  pending flow or restart an expired or revoked default connection. For DigitalOcean-hosted
-  consent, show the returned `authorization.connect_url` and verification code to the user.
-  An active connection with valid access needs no further authorization.
+  pending flow or restart an expired or revoked connection. If you deleted a connection, only
+  the first connection you created for that actor and provider can be reconnected.
+
+  If the provider rejects an active direct OAuth grant, send `{"force": true}` to require fresh
+  consent without changing the connection ID. Calls that use the connection fail until the user
+  grants access again. For DigitalOcean-hosted consent, show the returned
+  `authorization.connect_url` and verification code to the user.
 
   If your OAuth app hosts the callback, use
   `POST /v2/action-gateway/connections/{id}/authorization/start` to get the provider consent URL

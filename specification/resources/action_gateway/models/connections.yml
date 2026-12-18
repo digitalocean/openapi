@@ -295,8 +295,7 @@ connection_create:
       minLength: 1
       maxLength: 128
       description: >-
-        Optional editable label (1-128 characters after trimming). Requires multiple connections to
-        be enabled for your account (400 otherwise).
+        Optional editable label (1-128 characters after trimming).
       example: Work Jira
     reusable_by_team:
       type: boolean
@@ -530,17 +529,15 @@ connection_update:
       minLength: 1
       maxLength: 128
       description: >-
-        Replacement label. Requires `name` in `update_mask` and multiple connections enabled for
-        your account (400 otherwise).
+        Replacement label. Include `name` in `update_mask`.
       example: Work Jira
     is_default:
       type: boolean
       description: >-
         Set to `true` with `is_default` as the only `update_mask` path to make this active
         connection your default for its provider and `user_id`. The new default applies to every
-        `single` endpoint version for that actor. Clearing the default is not supported. Requires
-        a connection you own and multiple connections enabled for your account. Team-shared
-        connections cannot be the default.
+        `single` endpoint version for that actor. You can only choose a private connection you
+        own. You cannot clear the default.
       example: true
     connection_parameters:
       type: object

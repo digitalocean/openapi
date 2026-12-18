@@ -7,7 +7,12 @@ description: |-
   starts a new flow under the same ID. Save the returned state in the user's server-side session
   and redirect the user to `authorization.authorization_url`.
 
-  An active connection needs no redirect. To let the user choose additional Google Drive files,
+  If you deleted a connection, you can reconnect only the first connection you created for
+  that actor and provider. Deleting a later connection is permanent.
+
+  An active connection needs no redirect. If the provider has revoked access, send
+  `{"force": true}` to `POST /v2/action-gateway/connections/{id}/reconnect` to request fresh
+  consent without changing the connection ID. To let the user choose additional Google Drive files,
   send `trigger_onepick: true`. Have the user choose files with the Google account they connected.
 tags:
 - Action Gateway
