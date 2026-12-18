@@ -1,0 +1,244 @@
+type: object
+
+description: >-
+  An image that DigitalOcean builds and maintains. `version` is the newest
+  published version. The fields fall in three groups. `details` describes the
+  image. `create.defaults` holds the values a create uses when the request
+  leaves the field out; its keys are keys of the create request, so you can
+  merge them into your request. `create.requirements` holds the rules a
+  create must meet.
+
+properties:
+  slug:
+    type: string
+    description: The identifier of the image.
+    example: postgres-17
+
+  arch:
+    type: string
+    description: The CPU architecture of the image.
+    example: x86_64
+
+  version:
+    type: string
+    description: The newest published version.
+    example: 17.4-r3
+
+  published_at:
+    type: string
+    format: date-time
+    description: When the newest version was published.
+    example: "2026-12-01T10:00:00Z"
+
+  versions:
+    type: array
+    description: >-
+      The versions that you can pin, newest first. Only the response of
+      `GET /v2/microvms/microvm_images/{slug}` carries it.
+    items:
+      $ref: 'microvm_image_version.yml'
+
+  details:
+    type: object
+    description: What the image is. These fields are for display.
+    properties:
+      name:
+        type: string
+        description: The display name of the image.
+        example: PostgreSQL 17
+
+      tagline:
+        type: string
+        description: A one-line summary of the image.
+        example: Relational database for agent memory and app state
+
+      description:
+        type: string
+        description: A longer description of the image.
+        example: PostgreSQL is an open source relational database.
+
+      category:
+        type: string
+        description: The slug of the category of the image.
+        example: databases
+
+      upstream:
+        type: object
+        description: The upstream project of the image.
+        properties:
+          project:
+            type: string
+            example: PostgreSQL
+          url:
+            type: string
+            example: https://www.postgresql.org
+          license:
+            type: string
+            description: The SPDX identifier of the upstream license.
+            example: PostgreSQL
+
+      ports:
+        type: array
+        description: >-
+          The ports that the workload listens on. The ports a create opens by
+          default are in `create.defaults.ports`.
+        items:
+          type: object
+          properties:
+            port:
+              type: integer
+              example: 5432
+            protocol:
+              type: string
+              example: tcp
+            description:
+              type: string
+              example: PostgreSQL
+          required:
+            - port
+            - protocol
+
+      default_command:
+        type: string
+        description: What the image runs. It is for display only.
+        example: postgres
+
+      env:
+        type: array
+        description: >-
+          The environment variables that a create can set. The ones it must
+          set are in `create.requirements.required_env`. Only names and
+          descriptions are listed, never a value.
+        items:
+          type: object
+          properties:
+            name:
+              type: string
+              example: POSTGRES_PASSWORD
+            description:
+              type: string
+              example: Superuser password
+          required:
+            - name
+
+      docs_url:
+        type: string
+        description: A link to the documentation of the image.
+        example: https://docs.digitalocean.com/products/microvms/
+
+      icon_url:
+        type: string
+        description: A link to the icon of the image.
+        example: https://example.com/icons/postgres.svg
+
+    required:
+      - name
+      - category
+
+  create:
+    type: object
+    description: What a create from this image uses and must meet.
+    properties:
+      defaults:
+        type: object
+        description: >-
+          The values a create uses when the request leaves the field out.
+          Each key is a key of the create request and has the same format.
+        properties:
+          size:
+            allOf:
+              - $ref: 'microvm_size.yml'
+            description: The size that the image recommends.
+
+          http_port:
+            type: integer
+            description: >-
+              The port on which the workload speaks HTTP. Omitted when the
+              image has no HTTP port.
+            example: 8080
+
+          http_protocol:
+            type: string
+            enum:
+              - http
+              - http2
+            description: >-
+              The protocol spoken on `http_port`. Omitted when the image has no
+              HTTP port.
+            example: http
+
+          ports:
+            type: array
+            description: The guest ports that a create opens for ingress.
+            items:
+              type: integer
+            example:
+              - 5432
+
+          egress_policy:
+            allOf:
+              - $ref: 'microvm_egress_policy.yml'
+            description: >-
+              The outbound allow list that a create uses when it sends none.
+              Omitted when the image has no default.
+
+        required:
+          - size
+
+      requirements:
+        type: object
+        description: >-
+          The rules that a create must meet. A create that breaks one is
+          rejected with a 400.
+        properties:
+          min_size:
+            allOf:
+              - $ref: 'microvm_size.yml'
+            description: The smallest size that a create can use.
+
+          regions:
+            type: array
+            description: >-
+              The regions where a create from this version can run. A create
+              in another region is rejected. The list is never empty.
+            items:
+              type: string
+            example:
+              - nyc1
+              - mkc1
+
+          required_env:
+            type: array
+            description: The environment variables that a create must send.
+            items:
+              type: object
+              properties:
+                name:
+                  type: string
+                  example: POSTGRES_PASSWORD
+              required:
+                - name
+
+          privileged:
+            type: boolean
+            description: >-
+              True when the image needs the privileged profile. A create is
+              rejected for a team that does not have it enabled.
+            example: false
+
+        required:
+          - min_size
+          - regions
+          - required_env
+          - privileged
+
+    required:
+      - defaults
+      - requirements
+
+required:
+  - slug
+  - arch
+  - version
+  - details
+  - create
