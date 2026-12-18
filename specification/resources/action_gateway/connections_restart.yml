@@ -28,6 +28,17 @@ requestBody:
             description: >-
               Invalidate an active or pending direct OAuth grant and require fresh consent.
               Tools that use the connection may need authorization again. Other credential kinds return 400.
+              Cannot be combined with `scopes`.
+          scopes:
+            type: array
+            items:
+              type: string
+            example:
+              - write:jira-work
+            description: >-
+              OAuth scopes to add to an active direct OAuth connection. The current grant stays usable
+              while the user completes the returned consent flow. Send the union of the current and
+              requested scopes. Cannot be combined with `force`.
       example: {}
 responses:
   '200':
