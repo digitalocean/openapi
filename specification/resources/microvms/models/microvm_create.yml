@@ -2,7 +2,10 @@ type: object
 
 description: >-
   The request body for creating a MicroVM. With `source.oci_ref`, `region`
-  and `size` are required. With `source.checkpoint_id`, the MicroVM inherits
+  and `size` are required. With `source.microvm_image`, `region` is required
+  and `size` is optional: omit it to use the image's `create.defaults.size`.
+  If you specify `size`, it must meet `create.requirements.min_size`.
+  With `source.checkpoint_id`, the MicroVM inherits
   the checkpoint's region, size, container image, and environment variables,
   and a different `region` or `size`, or any `environment`, is rejected.
 
@@ -22,7 +25,8 @@ properties:
     type: string
     description: >-
       The slug of the region to create the MicroVM in. Required with
-      `source.oci_ref`.
+      `source.oci_ref` and `source.microvm_image`. For a MicroVM image,
+      choose a region from `create.requirements.regions`.
     example: mkc1
 
   size:
@@ -37,6 +41,8 @@ properties:
     description: >-
       `public` sends outbound traffic through a shared NAT gateway. `vpc`
       places the MicroVM in the VPC network set by `vpc_uuid`.
+      With `source.microvm_image`, only `public` is available. Do not set
+      `vpc_uuid` or `egress_policy`.
     example: public
 
   vpc_uuid:
@@ -81,10 +87,10 @@ properties:
 
   http_port:
     type: integer
-    default: 8080
     description: >-
-      The guest port the workload serves HTTP on. Defaults to `8080`. Not
-      returned in responses. When creating from a checkpoint without `ports`,
+      The guest port the workload serves HTTP on. With `source.microvm_image`,
+      the default is `create.defaults.http_port` of the image. Otherwise, the
+      default is `8080`. Not returned in responses. When creating from a checkpoint without `ports`,
       must be one of the checkpoint's ports.
     example: 80
 
@@ -93,7 +99,9 @@ properties:
     enum:
       - http
       - http2
-    description: The protocol the HTTP port serves.
+    description: >-
+      The protocol the HTTP port serves. With `source.microvm_image`, the
+      default is `create.defaults.http_protocol` of the image.
     example: http
 
   ports:
@@ -103,8 +111,10 @@ properties:
       type: integer
     description: >-
       The guest ports to declare, up to five. Must include `http_port`.
-      Defaults to only the HTTP port. During the public preview, only the HTTP
-      port is reachable through the MicroVM's endpoint.
+      With `source.microvm_image`, the default is `create.defaults.ports` of
+      the image. Otherwise, the default is only the HTTP port. During the
+      public preview, only the HTTP port is reachable through the MicroVM's
+      endpoint.
     example:
       - 80
 
@@ -114,7 +124,8 @@ properties:
       type: string
     description: >-
       Environment variables passed into the MicroVM at boot, as key and value
-      pairs. Not returned in responses.
+      pairs. With `source.microvm_image`, set a value for each name in
+      `create.requirements.required_env`. Not returned in responses.
     example:
       APP_ENV: production
 
@@ -164,7 +175,8 @@ properties:
       `false` to run this MicroVM unprivileged on a team that has Docker
       workloads enabled. `true` is rejected for a team that does not.
 
-      Only valid with `source.oci_ref`. With `source.checkpoint_id`, setting
+      Only valid with `source.oci_ref`. With `source.microvm_image`, omit
+      this field: the API rejects even `false`. With `source.checkpoint_id`, setting
       it at all is rejected: a MicroVM restored from a checkpoint captured
       from a MicroVM keeps its origin's value, and a MicroVM created from a
       checkpoint prepared from an image is unprivileged.
