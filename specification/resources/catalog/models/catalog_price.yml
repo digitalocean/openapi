@@ -17,13 +17,37 @@ properties:
 
   rate:
     type: string
-    description: Price per `unit`.
+    description: >-
+      Price per `unit` charged now, after any dynamic pricing such as Spot.
     example: '0.000322632915'
 
   monthly_cap:
     type: string
-    description: The most you are charged for this price in a month. Left out when there is no cap.
+    description: >-
+      The most you are charged for this price in a month, after any dynamic pricing.
+      Left out when there is no cap.
     example: '864.14'
+
+  list_rate:
+    type: string
+    description: >-
+      Price per `unit` before dynamic pricing. Left out when it is the same as `rate`.
+    example: '0.003108333333'
+
+  list_monthly_cap:
+    type: string
+    description: >-
+      The monthly cap before dynamic pricing. Left out when it is the same as
+      `monthly_cap` or there is no cap.
+    example: '8325.36'
+
+  price_attributes:
+    type: array
+    description: >-
+      Properties that tell apart the prices of a SKU that has more than one, such as
+      the tiers of a SKU whose first units are free. Left out when there are none.
+    items:
+      $ref: 'attribute.yml'
 
 required:
   - currency
