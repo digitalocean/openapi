@@ -1,0 +1,21 @@
+resources:
+  in: query
+  name: resources
+  required: false
+  style: form
+  explode: true
+  description: >-
+    Restricts the response to the limits whose `resource` matches one of the
+    given values. Repeat the parameter to request limits for multiple resources,
+    for example `?resources=droplet_count&resources=droplet_gpu_count`. If
+    omitted, all exposed limits are returned. An unknown resource value returns
+    a `422` `unprocessable_entity` error. The exposed resources are listed in
+    the operation description.
+  schema:
+    type: array
+    items:
+      type: string
+  example:
+    - droplet_count
+    - droplet_gpu_count
+    - volume_count

@@ -1230,6 +1230,10 @@ paths:
     get:
       $ref: "resources/account/account_get.yml"
 
+  /v2/account/resource_limits:
+    get:
+      $ref: "resources/account/resourceLimits_list.yml"
+
   /v2/account/keys:
     get:
       $ref: "resources/ssh_keys/sshKeys_list.yml"
