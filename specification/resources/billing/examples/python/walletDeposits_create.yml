@@ -1,0 +1,16 @@
+lang: Python
+source: |-
+  import os
+  from pydo import Client
+
+  client = Client(token=os.environ.get("DIGITALOCEAN_TOKEN"))
+
+  req = {
+    "amount": "50.00"
+  }
+
+  resp = client.wallet_deposits.create(
+      wallet_type="agents_and_inference",
+      body=req,
+      idempotency_key="8b1f2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+  )

@@ -1,0 +1,41 @@
+description: >-
+  The response is a JSON object with one entry per period in the range.
+
+headers:
+  ratelimit-limit:
+    $ref: '../../../shared/headers.yml#/ratelimit-limit'
+  ratelimit-remaining:
+    $ref: '../../../shared/headers.yml#/ratelimit-remaining'
+  ratelimit-reset:
+    $ref: '../../../shared/headers.yml#/ratelimit-reset'
+
+content:
+  application/json:
+    schema:
+      type: object
+      properties:
+        periods:
+          type: array
+          items:
+            $ref: '../models/billing_cost_period.yml'
+
+    example:
+      periods:
+        - period_start: '2026-11-01'
+          period_end: '2026-11-30'
+          status: final
+          gross_total: '120.00'
+          net_total: '100.00'
+          items:
+            - name: Production
+              gross: '80.00'
+              discount: '-5.00'
+              credit: '-10.00'
+              net: '65.00'
+              resource_count: 12
+            - name: No project
+              gross: '40.00'
+              discount: '0.00'
+              credit: '-5.00'
+              net: '35.00'
+              resource_count: 3

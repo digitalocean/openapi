@@ -1,0 +1,17 @@
+lang: Python
+source: |-
+  import os
+  from pydo import Client
+
+  client = Client(token=os.environ.get("DIGITALOCEAN_TOKEN"))
+
+  req = {
+    "name": "Monthly budget",
+    "threshold_amount": "250.00",
+    "milestones_percentages": [50, 90, 100],
+    "scope": {
+      "type": "account"
+    }
+  }
+
+  resp = client.spend_alerts.create(body=req)

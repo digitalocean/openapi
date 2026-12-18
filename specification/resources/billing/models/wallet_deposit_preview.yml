@@ -1,0 +1,19 @@
+type: object
+
+properties:
+  amount:
+    type: string
+    description: Amount that would be added to the wallet, in USD.
+    example: '50.00'
+  tax_amount:
+    type: string
+    description: >-
+      Tax that would be charged with the deposit, in USD. `0.00` when the
+      deposit is taxed on the monthly invoice instead.
+    example: '4.00'
+  total_amount:
+    type: string
+    description: >-
+      Total the default payment method would be charged, in USD. This is
+      `amount` plus `tax_amount`.
+    example: '54.00'

@@ -1,0 +1,16 @@
+type: object
+
+description: Trial and promotional credit on the account.
+
+properties:
+  balance:
+    type: string
+    description: Spendable trial and promotional credit, in USD.
+    example: '10.00'
+  expires_at:
+    type: string
+    format: date-time
+    description: >-
+      When the earliest active trial or promotional credit expires. Omitted
+      when there is no active credit.
+    example: '2027-01-31T23:59:59Z'

@@ -1,0 +1,37 @@
+description: >-
+  The response is a JSON object with the values of the dimension that had costs in the range.
+
+headers:
+  ratelimit-limit:
+    $ref: '../../../shared/headers.yml#/ratelimit-limit'
+  ratelimit-remaining:
+    $ref: '../../../shared/headers.yml#/ratelimit-remaining'
+  ratelimit-reset:
+    $ref: '../../../shared/headers.yml#/ratelimit-reset'
+
+content:
+  application/json:
+    schema:
+      type: object
+      properties:
+        type:
+          type: string
+          description: The requested dimension.
+          example: projects
+        values:
+          type: array
+          description: >-
+            Values that had costs in the range. Costs with no value appear as
+            `Untagged`, `No project`, or `Other usage`.
+          items:
+            type: string
+          example:
+            - Production
+            - No project
+
+    example:
+      type: projects
+      values:
+        - Production
+        - Staging
+        - No project

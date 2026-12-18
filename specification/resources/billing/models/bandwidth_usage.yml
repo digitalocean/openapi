@@ -1,0 +1,33 @@
+type: object
+
+description: Droplet bandwidth usage for one billing period.
+
+properties:
+  billing_period:
+    type: string
+    description: Billing period in `YYYY-MM` format.
+    example: '2026-12'
+  quota_gb:
+    type: string
+    description: Bandwidth included in the account's pool for the period, in GB.
+    example: '2000'
+  projected_quota_gb:
+    type: string
+    description: >-
+      Bandwidth the pool is projected to include by the end of the period,
+      in GB.
+    example: '2000'
+  usage_gb:
+    type: string
+    description: Bandwidth used so far in the period, in GB.
+    example: '412.5'
+  as_of:
+    type: string
+    format: date-time
+    description: When the usage was last measured.
+    example: '2026-12-15T06:00:00Z'
+  updated_at:
+    type: string
+    format: date-time
+    description: When the record was last updated.
+    example: '2026-12-15T06:05:00Z'

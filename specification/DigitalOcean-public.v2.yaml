@@ -202,21 +202,18 @@ tags:
   - name: Billing
     description: |-
       The billing endpoints allow you to retrieve your account balance, invoices,
-      billing history, insights, and prepayment information.
+      billing history, and insights.
 
       **Balance:** By sending requests to the `/v2/customers/my/balance` endpoint, you can
       retrieve the balance information for the requested customer account.
-
-      **Prepayment:** By sending requests to the `/v2/customers/my/prepayment_config`
-      and `/v2/customers/my/prepayment_status` endpoints, you can retrieve prepayment
-      gate configuration and status for the requested customer account.
 
       **Invoices:** [Invoices](https://docs.digitalocean.com/platform/billing/invoices/)
       are generated on the first of each month for every DigitalOcean
       customer. An invoice preview is generated daily, which can be accessed
       with the `preview` keyword in place of `$INVOICE_UUID`. To interact with
       invoices, you will generally send requests to the invoices endpoint at
-      `/v2/customers/my/invoices`.
+      `/v2/customers/my/invoices`. For an on-demand month-to-date preview with
+      totals, use `/v2/billing/my/invoices/preview`.
 
       **Billing History:** Billing history is a record of billing events for your account.
       For example, entries may include events like payments made, invoices
@@ -228,9 +225,8 @@ tags:
       including total amount, region, SKU, and description for a specified date range.
       It is important to note that the daily resource usage may not reflect month-end billing totals when totaled for
       a given month as nightly invoice items do not necessarily encompass all invoicing factors for the entire month.
-        `v2/billing/{account_urn}/insights/{start_date}/{end_date}` where account_urn is the URN of the customer
-      account, can be a team (do:team:uuid) or an organization (do:teamgroup:uuid). The date range specified by
-      start_date and end_date must be in YYYY-MM-DD format.
+        `v2/billing/my/insights/{start_date}/{end_date}`. The account is the one that owns the token.
+      The date range specified by start_date and end_date must be in YYYY-MM-DD format.
 
   - name: Block Storage
     description: |-
@@ -1675,14 +1671,6 @@ paths:
     get:
       $ref: "resources/billing/balance_get.yml"
 
-  /v2/customers/my/prepayment_config:
-    get:
-      $ref: "resources/billing/prepaymentConfig_get.yml"
-
-  /v2/customers/my/prepayment_status:
-    get:
-      $ref: "resources/billing/prepaymentStatus_get.yml"
-
   /v2/customers/my/billing_history:
     get:
       $ref: "resources/billing/billingHistory_list.yml"
@@ -1707,9 +1695,65 @@ paths:
     get:
       $ref: "resources/billing/invoices_get_summaryByUUID.yml"
 
-  /v2/billing/{account_urn}/insights/{start_date}/{end_date}:
+  /v2/billing/my/insights/{start_date}/{end_date}:
     get:
       $ref: "resources/billing/billingInsights_list.yml"
+
+  /v2/billing/my/wallets:
+    get:
+      $ref: "resources/billing/wallets_list.yml"
+
+  /v2/billing/my/wallets/{wallet_type}/auto_reload:
+    patch:
+      $ref: "resources/billing/walletAutoReload_patch.yml"
+
+  /v2/billing/my/wallets/{wallet_type}/deposits:
+    get:
+      $ref: "resources/billing/walletDeposits_list.yml"
+    post:
+      $ref: "resources/billing/walletDeposits_create.yml"
+
+  /v2/billing/my/wallets/{wallet_type}/deposits/preview:
+    get:
+      $ref: "resources/billing/walletDeposits_get_preview.yml"
+
+  /v2/billing/my/spend_alerts:
+    get:
+      $ref: "resources/billing/spendAlerts_list.yml"
+    post:
+      $ref: "resources/billing/spendAlerts_create.yml"
+
+  /v2/billing/my/spend_alerts/{spend_alert_id}:
+    get:
+      $ref: "resources/billing/spendAlerts_get.yml"
+    put:
+      $ref: "resources/billing/spendAlerts_update.yml"
+    delete:
+      $ref: "resources/billing/spendAlerts_delete.yml"
+
+  /v2/billing/my/standing:
+    get:
+      $ref: "resources/billing/billingStanding_get.yml"
+
+  /v2/billing/my/bandwidth_usage:
+    get:
+      $ref: "resources/billing/bandwidthUsage_get.yml"
+
+  /v2/billing/my/payment_methods:
+    get:
+      $ref: "resources/billing/paymentMethods_list.yml"
+
+  /v2/billing/my/invoices/preview:
+    get:
+      $ref: "resources/billing/invoices_get_preview.yml"
+
+  /v2/billing/my/costs:
+    get:
+      $ref: "resources/billing/billingCosts_list.yml"
+
+  /v2/billing/my/costs/dimensions/{type}:
+    get:
+      $ref: "resources/billing/billingCostDimensions_list.yml"
 
   /v2/catalog/products:
     get:

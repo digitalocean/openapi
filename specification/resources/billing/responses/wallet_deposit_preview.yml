@@ -1,6 +1,5 @@
 description: >-
-  The response will be a JSON object with the customer's prepayment gate status
-  and balances.
+  The response is a JSON object with what the deposit would cost.
 
 headers:
   ratelimit-limit:
@@ -13,12 +12,9 @@ headers:
 content:
   application/json:
     schema:
-      $ref: '../models/prepayment_status_response.yml'
+      $ref: '../models/wallet_deposit_preview.yml'
 
     example:
-      status:
-        balance: '25.00'
-        is_auto_prepay_enabled: true
-        blocked: true
-        eligible: true
-        month_to_date_balance: '75.00'
+      amount: '50.00'
+      tax_amount: '4.00'
+      total_amount: '54.00'
