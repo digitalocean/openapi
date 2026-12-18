@@ -242,3 +242,75 @@ idempotency_key_reused:
         id: idempotency_key_reused
         message: Idempotency-Key was already used with a different request body
         request_id: 4851a473-1621-42ea-b2f9-5071c0ea8414
+
+sandbox_create_conflict:
+  description: |-
+    The create conflicts with the team's current state. `id` tells the cases
+    apart:
+
+    - `name_conflict`: a sandbox that is `SANDBOX_STATE_CREATING`,
+      `SANDBOX_STATE_RUNNING` or `SANDBOX_STATE_PAUSED` already holds `name`.
+      `sandbox_id` is that sandbox; it may still be creating. A retry with the
+      same `Idempotency-Key` returns the original sandbox instead of this
+      error.
+    - `idempotency_in_progress`: the first request with this `Idempotency-Key`
+      is still running. Retry in a moment with the same key and body.
+    - `conflict`: any other conflict. It carries no `sandbox_id`.
+  headers:
+    ratelimit-limit:
+      $ref: '../../../shared/headers.yml#/ratelimit-limit'
+    ratelimit-remaining:
+      $ref: '../../../shared/headers.yml#/ratelimit-remaining'
+    ratelimit-reset:
+      $ref: '../../../shared/headers.yml#/ratelimit-reset'
+  content:
+    application/json:
+      schema:
+        $ref: '../models/sandbox_create_conflict_error.yml'
+      examples:
+        Name Conflict:
+          value:
+            id: name_conflict
+            message: a sandbox named launch-7f3a already exists
+            sandbox_id: 01a0ef1a-d873-793d-ae6a-5dd6239be62a
+            request_id: 4851a473-1621-42ea-b2f9-5071c0ea8414
+        Idempotency In Progress:
+          value:
+            id: idempotency_in_progress
+            message: a request with this Idempotency-Key is still in progress; retry in a moment
+            request_id: 4851a473-1621-42ea-b2f9-5071c0ea8414
+
+sandbox_create_unprocessable_entity:
+  description: >-
+    A field is missing or not acceptable (`unprocessable_entity`), for example
+    an invalid `name` or `labels`, or `name` or `labels` sent together with
+    `agent`. Or (`idempotency_key_reused`) the `Idempotency-Key` was already
+    used with a different body; a reused key is permanent for that key, so
+    send the new request with a new key.
+  headers:
+    ratelimit-limit:
+      $ref: '../../../shared/headers.yml#/ratelimit-limit'
+    ratelimit-remaining:
+      $ref: '../../../shared/headers.yml#/ratelimit-remaining'
+    ratelimit-reset:
+      $ref: '../../../shared/headers.yml#/ratelimit-reset'
+  content:
+    application/json:
+      schema:
+        $ref: '../models/error.yml'
+      examples:
+        Name or Labels With Agent:
+          value:
+            id: unprocessable_entity
+            message: name and labels cannot be combined with agent
+            request_id: 4851a473-1621-42ea-b2f9-5071c0ea8414
+        Invalid Name:
+          value:
+            id: unprocessable_entity
+            message: 'name must be 1-64 letters, digits, "-", "." or "_", start and end with a letter or digit, and not be a UUID'
+            request_id: 4851a473-1621-42ea-b2f9-5071c0ea8414
+        Idempotency Key Reused:
+          value:
+            id: idempotency_key_reused
+            message: Idempotency-Key was already used with a different request body
+            request_id: 4851a473-1621-42ea-b2f9-5071c0ea8414

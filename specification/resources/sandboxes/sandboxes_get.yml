@@ -4,7 +4,8 @@ summary: Retrieve an Existing Sandbox
 
 description: |
   Retrieve details about an existing sandbox by its ID. The sandbox must belong
-  to your team.
+  to your team. `{sandbox_id}` takes an ID only; to find a sandbox by name,
+  use `GET /v2/sandboxes?name=<name>`.
 
 tags:
   - Sandboxes

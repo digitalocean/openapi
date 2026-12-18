@@ -1,0 +1,12 @@
+allOf:
+  - $ref: 'error.yml'
+  - type: object
+    properties:
+      sandbox_id:
+        type: string
+        description: >-
+          Only when `id` is `name_conflict`: the ID of the sandbox that holds
+          the name. It may still be `SANDBOX_STATE_CREATING`; retrieve it with
+          `GET /v2/sandboxes/{sandbox_id}` and wait until it is
+          `SANDBOX_STATE_RUNNING` or `SANDBOX_STATE_PAUSED` before using it.
+        example: 01a0ef1a-d873-793d-ae6a-5dd6239be62a

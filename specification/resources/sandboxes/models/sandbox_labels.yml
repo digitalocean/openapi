@@ -1,0 +1,19 @@
+type: object
+description: >-
+  Optional key-value labels for the sandbox, for example to find every sandbox
+  of one launch with `GET /v2/sandboxes?label=launch:launch-7f3a`. At most 50
+  labels. Keys are 1 to 63 characters of letters, digits, `-`, `.` and `_`,
+  starting and ending with a letter or digit, so a key never contains `:`.
+  Keys starting with `do.` are reserved and refused. Values are 0 to 255
+  characters with no control characters. Keys and values are case-sensitive.
+  Labels cannot be changed after create.
+# TODO(MSANDBOX-934): confirm the reserved key prefix. This draft uses `do.`;
+# the ticket says `do:`, which a valid key cannot contain. Update the
+# description above once decided.
+maxProperties: 50
+additionalProperties:
+  type: string
+  maxLength: 255
+example:
+  launch: launch-7f3a
+  rollout: r-2026-12-17

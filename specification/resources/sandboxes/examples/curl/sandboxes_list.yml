@@ -4,3 +4,14 @@ source: |-
     -H "Content-Type: application/json" \
     -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
     "https://api.digitalocean.com/v2/sandboxes?page_size=50"
+
+  # Find a sandbox by name:
+  # curl -X GET \
+  #   -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+  #   "https://api.digitalocean.com/v2/sandboxes?name=launch-7f3a"
+
+  # Filter by labels (ANDed), state and template. Resend the same filters
+  # with every page_token:
+  # curl -X GET \
+  #   -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+  #   "https://api.digitalocean.com/v2/sandboxes?label=rollout:r-2026-12-17&label=launch:launch-7f3a&state=SANDBOX_STATE_RUNNING&template=coding-base"

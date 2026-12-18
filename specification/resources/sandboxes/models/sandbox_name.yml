@@ -1,0 +1,13 @@
+type: string
+description: >-
+  Optional name of the sandbox, unique within your team among sandboxes that
+  are `SANDBOX_STATE_CREATING`, `SANDBOX_STATE_RUNNING` or
+  `SANDBOX_STATE_PAUSED`. Names compare case-insensitively, so `Launch-1` and
+  `launch-1` collide. A sandbox that fails or is deleted frees its name. 1 to
+  64 characters of letters, digits, `-`, `.` and `_`, starting and ending with
+  a letter or digit. A name in UUID form is refused, so a name can always be
+  told apart from a sandbox ID. A name cannot be changed after create.
+minLength: 1
+maxLength: 64
+pattern: '^[A-Za-z0-9]([A-Za-z0-9._-]{0,62}[A-Za-z0-9])?$'
+example: launch-7f3a
