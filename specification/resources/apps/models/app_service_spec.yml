@@ -61,5 +61,8 @@ allOf:
     termination:
       $ref: app_service_spec_termination.yml
 
+    insights:
+      $ref: app_insights_spec.yml
+
   required:
   - name
