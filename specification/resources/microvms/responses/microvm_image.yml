@@ -1,7 +1,6 @@
 description: >-
   The response will be a JSON object with a key called `microvm_image`. The
-  value will be an object containing the attributes of the image, including
-  the `versions` that you can pin.
+  value includes the image attributes and version history.
 
 headers:
   ratelimit-limit:

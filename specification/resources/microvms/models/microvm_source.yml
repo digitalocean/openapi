@@ -1,7 +1,9 @@
 type: object
 
 description: >-
-  What the MicroVM runs. Set exactly one of `oci_ref` or `checkpoint_id`.
+  What the MicroVM runs. In a request, set exactly one of `oci_ref`,
+  `checkpoint_id`, or `microvm_image`. After a restore, the response can
+  include both `checkpoint_id` and the original image source.
 
 properties:
   oci_ref:
@@ -41,6 +43,16 @@ properties:
           when the create runs. For Amazon ECR, use the output of
           `aws ecr get-login-password`.
         example: example-registry-token
+
+  microvm_image:
+    type: string
+    maxLength: 64
+    pattern: '^[a-z0-9]+([.-][a-z0-9]+)*$'
+    description: >-
+      The slug of a MicroVM image from `GET /v2/microvms/microvm_images`.
+      Send only the slug, without a version. The response reports the
+      selected version in `microvm.microvm_image.version`.
+    example: python-3.14
 
   checkpoint_id:
     type: string

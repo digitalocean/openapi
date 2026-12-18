@@ -1,6 +1,6 @@
 description: >-
   The response will be a JSON object with a key called `microvm`. A MicroVM
-  created from a container image has `state` set to `creating` and an empty
+  created from a container image or a MicroVM image has `state` set to `creating` and an empty
   endpoint hostname until provisioning finishes. A MicroVM created from a
   checkpoint is usually already `running`.
 
@@ -50,3 +50,37 @@ content:
                 default: true
                 status: PENDING
             created_at: "2026-09-29T21:38:29Z"
+
+      From a MicroVM Image:
+        value:
+          microvm:
+            id: 01a0ef1a-d873-793d-ae6a-5dd6239be62a
+            name: example-python
+            region: mkc1
+            size:
+              cpu: 2
+              memory: 4096
+              disk: 80
+            source:
+              microvm_image: python-3.14
+            microvm_image:
+              slug: python-3.14
+              version: 3.14.11-r2
+              latest_version: 3.14.11-r2
+            state: creating
+            networking: public
+            auto_pause:
+              enabled: true
+              idle_timeout: 5m0s
+            auto_resume: true
+            privileged: false
+            http_protocol: http
+            ports:
+              - 8080
+            tags: []
+            urls:
+              - hostname: ""
+                port: 8080
+                default: true
+                status: PENDING
+            created_at: "2026-12-01T10:00:00Z"

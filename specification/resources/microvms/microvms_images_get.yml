@@ -4,8 +4,9 @@ summary: Retrieve a MicroVM image
 
 description: |
   To show information about a MicroVM image, send a GET request to
-  `/v2/microvms/microvm_images/{slug}`. The response includes `versions`: the
-  versions that you can pin, newest first, each with its changelog.
+  `/v2/microvms/microvm_images/{slug}`. The `versions` array lists the
+  version history, newest first. To create a MicroVM, send the slug in
+  `source.microvm_image` to `POST /v2/microvms`. The API selects the version.
 
 tags:
   - MicroVMs
