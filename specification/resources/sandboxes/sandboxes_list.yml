@@ -3,8 +3,16 @@ operationId: sandboxes_list
 summary: List Sandboxes
 
 description: |
-  List the sandboxes of your team. When more results exist, the response
-  carries a token for the next page.
+  List the sandboxes of your team, newest first. When more results exist, the
+  response carries a token for the next page.
+
+  Narrow the list with `name`, `label`, `state` and `template`. Filters
+  combine with AND. To find a sandbox by name, use `?name=<name>`: the result
+  has at most one sandbox.
+
+  The `next_page_token` does not carry the filters. Send the same filters
+  again with every `page_token`, or the next page is not filtered the same
+  way.
 
 tags:
   - Sandboxes
@@ -13,6 +21,9 @@ parameters:
   - $ref: 'parameters.yml#/page_size'
   - $ref: 'parameters.yml#/page_token'
   - $ref: 'parameters.yml#/state'
+  - $ref: 'parameters.yml#/filter_name'
+  - $ref: 'parameters.yml#/filter_label'
+  - $ref: 'parameters.yml#/filter_template'
 
 responses:
   '200':

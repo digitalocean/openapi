@@ -21,6 +21,22 @@ properties:
     description: The name of the template the sandbox was created from.
     example: base
 
+  name:
+    allOf:
+      - $ref: 'sandbox_name.yml'
+    readOnly: true
+    description: >-
+      The name the sandbox was created with. Empty or omitted when it has
+      none. A forked sandbox has no name.
+
+  labels:
+    allOf:
+      - $ref: 'sandbox_labels.yml'
+    readOnly: true
+    description: >-
+      The labels the sandbox was created with. Empty or omitted when it has
+      none. A forked sandbox copies the labels of its source.
+
   state:
     $ref: 'sandbox_state.yml'
 

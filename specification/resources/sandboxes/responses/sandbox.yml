@@ -21,6 +21,10 @@ content:
         value:
           sandbox:
             sandbox_id: 01a0ef1a-d873-793d-ae6a-5dd6239be62a
+            name: launch-7f3a
+            labels:
+              launch: launch-7f3a
+              rollout: r-2026-12-17
             template: base
             state: SANDBOX_STATE_RUNNING
             size_slug: mars-2vcpu-4gb

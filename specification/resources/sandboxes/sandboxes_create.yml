@@ -16,6 +16,14 @@ description: |
   with the same `201`. If that sandbox was deleted or failed, the retry creates
   a new one.
 
+  Optional `name` and `labels` let any process find the sandbox later with
+  `GET /v2/sandboxes?name=` or `?label=`. A name is unique within your team
+  among live sandboxes, with no time limit and no need for an identical body.
+  When the name is taken, create returns `409` with `id` `name_conflict` and
+  the `sandbox_id` of the sandbox that holds it, so a retried launch can use
+  that sandbox instead of creating a second one. `name` and `labels` cannot be
+  combined with `agent`.
+
 tags:
   - Sandboxes
 
@@ -34,6 +42,14 @@ requestBody:
             template: base
             size_slug: mars-2vcpu-4gb
             allow_internet_access: true
+        Create Sandbox with Name and Labels:
+          value:
+            template: coding-base
+            size_slug: mars-2vcpu-4gb
+            name: launch-7f3a
+            labels:
+              launch: launch-7f3a
+              rollout: r-2026-12-17
         Create Sandbox with S3 FUSE Mounts:
           value:
             template: base
@@ -110,10 +126,10 @@ responses:
           request_id: 4851a473-1621-42ea-b2f9-5071c0ea8414
 
   '409':
-    $ref: 'responses/errors.yml#/conflict_or_idempotency_in_progress'
+    $ref: 'responses/errors.yml#/sandbox_create_conflict'
 
   '422':
-    $ref: 'responses/errors.yml#/unprocessable_entity_or_idempotency_key_reused'
+    $ref: 'responses/errors.yml#/sandbox_create_unprocessable_entity'
 
   '429':
     $ref: 'responses/errors.yml#/too_many_requests_team_limit'
@@ -127,6 +143,7 @@ responses:
 x-codeSamples:
   - $ref: 'examples/curl/sandboxes_create.yml'
   - $ref: 'examples/curl/sandboxes_create_with_mounts.yml'
+  - $ref: 'examples/curl/sandboxes_create_with_name.yml'
 
 security:
   - bearer_auth:

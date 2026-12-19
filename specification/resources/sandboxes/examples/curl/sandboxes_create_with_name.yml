@@ -1,0 +1,15 @@
+lang: cURL
+source: |-
+  curl -X POST \
+    -H "Content-Type: application/json" \
+    -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+    -d '{
+      "template": "coding-base",
+      "size_slug": "mars-2vcpu-4gb",
+      "name": "launch-7f3a",
+      "labels": {
+        "launch": "launch-7f3a",
+        "rollout": "r-2026-12-17"
+      }
+    }' \
+    "https://api.digitalocean.com/v2/sandboxes"

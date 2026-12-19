@@ -52,6 +52,53 @@ state:
   schema:
     $ref: 'models/sandbox_state.yml'
   example: SANDBOX_STATE_RUNNING
+# TODO(MSANDBOX-934): decide whether `state` also accepts lowercase values
+# such as `running`. This draft documents only the existing enum wire values.
+
+filter_name:
+  in: query
+  name: name
+  required: false
+  description: >-
+    Return only the sandbox with this name. Matches the whole name,
+    case-insensitively. Because a name is unique among live sandboxes, the
+    result has at most one sandbox.
+  schema:
+    type: string
+    maxLength: 64
+  example: launch-7f3a
+
+filter_label:
+  in: query
+  name: label
+  required: false
+  description: >-
+    Return only sandboxes that have this label, given as `key:value`. The
+    value is split at the first `:`, so the value may itself contain `:`.
+    Keys and values match exactly and case-sensitively. Repeat the parameter
+    to require several labels; a sandbox must have all of them. Example:
+    `?label=rollout:r-2026-12-17&label=launch:launch-7f3a`.
+  schema:
+    type: array
+    maxItems: 50
+    items:
+      type: string
+  style: form
+  explode: true
+  example:
+    - rollout:r-2026-12-17
+    - launch:launch-7f3a
+# TODO(MSANDBOX-934): confirm the response code for a malformed `label`
+# (no `:`, or an invalid key). This draft assumes the existing `400`.
+
+filter_template:
+  in: query
+  name: template
+  required: false
+  description: Return only sandboxes created from the template with this name.
+  schema:
+    type: string
+  example: coding-base
 
 pid:
   in: path
