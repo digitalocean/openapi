@@ -31,6 +31,35 @@ properties:
   source:
     $ref: 'microvm_source.yml'
 
+  microvm_image:
+    type: object
+    readOnly: true
+    description: >-
+      The MicroVM image and version this MicroVM runs. Omitted for a MicroVM
+      that does not come from a MicroVM image. When `version` and
+      `latest_version` differ, the image now serves a different version than
+      the one this MicroVM runs.
+    properties:
+      slug:
+        type: string
+        description: The slug of the image, from `source.microvm_image`.
+        example: python-3.14
+      version:
+        type: string
+        description: The version of the image that this MicroVM runs.
+        example: 3.14.11-r2
+      latest_version:
+        type: string
+        description: >-
+          The version that a new MicroVM would use now. It can be older than
+          `version` after a revocation. It equals `version` when the image no
+          longer accepts new MicroVMs.
+        example: 3.14.11-r3
+    required:
+      - slug
+      - version
+      - latest_version
+
   state:
     type: string
     readOnly: true

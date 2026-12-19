@@ -1,6 +1,6 @@
 type: object
 
-description: A version of a MicroVM image that you can pin.
+description: A published version of a MicroVM image.
 
 properties:
   version:
