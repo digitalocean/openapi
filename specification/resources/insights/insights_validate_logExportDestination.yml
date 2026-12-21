@@ -8,6 +8,10 @@ description: |
   the stored endpoint and headers, including secret headers, so it requires
   the `insights:update` scope.
 
+  A secret header is sent only to the host of the endpoint it was saved for. A
+  secret saved before the host was recorded has no binding and is sent to the
+  current endpoint.
+
   The test never changes the destination's delivery status. A failed delivery
   is reported in the response body (often without a `success` key, with
   `error` set); the HTTP status is still `200`. Treat a missing `success` as
