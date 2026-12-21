@@ -813,6 +813,15 @@ resolve_hitl_request:
       example: example
     source:
       $ref: '#/resolution_source'
+    expected_action_digest:
+      type: string
+      description: Echo of the `action_digest` on the `run.human_input_requested` event the client
+        showed. Checked on HITL_OUTCOME_APPROVE only; HITL_OUTCOME_REJECT and HITL_OUTCOME_DEFER ignore
+        it. Before sending it, recompute the digest over the event data you rendered (`sha256:` and the
+        lowercase hex SHA-256 of the RFC 8785 canonical JSON of the event data without `action_digest`)
+        and don't offer approval when it differs. If the action changed since it was shown, the call
+        returns 409 with error id `action_changed` and the request stays pending.
+      example: sha256:9f2c4e0b8a7d6c5b4a39281706f5e4d3c2b1a09f8e7d6c5b4a3928170f6e5d4c
   required:
   - outcome
 resolved_rule:
