@@ -178,10 +178,11 @@ x_content_sha256:
   name: X-Content-Sha256
   required: false
   description: >-
-    Lowercase hex SHA-256 of the upload body. The sandbox checks it after the
-    write.
+    Lowercase hex SHA-256 of the complete upload body. The sandbox verifies
+    the digest after receiving the entire body and before writing anything.
   schema:
     type: string
+    pattern: '^[0-9a-f]{64}$'
   example: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 
 idempotency_key:

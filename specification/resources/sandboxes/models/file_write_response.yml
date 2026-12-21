@@ -1,0 +1,21 @@
+type: object
+
+description: The result of a completed direct file write.
+
+properties:
+  path:
+    type: string
+    description: The absolute sandbox path written to.
+    example: /workspace/hello.txt
+
+  bytes_written:
+    type: string
+    format: int64
+    description: >-
+      The number of bytes in the raw upload body. Encoded as a string per
+      protobuf JSON.
+    example: "5"
+
+required:
+  - path
+  - bytes_written
