@@ -22,5 +22,10 @@ allOf:
       $ref: app_job_spec_termination.yml
     insights:
       $ref: app_insights_spec.yml
+    log_destinations:
+      type: array
+      items:
+        $ref: app_log_destination_definition.yml
+      description: A list of configured log forwarding destinations.
   required:
   - name
