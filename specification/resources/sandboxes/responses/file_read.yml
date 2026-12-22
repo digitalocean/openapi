@@ -1,0 +1,46 @@
+description: >-
+  The file or tar archive payload, followed by the 73-byte `DOWSSHA1`
+  integrity footer. The footer is 8 bytes of magic, 64 lowercase hexadecimal
+  characters of payload SHA-256, and a newline. The client must strip it and
+  verify its digest. A truncated payload without a valid footer is a failed
+  download.
+
+headers:
+  ratelimit-limit:
+    $ref: '../../../shared/headers.yml#/ratelimit-limit'
+
+  ratelimit-remaining:
+    $ref: '../../../shared/headers.yml#/ratelimit-remaining'
+
+  ratelimit-reset:
+    $ref: '../../../shared/headers.yml#/ratelimit-reset'
+
+  Trailer:
+    description: >-
+      Declares the best-effort `X-Content-Sha256` trailer. Proxies can drop
+      trailers, so the integrity footer in the body is authoritative.
+    schema:
+      type: string
+    example: X-Content-Sha256
+
+  X-Workspace-Is-Archive:
+    description: Present and set to `true` when the payload is a tar archive.
+    schema:
+      type: string
+      enum: ['true']
+    example: 'true'
+
+  X-Workspace-Size-Bytes:
+    description: >-
+      The payload size in decimal bytes, when known before streaming. This is
+      a progress hint, not Content-Length, and excludes the integrity footer.
+    schema:
+      type: string
+    example: "1048576"
+
+content:
+  application/octet-stream:
+    schema:
+      type: string
+      format: binary
+      description: Payload bytes followed by the 73-byte integrity footer.

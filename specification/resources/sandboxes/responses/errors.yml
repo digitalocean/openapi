@@ -144,6 +144,42 @@ payload_too_large:
         message: the file is larger than the 50 GiB limit
         request_id: 4851a473-1621-42ea-b2f9-5071c0ea8414
 
+direct_payload_too_large:
+  description: The direct upload body or file payload exceeds the 50 MiB limit.
+  headers:
+    ratelimit-limit:
+      $ref: '../../../shared/headers.yml#/ratelimit-limit'
+    ratelimit-remaining:
+      $ref: '../../../shared/headers.yml#/ratelimit-remaining'
+    ratelimit-reset:
+      $ref: '../../../shared/headers.yml#/ratelimit-reset'
+  content:
+    application/json:
+      schema:
+        $ref: '../models/error.yml'
+      example:
+        id: request_entity_too_large
+        message: The file is larger than 50 MiB; use a staged transfer.
+        request_id: 4851a473-1621-42ea-b2f9-5071c0ea8414
+
+direct_upload_timeout:
+  description: The upload body stopped arriving before the transfer finished.
+  headers:
+    ratelimit-limit:
+      $ref: '../../../shared/headers.yml#/ratelimit-limit'
+    ratelimit-remaining:
+      $ref: '../../../shared/headers.yml#/ratelimit-remaining'
+    ratelimit-reset:
+      $ref: '../../../shared/headers.yml#/ratelimit-reset'
+  content:
+    application/json:
+      schema:
+        $ref: '../models/error.yml'
+      example:
+        id: timeout
+        message: Timeout processing request.
+        request_id: 4851a473-1621-42ea-b2f9-5071c0ea8414
+
 service_unavailable:
   description: File transfers are not available right now. Retry later.
   headers:

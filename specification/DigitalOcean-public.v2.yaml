@@ -3560,6 +3560,10 @@ paths:
     post:
       $ref: "resources/sandboxes/sandboxes_files_move.yml"
 
+  /v2/sandboxes/{sandbox_id}/files/read:
+    get:
+      $ref: "resources/sandboxes/sandboxes_files_read.yml"
+
   /v2/sandboxes/{sandbox_id}/files/remove:
     post:
       $ref: "resources/sandboxes/sandboxes_files_remove.yml"
@@ -3587,6 +3591,10 @@ paths:
   /v2/sandboxes/{sandbox_id}/files/watch:
     get:
       $ref: "resources/sandboxes/sandboxes_files_watch.yml"
+
+  /v2/sandboxes/{sandbox_id}/files/write:
+    post:
+      $ref: "resources/sandboxes/sandboxes_files_write.yml"
 
   /v2/security/scans:
     get:

@@ -1,0 +1,24 @@
+description: >-
+  The direct upload completed. The response gives the destination path and
+  size of the raw request body. For a tar archive, this is the archive size,
+  not the combined size of its extracted contents.
+
+headers:
+  ratelimit-limit:
+    $ref: '../../../shared/headers.yml#/ratelimit-limit'
+
+  ratelimit-remaining:
+    $ref: '../../../shared/headers.yml#/ratelimit-remaining'
+
+  ratelimit-reset:
+    $ref: '../../../shared/headers.yml#/ratelimit-reset'
+
+content:
+  application/json:
+    schema:
+      $ref: '../models/file_write_response.yml'
+    examples:
+      Completed Upload:
+        value:
+          path: /workspace/hello.txt
+          bytes_written: "5"
