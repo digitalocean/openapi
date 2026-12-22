@@ -3,7 +3,8 @@ summary: Delete a Connection
 description: >-
   Marks the connection revoked and returns it. Stored OAuth tokens and per-user MCP API keys are
   deleted. Protected connections require `force=true` (returns 400 otherwise). Only the creator can
-  delete a connection; otherwise returns 404.
+  delete a connection; otherwise returns 404. You can reconnect the first connection you created
+  for an actor and provider after deleting it. Deleting any later connection is permanent.
 tags:
 - Action Gateway
 parameters:

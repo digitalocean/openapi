@@ -202,21 +202,18 @@ tags:
   - name: Billing
     description: |-
       The billing endpoints allow you to retrieve your account balance, invoices,
-      billing history, insights, and prepayment information.
+      billing history, and insights.
 
       **Balance:** By sending requests to the `/v2/customers/my/balance` endpoint, you can
       retrieve the balance information for the requested customer account.
-
-      **Prepayment:** By sending requests to the `/v2/customers/my/prepayment_config`
-      and `/v2/customers/my/prepayment_status` endpoints, you can retrieve prepayment
-      gate configuration and status for the requested customer account.
 
       **Invoices:** [Invoices](https://docs.digitalocean.com/platform/billing/invoices/)
       are generated on the first of each month for every DigitalOcean
       customer. An invoice preview is generated daily, which can be accessed
       with the `preview` keyword in place of `$INVOICE_UUID`. To interact with
       invoices, you will generally send requests to the invoices endpoint at
-      `/v2/customers/my/invoices`.
+      `/v2/customers/my/invoices`. For an on-demand month-to-date preview with
+      totals, use `/v2/billing/my/invoices/preview`.
 
       **Billing History:** Billing history is a record of billing events for your account.
       For example, entries may include events like payments made, invoices
@@ -228,9 +225,8 @@ tags:
       including total amount, region, SKU, and description for a specified date range.
       It is important to note that the daily resource usage may not reflect month-end billing totals when totaled for
       a given month as nightly invoice items do not necessarily encompass all invoicing factors for the entire month.
-        `v2/billing/{account_urn}/insights/{start_date}/{end_date}` where account_urn is the URN of the customer
-      account, can be a team (do:team:uuid) or an organization (do:teamgroup:uuid). The date range specified by
-      start_date and end_date must be in YYYY-MM-DD format.
+        `v2/billing/my/insights/{start_date}/{end_date}`. The account is the one that owns the token.
+      The date range specified by start_date and end_date must be in YYYY-MM-DD format.
 
   - name: Block Storage
     description: |-
@@ -598,6 +594,30 @@ tags:
          filtering by attributes such as vCPU count or monthly price.
       3. [Get a SKU's full pricing](#operation/catalog_list_products).
 
+      Each group has an `id`, a `name`, the `parent_id` of the group it belongs to,
+      and the `searchable_attributes` its SKUs can be filtered by. SKUs and products
+      refer to their most specific group by its `id`.
+
+      Prices are charged per `unit`:
+
+      | Unit | Charged per |
+      | --- | --- |
+      | `ITEM` | Item, such as a request or token |
+      | `ITEM_PER_HOUR`, `ITEM_PER_SECOND` | Item per hour or second of use |
+      | `GB`, `GIB` | Gigabyte or gibibyte |
+      | `GB_PER_HOUR`, `GIB_PER_HOUR` | Gigabyte or gibibyte per hour |
+      | `GB_PER_SECOND`, `GIB_PER_SECOND`, `MB_PER_SECOND` | Gigabyte, gibibyte or megabyte per second |
+      | `GIB_SECOND`, `BYTE_SECOND`, `UNIT_SECOND` | Gibibyte, byte or unit, such as a vCPU, multiplied by seconds of use |
+      | `PERCENTAGE_PER_ITEM`, `PERCENTAGE_PER_HOUR` | Percentage of another item's price, per item or per hour |
+      | `UPFRONT` | One payment up front |
+      | `HOURS`, `SECONDS`, `MINUTES` | Hour, second or minute |
+
+      More units may be added.
+
+      These endpoints don't need authentication and ignore any token that is sent.
+      Responses don't include rate limit headers; after a `429`, wait for the number
+      of seconds in `retry-after` before trying again.
+
       Prices exclude taxes. These endpoints are in
       [public preview](https://docs.digitalocean.com/platform/product-lifecycle/)
       and subject to the
@@ -719,9 +739,11 @@ tags:
       agent (`agent` on create) and drive it through `/agent/runs`,
       `/agent/approvals/{request_id}`, `/agent/cancel`, and `/agent/events`;
       start,
-      list, signal, write stdin to, and attach to commands inside a sandbox;
-      start exec sessions with streaming output, list and reattach keep-alive
-      PTYs, resize, stdin, and kill; upload, download, list, watch, and manage
+      list, signal, write stdin to, and attach to commands inside a sandbox
+      (start, list and attach are deprecated in favor of exec);
+      start exec sessions with streaming output, run them in the background,
+      list, get and reattach background execs and keep-alive PTYs, resize,
+      stdin, and kill; upload, download, list, watch, and manage
       files; create, list, update, and delete team custom templates and poll
       their builds; create, list, retrieve, and delete sandbox snapshots;
       create, list, retrieve, and delete persistent workspaces that outlive
@@ -994,6 +1016,18 @@ paths:
     delete:
       $ref: "resources/action_gateway/connections_delete.yml"
 
+  /v2/action-gateway/connections/{id}/reconnect:
+    post:
+      $ref: "resources/action_gateway/connections_restart.yml"
+
+  /v2/action-gateway/connections/{id}/authorization/start:
+    post:
+      $ref: "resources/action_gateway/connections_run_authorization_start.yml"
+
+  /v2/action-gateway/connections/{id}/authorization/complete:
+    post:
+      $ref: "resources/action_gateway/connections_run_authorization_complete.yml"
+
   /v2/action-gateway/mcp-servers:
     post:
       $ref: "resources/action_gateway/mcpServers_create.yml"
@@ -1197,6 +1231,10 @@ paths:
   /v2/account:
     get:
       $ref: "resources/account/account_get.yml"
+
+  /v2/account/resource_limits:
+    get:
+      $ref: "resources/account/resourceLimits_list.yml"
 
   /v2/account/keys:
     get:
@@ -1635,14 +1673,6 @@ paths:
     get:
       $ref: "resources/billing/balance_get.yml"
 
-  /v2/customers/my/prepayment_config:
-    get:
-      $ref: "resources/billing/prepaymentConfig_get.yml"
-
-  /v2/customers/my/prepayment_status:
-    get:
-      $ref: "resources/billing/prepaymentStatus_get.yml"
-
   /v2/customers/my/billing_history:
     get:
       $ref: "resources/billing/billingHistory_list.yml"
@@ -1667,9 +1697,65 @@ paths:
     get:
       $ref: "resources/billing/invoices_get_summaryByUUID.yml"
 
-  /v2/billing/{account_urn}/insights/{start_date}/{end_date}:
+  /v2/billing/my/insights/{start_date}/{end_date}:
     get:
       $ref: "resources/billing/billingInsights_list.yml"
+
+  /v2/billing/my/wallets:
+    get:
+      $ref: "resources/billing/wallets_list.yml"
+
+  /v2/billing/my/wallets/{wallet_type}/auto_reload:
+    patch:
+      $ref: "resources/billing/walletAutoReload_patch.yml"
+
+  /v2/billing/my/wallets/{wallet_type}/deposits:
+    get:
+      $ref: "resources/billing/walletDeposits_list.yml"
+    post:
+      $ref: "resources/billing/walletDeposits_create.yml"
+
+  /v2/billing/my/wallets/{wallet_type}/deposits/preview:
+    get:
+      $ref: "resources/billing/walletDeposits_get_preview.yml"
+
+  /v2/billing/my/spend_alerts:
+    get:
+      $ref: "resources/billing/spendAlerts_list.yml"
+    post:
+      $ref: "resources/billing/spendAlerts_create.yml"
+
+  /v2/billing/my/spend_alerts/{spend_alert_id}:
+    get:
+      $ref: "resources/billing/spendAlerts_get.yml"
+    put:
+      $ref: "resources/billing/spendAlerts_update.yml"
+    delete:
+      $ref: "resources/billing/spendAlerts_delete.yml"
+
+  /v2/billing/my/standing:
+    get:
+      $ref: "resources/billing/billingStanding_get.yml"
+
+  /v2/billing/my/bandwidth_usage:
+    get:
+      $ref: "resources/billing/bandwidthUsage_get.yml"
+
+  /v2/billing/my/payment_methods:
+    get:
+      $ref: "resources/billing/paymentMethods_list.yml"
+
+  /v2/billing/my/invoices/preview:
+    get:
+      $ref: "resources/billing/invoices_get_preview.yml"
+
+  /v2/billing/my/costs:
+    get:
+      $ref: "resources/billing/billingCosts_list.yml"
+
+  /v2/billing/my/costs/dimensions/{type}:
+    get:
+      $ref: "resources/billing/billingCostDimensions_list.yml"
 
   /v2/catalog/products:
     get:
@@ -2606,6 +2692,18 @@ paths:
     delete:
       $ref: "resources/microvms/microvms_checkpoints_delete.yml"
 
+  /v2/microvms/microvm_image_categories:
+    get:
+      $ref: "resources/microvms/microvms_images_categories_list.yml"
+
+  /v2/microvms/microvm_images:
+    get:
+      $ref: "resources/microvms/microvms_images_list.yml"
+
+  /v2/microvms/microvm_images/{slug}:
+    get:
+      $ref: "resources/microvms/microvms_images_get.yml"
+
   /v2/microvms/{microvm_id}:
     get:
       $ref: "resources/microvms/microvms_get.yml"
@@ -3393,6 +3491,10 @@ paths:
 
     post:
       $ref: "resources/sandboxes/sandboxes_exec_start.yml"
+
+  /v2/sandboxes/{sandbox_id}/exec/{exec_id}:
+    get:
+      $ref: "resources/sandboxes/sandboxes_exec_get.yml"
 
   /v2/sandboxes/{sandbox_id}/exec/{exec_id}/kill:
     post:

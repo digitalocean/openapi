@@ -1,14 +1,6 @@
 description: >-
-  The products for the SKU, under the `products` key. The list is empty when the SKU
-  doesn't exist or isn't for sale.
-
-headers:
-  ratelimit-limit:
-    $ref: '../../../shared/headers.yml#/ratelimit-limit'
-  ratelimit-remaining:
-    $ref: '../../../shared/headers.yml#/ratelimit-remaining'
-  ratelimit-reset:
-    $ref: '../../../shared/headers.yml#/ratelimit-reset'
+  The SKU's product under the `products` key. This is always a list: it holds one
+  product, or none when the SKU doesn't exist or isn't for sale.
 
 content:
   application/json:

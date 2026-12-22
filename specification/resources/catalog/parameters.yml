@@ -26,8 +26,9 @@ filter:
     `=` compares text without regard to case; the other operators need a number.
 
     Repeat the parameter to combine filters; a SKU must match all of them. Up to 20
-    filters are allowed. Only attributes listed in the group's
-    `searchable_attributes` can be used.
+    filters are allowed. When searching a group, only attributes in the group's
+    `searchable_attributes` can be used. When searching the whole catalog, any
+    attribute that is searchable in at least one group can be used.
   in: query
   required: false
   schema:

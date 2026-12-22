@@ -1,0 +1,36 @@
+type: object
+
+properties:
+  product:
+    type: string
+    readOnly: true
+    description: The product the limit belongs to, for example `droplet` or `volume`.
+    example: droplet
+
+  resource:
+    type: string
+    readOnly: true
+    description: >-
+      The limit's identifier, for example `droplet_count` or
+      `volume_global_capacity_bytes`.
+    example: droplet_gpu_count
+
+  limit:
+    type: integer
+    format: int64
+    minimum: 0
+    readOnly: true
+    description: The team's limit for the resource.
+    example: 4
+
+  unit:
+    type: string
+    readOnly: true
+    description: The unit of `limit`. Either `count` or `bytes`.
+    example: count
+
+required:
+  - product
+  - resource
+  - limit
+  - unit

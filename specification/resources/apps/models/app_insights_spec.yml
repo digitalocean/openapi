@@ -1,0 +1,14 @@
+# Insights log selection for App Platform components (service, worker, job).
+description: >
+  Selects which Insights logs a component emits. Omitted means logs are off.
+  Existing apps are unchanged.
+type: object
+properties:
+  logs:
+    description: Runtime logs shipped to Insights.
+    type: object
+    properties:
+      enabled:
+        type: boolean
+        description: Whether these logs are collected for the component.
+        example: true

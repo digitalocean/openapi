@@ -1,0 +1,13 @@
+type: object
+
+description: >-
+  Sent first on a background attach when the exec wrote more than the retained
+  output (the last 1 MiB). The output that follows starts after the dropped
+  bytes.
+
+properties:
+  dropped_bytes:
+    type: string
+    format: int64
+    description: How many bytes of output were dropped. Encoded as a string per protobuf JSON.
+    example: "32768"

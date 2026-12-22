@@ -1,0 +1,9 @@
+description: There was an unexpected error.
+
+content:
+  application/json:
+    schema:
+      $ref: '../../../shared/models/error.yml'
+    example:
+      id: example_error
+      message: some error message

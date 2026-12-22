@@ -1,0 +1,47 @@
+operationId: billingCosts_list
+
+summary: List Costs
+
+description: >-
+  To list the account's costs for a date range, send a GET request to
+  `/v2/billing/my/costs` with `start_date` and `end_date`. Each period is
+  broken down by `group_by`, and `filter` limits the response to specific
+  values. Data starts on `2025-12-01`. `daily` granularity covers at most 31
+  days per request.
+
+tags:
+  - Billing
+
+parameters:
+  - $ref: 'parameters.yml#/cost_start_date'
+  - $ref: 'parameters.yml#/cost_end_date'
+  - $ref: 'parameters.yml#/cost_granularity'
+  - $ref: 'parameters.yml#/cost_group_by'
+  - $ref: 'parameters.yml#/cost_filter'
+
+responses:
+  '200':
+    $ref: 'responses/billing_costs.yml'
+
+  '400':
+    $ref: '../../shared/responses/bad_request.yml'
+
+  '401':
+    $ref: '../../shared/responses/unauthorized.yml'
+
+  '429':
+    $ref: '../../shared/responses/too_many_requests.yml'
+
+  '500':
+    $ref: '../../shared/responses/server_error.yml'
+
+  default:
+    $ref: '../../shared/responses/unexpected_error.yml'
+
+x-codeSamples:
+  - $ref: 'examples/curl/billingCosts_list.yml'
+  - $ref: 'examples/python/billingCosts_list.yml'
+
+security:
+  - bearer_auth:
+    - 'billing:read'

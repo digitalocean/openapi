@@ -10,6 +10,8 @@ allOf:
       $ref: app_worker_spec_termination.yml
     liveness_health_check:
       $ref: app_health_check_spec.yml
+    insights:
+      $ref: app_insights_spec.yml
 required:
   - name
 

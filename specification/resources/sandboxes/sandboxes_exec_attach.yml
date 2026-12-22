@@ -3,11 +3,17 @@ operationId: sandboxes_get_exec_stream
 summary: Attach to a Sandbox Exec
 
 description: |
-  Stream output of a PTY exec started with `keep_alive` as Server-Sent
-  Events, from now on (output written while detached is not replayed). The
-  stream begins with event `started` containing `exec_id` and ends with
-  `exit` when the process ends. A newer attach on the same `exec_id` ends
-  this stream without an exit event.
+  Stream the output of an exec as Server-Sent Events.
+
+  For a background exec the stream replays the retained output from the start
+  (the last 1 MiB; a `truncated` event says how much was dropped), then follows
+  it live and ends with `exit`. Any number of clients can attach, also after
+  the exec has exited while it is retained (5 minutes).
+
+  For a PTY started with `keep_alive` the stream carries output from now on
+  (output written while detached is not replayed), begins with event `started`
+  containing `exec_id` and ends with `exit` when the process ends. A newer
+  attach on the same `exec_id` ends this stream without an exit event.
 
 tags:
   - Sandboxes

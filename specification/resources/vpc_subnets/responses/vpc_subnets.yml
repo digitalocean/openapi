@@ -13,7 +13,7 @@ all_vpc_subnets:
         allOf:
           - type: object
             properties:
-              vpc_subnet:
+              vpc_subnets:
                 type: array
                 items:
                   $ref: '../models/vpc_subnet.yml#/vpc_subnet'

@@ -151,6 +151,50 @@ properties:
     example:
       - exec nginx -g 'daemon off;'
 
+  image_mounts:
+    type: array
+    maxItems: 2
+    items:
+      $ref: 'microvm_image_mount.yml'
+    description: >-
+      Read-only OCI images mounted into the workload container before start.
+      At most two. Only valid with `source.oci_ref`. A create from
+      `source.checkpoint_id` that sets `image_mounts` at all, an empty list
+      included, returns 400 `INVALID_IMAGE_MOUNTS`: a restore inherits the
+      origin's mounts and cannot change or clear them. Requires the
+      `image_mounts` feature.
+
+      Each `oci_ref` is a public image or an image in your team's own
+      DigitalOcean Container Registry. An image in another team's registry
+      returns 403. Private images in other registries are not supported.
+
+      When `egress_policy` is set, the registry hosts needed to pull each
+      mounted image are allowed automatically, alongside the workload image's
+      registry hosts. A mount in the same registry as the workload adds no
+      extra hosts.
+    example:
+      - oci_ref: registry.digitalocean.com/my-registry/supervisor:1.4
+        target: /opt/supervisor
+
+  privileged:
+    type: boolean
+    description: |
+      Whether the workload runs under the privileged profile, which an image
+      that runs its own container engine, such as Docker, needs. A privileged
+      workload has every Linux capability, access to the MicroVM's devices,
+      and a writable `/sys`. Fixed at create.
+
+      Omit it to use your team's default: privileged when Docker workloads
+      are enabled for your team, and unprivileged otherwise. Set it to
+      `false` to run this MicroVM unprivileged on a team that has Docker
+      workloads enabled. `true` is rejected for a team that does not.
+
+      Only valid with `source.oci_ref`. With `source.checkpoint_id`, setting
+      it at all is rejected: a MicroVM restored from a checkpoint captured
+      from a MicroVM keeps its origin's value, and a MicroVM created from a
+      checkpoint prepared from an image is unprivileged.
+    example: false
+
   tags:
     type: array
     items:

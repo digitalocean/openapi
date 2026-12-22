@@ -2,14 +2,6 @@ description: >-
   The product groups, under the `groups` key. Every group comes after the group it
   belongs to.
 
-headers:
-  ratelimit-limit:
-    $ref: '../../../shared/headers.yml#/ratelimit-limit'
-  ratelimit-remaining:
-    $ref: '../../../shared/headers.yml#/ratelimit-remaining'
-  ratelimit-reset:
-    $ref: '../../../shared/headers.yml#/ratelimit-reset'
-
 content:
   application/json:
     schema:

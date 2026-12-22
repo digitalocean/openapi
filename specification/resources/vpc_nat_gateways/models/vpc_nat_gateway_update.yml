@@ -29,9 +29,21 @@ properties:
         default_gateway:
           type: boolean
           example: false
-          description: The classification of the NAT gateway as the default egress route for the VPC traffic.
-    description:
+          default: false
+          description: >-
+            Whether to make the VPC NAT gateway the default gateway for the VPC.
+            When `true`, the VPC's default route (`0.0.0.0/0`) is set to send
+            traffic through this NAT gateway, replacing a default route to
+            another NAT gateway. When `false` or omitted, the default route is
+            removed if it points to this NAT gateway.
+    description: >-
       An array of VPCs associated with the VPC NAT gateway.
+      An update applies the default route setting to every VPC attached to the
+      NAT gateway, not only the VPCs in this array. Any attached VPC that isn't
+      sent with `default_gateway: true` loses its default route if that route
+      points to this NAT gateway. This includes updates that omit `vpcs`, such
+      as a rename. To keep this NAT gateway as a VPC's default gateway, include
+      the VPC with `default_gateway: true` in every update.
 
   udp_timeout_seconds:
     type: integer

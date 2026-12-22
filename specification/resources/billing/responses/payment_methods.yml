@@ -1,0 +1,39 @@
+description: >-
+  The response is a JSON object with the account's payment methods.
+
+headers:
+  ratelimit-limit:
+    $ref: '../../../shared/headers.yml#/ratelimit-limit'
+  ratelimit-remaining:
+    $ref: '../../../shared/headers.yml#/ratelimit-remaining'
+  ratelimit-reset:
+    $ref: '../../../shared/headers.yml#/ratelimit-reset'
+
+content:
+  application/json:
+    schema:
+      type: object
+      properties:
+        payment_methods:
+          type: array
+          items:
+            $ref: '../models/payment_method.yml'
+
+    example:
+      payment_methods:
+        - id: '12345'
+          description: Visa ending in 4242
+          type: credit_card
+          expiration_date: 04/2029
+          is_default: true
+          details:
+            brand: visa
+            last_four: '4242'
+          address:
+            name: Sammy Shark
+            address_line_1: 101 Shark Row
+            city: New York
+            region: NY
+            country: US
+            postal_code: '10001'
+          currency: usd

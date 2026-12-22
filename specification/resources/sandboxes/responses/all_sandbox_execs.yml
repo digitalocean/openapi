@@ -1,6 +1,6 @@
 description: >-
-  The response is a JSON object with an `execs` array of keep-alive PTY
-  execs that are still running.
+  The response is a JSON object with an `execs` array of background execs
+  and running keep-alive PTY execs.
 
 headers:
   ratelimit-limit:
@@ -29,3 +29,16 @@ content:
                 - bash
                 - "-l"
               workdir: /workspace
+              state: running
+              pty: true
+            - exec_id: 01a0ef1b-0c4e-7d2a-9b11-3f6a5c1d7e90
+              started_at: "2024-01-15T10:31:00Z"
+              argv:
+                - bash
+                - "-lc"
+                - "make test"
+              workdir: /workspace
+              state: exited
+              ended_at: "2024-01-15T10:31:12Z"
+              exit_code: 3
+              background: true

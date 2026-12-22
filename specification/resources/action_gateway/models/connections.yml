@@ -47,8 +47,8 @@ connection_authorization:
   type: object
   nullable: true
   description: >-
-    Present only while a connection is pending. Send the user to `connect_url`, then read the connection
-    until it becomes active or expired.
+    The next step for the user. DigitalOcean-hosted consent returns a connect URL and verification
+    code. A credential with its own callback URL returns a provider authorization URL and state.
   properties:
     status:
       type: string
@@ -58,20 +58,30 @@ connection_authorization:
       description: Currently always `requires_authorization`.
     connect_url:
       type: string
-      description: Browser URL, on a DigitalOcean Cloud origin, where the user authorizes the connection.
+      description: DigitalOcean-hosted consent URL. Empty when your app hosts the callback.
       example: https://cloud.digitalocean.com/security/connectlinks/confirm?token=eyJhbGciOi
     verification_code:
       type: string
       example: 97rwxzcy
-      description: Verification code issued with `connect_url`.
+      description: Verification code issued with `connect_url`. Empty when your app hosts the callback.
+    authorization_url:
+      type: string
+      description: Provider consent URL to open in the user's browser when your app hosts the callback. Empty for DigitalOcean-hosted consent.
+      example: https://github.com/login/oauth/authorize?client_id=example-client&state=example-state
+    state:
+      type: string
+      description: Store this value in the user's server-side session and compare it with the state returned to your callback. Empty for DigitalOcean-hosted consent.
+      example: example-state
     expires_at:
       type: string
       format: date-time
       nullable: true
       example: '2026-07-14T01:00:00Z'
       description: >-
-        When the authorization expires. If the connection expires, reconnect it (or start
-        authorization again for custom `redirect_url` credentials) to get a new link.
+        When the authorization expires. If the link expires, call
+        `POST /v2/action-gateway/connections/{id}/reconnect` (or
+        `POST /v2/action-gateway/connections/{id}/authorization/start` for custom `redirect_url`
+        credentials) to get a new link.
 
 connection:
   type: object
@@ -161,8 +171,10 @@ connection:
       type: boolean
       readOnly: true
       description: >-
-        True for your oldest active connection for this provider and `user_id` (used when no
-        specific connection is selected). Never true for team-shared connections.
+        True for your default connection for this provider and `user_id`, which `single` endpoint
+        versions use when a call names no connection. Your first active connection becomes the
+        default until you set another with `update_mask` `is_default`. Deleting the default does
+        not promote another connection. Never true for team-shared connections.
       example: true
     name:
       type: string
@@ -283,8 +295,7 @@ connection_create:
       minLength: 1
       maxLength: 128
       description: >-
-        Optional editable label (1-128 characters after trimming). Requires multiple connections to
-        be enabled for your account (400 otherwise).
+        Optional editable label (1-128 characters after trimming).
       example: Work Jira
     reusable_by_team:
       type: boolean
@@ -400,10 +411,50 @@ connection_response:
       allOf:
         - $ref: '#/connection'
     authorization:
-      description: Present only while the connection is pending.
+      description: Present when the user needs to authorize access or choose additional files.
       allOf:
         - $ref: '#/connection_authorization'
   description: Returns the connection and any authorization still needed.
+
+connection_authorization_complete:
+  type: object
+  description: The values returned to your OAuth callback. Send state and exactly one of code or error.
+  required: [state]
+  oneOf:
+  - required: [code]
+  - required: [error]
+  properties:
+    state:
+      type: string
+      minLength: 1
+      description: Provider-returned state that matches the value saved in the user's session.
+      example: example-state
+    code:
+      type: string
+      minLength: 1
+      description: Authorization code returned by the provider after the user approves access.
+      example: example-code
+    error:
+      type: string
+      minLength: 1
+      description: OAuth error returned by the provider if authorization failed.
+      example: access_denied
+    error_description:
+      type: string
+      description: Provider's optional explanation of the error.
+      example: The user denied access.
+    picked_file_ids:
+      type: string
+      description: Comma-separated file IDs returned by Google's file picker, if used.
+      example: example-file-1,example-file-2
+
+connection_authorization_complete_response:
+  type: object
+  description: The connection after processing the provider's callback.
+  required: [connection]
+  properties:
+    connection:
+      $ref: '#/connection'
 
 delete_connection_response:
   type: object
@@ -453,10 +504,10 @@ connection_update:
   properties:
     update_mask:
       description: >-
-        Fields to update: `connection_parameters`, `network`, `deletion_protected`, `name`, or
-        `api_key` (comma-separated string, array of strings, or `{"paths": [...]}`). Omitted
-        defaults to `connection_parameters`. Pass `"status"` alone with no other fields to check
-        credential health.
+        Fields to update: `connection_parameters`, `network`, `deletion_protected`, `name`,
+        `api_key`, or `is_default` (comma-separated string, array of strings, or
+        `{"paths": [...]}`). Omitted defaults to `connection_parameters`. Pass `"status"` alone
+        with no other fields to check credential health. Pass `is_default` alone.
       oneOf:
         - type: string
           example: deletion_protected
@@ -478,9 +529,16 @@ connection_update:
       minLength: 1
       maxLength: 128
       description: >-
-        Replacement label. Requires `name` in `update_mask` and multiple connections enabled for
-        your account (400 otherwise).
+        Replacement label. Include `name` in `update_mask`.
       example: Work Jira
+    is_default:
+      type: boolean
+      description: >-
+        Set to `true` with `is_default` as the only `update_mask` path to make this active
+        connection your default for its provider and `user_id`. The new default applies to every
+        `single` endpoint version for that actor. You can only choose a private connection you
+        own. You cannot clear the default.
+      example: true
     connection_parameters:
       type: object
       description: Replaces all existing connection parameters and validates them against the provider.

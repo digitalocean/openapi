@@ -25,3 +25,6 @@ properties:
 
   keepalive:
     $ref: 'sandbox_exec_keepalive.yml'
+
+  truncated:
+    $ref: 'sandbox_exec_truncated.yml'

@@ -1,0 +1,24 @@
+type: object
+
+description: A group of the MicroVM image catalog.
+
+properties:
+  slug:
+    type: string
+    description: The identifier of the category. Use it as the `category` filter.
+    example: databases
+
+  name:
+    type: string
+    description: The display name of the category.
+    example: Databases
+
+  description:
+    type: string
+    description: What the category holds.
+    example: Data stores for agent memory and application state.
+
+required:
+  - slug
+  - name
+  - description
