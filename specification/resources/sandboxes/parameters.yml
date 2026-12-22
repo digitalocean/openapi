@@ -124,7 +124,7 @@ filter_sandbox_id:
 exec_id:
   in: path
   name: exec_id
-  description: The ID of the exec session returned by the start stream.
+  description: The ID of the exec returned by the `started` event of the start stream.
   required: true
   schema:
     type: string

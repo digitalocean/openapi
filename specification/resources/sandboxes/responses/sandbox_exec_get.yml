@@ -1,0 +1,29 @@
+description: The exec.
+
+headers:
+  ratelimit-limit:
+    $ref: '../../../shared/headers.yml#/ratelimit-limit'
+  ratelimit-remaining:
+    $ref: '../../../shared/headers.yml#/ratelimit-remaining'
+  ratelimit-reset:
+    $ref: '../../../shared/headers.yml#/ratelimit-reset'
+
+content:
+  application/json:
+    schema:
+      $ref: '../models/sandbox_exec_session.yml'
+    examples:
+      Exited Background Exec:
+        value:
+          exec_id: 01a0ef1a-d873-793d-ae6a-5dd6239be62a
+          started_at: "2024-01-15T10:30:00Z"
+          argv:
+            - bash
+            - "-lc"
+            - "make test"
+          workdir: /workspace
+          state: exited
+          ended_at: "2024-01-15T10:30:12Z"
+          exit_code: 3
+          timed_out: false
+          background: true

@@ -739,9 +739,11 @@ tags:
       agent (`agent` on create) and drive it through `/agent/runs`,
       `/agent/approvals/{request_id}`, `/agent/cancel`, and `/agent/events`;
       start,
-      list, signal, write stdin to, and attach to commands inside a sandbox;
-      start exec sessions with streaming output, list and reattach keep-alive
-      PTYs, resize, stdin, and kill; upload, download, list, watch, and manage
+      list, signal, write stdin to, and attach to commands inside a sandbox
+      (start, list and attach are deprecated in favor of exec);
+      start exec sessions with streaming output, run them in the background,
+      list, get and reattach background execs and keep-alive PTYs, resize,
+      stdin, and kill; upload, download, list, watch, and manage
       files; create, list, update, and delete team custom templates and poll
       their builds; create, list, retrieve, and delete sandbox snapshots;
       create, list, retrieve, and delete persistent workspaces that outlive
@@ -3489,6 +3491,10 @@ paths:
 
     post:
       $ref: "resources/sandboxes/sandboxes_exec_start.yml"
+
+  /v2/sandboxes/{sandbox_id}/exec/{exec_id}:
+    get:
+      $ref: "resources/sandboxes/sandboxes_exec_get.yml"
 
   /v2/sandboxes/{sandbox_id}/exec/{exec_id}/kill:
     post:

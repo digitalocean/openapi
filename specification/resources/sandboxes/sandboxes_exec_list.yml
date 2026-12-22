@@ -3,8 +3,9 @@ operationId: sandboxes_list_execs
 summary: List Sandbox Execs
 
 description: |
-  List the PTY execs started with `keep_alive` that are still running. Execs
-  started without `keep_alive` are not listed.
+  List the background execs (running, or exited within the last 5 minutes) and
+  the PTY execs started with `keep_alive` that are still running. Execs started
+  with neither are not listed.
 
 tags:
   - Sandboxes

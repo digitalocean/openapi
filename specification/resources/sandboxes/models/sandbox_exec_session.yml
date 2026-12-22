@@ -1,6 +1,7 @@
 type: object
 
-description: A running PTY exec started with `keep_alive`.
+description: >-
+  A background exec, or a running PTY exec started with `keep_alive`.
 
 required:
   - exec_id
@@ -9,7 +10,7 @@ properties:
   exec_id:
     type: string
     readOnly: true
-    description: The ID of the keep-alive exec.
+    description: The ID of the exec.
     example: 01a0ef1a-d873-793d-ae6a-5dd6239be62a
 
   started_at:
@@ -34,3 +35,46 @@ properties:
     readOnly: true
     description: Working directory of the exec.
     example: /workspace
+
+  state:
+    type: string
+    readOnly: true
+    enum:
+      - running
+      - exited
+    description: Whether the exec is still running.
+    example: running
+
+  ended_at:
+    type: string
+    format: date-time
+    readOnly: true
+    description: When the exec exited. Absent while it is running.
+    example: "2024-01-15T10:30:12Z"
+
+  exit_code:
+    type: integer
+    format: int32
+    readOnly: true
+    description: >-
+      The exit code. Present only once the exec has exited, so `0` differs from
+      still running.
+    example: 0
+
+  timed_out:
+    type: boolean
+    readOnly: true
+    description: True when a background exec was killed by its timeout.
+    example: false
+
+  pty:
+    type: boolean
+    readOnly: true
+    description: True when the exec runs on a PTY.
+    example: false
+
+  background:
+    type: boolean
+    readOnly: true
+    description: True for an exec started with `background`.
+    example: true

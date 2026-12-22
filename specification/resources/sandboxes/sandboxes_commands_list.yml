@@ -2,7 +2,11 @@ operationId: sandboxes_list_commands
 
 summary: List Sandbox Commands
 
+deprecated: true
+
 description: |
+  **Deprecated:** use `GET /v2/sandboxes/{sandbox_id}/exec` instead.
+
   List running commands. Returns `pid`, `cmd`, and `cwd` only.
 
 tags:
