@@ -1,4 +1,9 @@
 lang: bash
-source: "curl -X POST \\\n  -H \"Content-Type: application/json\" \\\n  -H \"Authorization: Bearer $DIGITALOCEAN_TOKEN\" \\\
-  \n  \"https://api.digitalocean.com/v2/harness-runtime/sessions/{session_id}/input\""
+source: |-
+  curl -X POST \
+    -H "Content-Type: application/json" \
+    -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+    -H "Idempotency-Key: 9e4a7c12-0b8d-4f63-a15e-6c3d2b7f8a90" \
+    -d '{"text":"Run the tests and fix any failures."}' \
+    "https://api.digitalocean.com/v2/harness-runtime/sessions/{session_id}/input"
 label: cURL

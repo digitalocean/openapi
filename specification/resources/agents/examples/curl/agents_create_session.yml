@@ -3,6 +3,7 @@ source: |-
   curl -X POST \
     -H "Content-Type: application/json" \
     -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+    -H "Idempotency-Key: 3b1d6f0e-5c2a-4e8b-9a47-d2f1c8e06b35" \
     -d '{"name":"demo-agent","config_id":"019fb39c-14d9-7080-933e-b9b90e25acda"}' \
     "https://api.digitalocean.com/v2/harness-runtime/sessions"
 label: cURL
