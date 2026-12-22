@@ -17,6 +17,32 @@ properties:
     description: The size of the sandbox, as a size slug. It must be an enabled size.
     example: mars-2vcpu-4gb
 
+  name:
+    allOf:
+      - $ref: 'sandbox_name.yml'
+    description: >-
+      Optional name of the sandbox, unique within your team among sandboxes
+      that are `SANDBOX_STATE_CREATING`, `SANDBOX_STATE_RUNNING` or
+      `SANDBOX_STATE_PAUSED`, compared case-insensitively. 1 to 64 characters
+      of letters, digits, `-`, `.` and `_`, starting and ending with a letter
+      or digit, and not in UUID form. When a live sandbox already holds the
+      name, create returns `409` with `id` `name_conflict` and that sandbox's
+      `sandbox_id`. A sandbox that fails or is deleted frees its name. With
+      `restore_from_snapshot_id`, the name comes from this request only.
+      Cannot be combined with `agent` (`422`).
+
+  labels:
+    allOf:
+      - $ref: 'sandbox_labels.yml'
+    description: >-
+      Optional key-value labels to filter on with `GET /v2/sandboxes?label=`.
+      At most 50. Keys are 1 to 63 characters of letters, digits, `-`, `.` and
+      `_`, starting and ending with a letter or digit; the `do.` key prefix is
+      reserved. Values are 0 to 255 characters with no control characters.
+      With `restore_from_snapshot_id`, labels come from this request only.
+      Cannot be combined with `agent` (`422`).
+    # TODO(MSANDBOX-934): reserved key prefix `do.` vs `do:` is not decided.
+
   allow_internet_access:
     type: boolean
     description: >-
@@ -97,8 +123,8 @@ properties:
       The template must be one that carries the agent (for example
       `coding-claude-code` for harness `claude-code`). `env_vars` are given to
       the agent as secrets. May be combined with `workspace_id`. Cannot be
-      combined with `restore_from_snapshot_id` or `mounts`. Omit it for a
-      sandbox without an agent.
+      combined with `restore_from_snapshot_id`, `mounts`, `name` or `labels`.
+      Omit it for a sandbox without an agent.
 
   max_timeout_seconds:
     type: integer
