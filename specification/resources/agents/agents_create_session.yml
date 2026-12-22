@@ -23,7 +23,9 @@ description: |-
 
   Send an `Idempotency-Key` with every create so that a retry after a timeout cannot make a second
   session. A retry with the same key and body within 24 hours returns the session the first request
-  created. Use the same key on every retry of one call.
+  created. Use the same key on every retry of one call. If that session has since failed or been
+  destroyed, the key no longer stands for anything and the retry creates a new session, because
+  waiting for a session that can never come back would only repeat until the key expires.
 tags:
 - Harness Runtime
 parameters:
@@ -166,6 +168,16 @@ responses:
     description: >-
       `idempotency_key_reused`: the Idempotency-Key was already used with a different body.
       Permanent for this key; send the new request with a new key.
+    headers: *id002
+    content:
+      application/json:
+        schema:
+          $ref: models/definitions.yml#/error
+  '423':
+    description: >-
+      This session is unavailable; contact support. Only reachable with an Idempotency-Key: the
+      session the first request created is now locked, so it cannot be returned. A new key creates
+      a new session.
     headers: *id002
     content:
       application/json:
