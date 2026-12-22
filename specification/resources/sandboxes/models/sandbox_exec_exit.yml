@@ -22,3 +22,8 @@ properties:
     type: string
     description: Error message when the process did not exit cleanly.
     example: ""
+
+  timed_out:
+    type: boolean
+    description: True when a background exec was killed by its timeout.
+    example: false

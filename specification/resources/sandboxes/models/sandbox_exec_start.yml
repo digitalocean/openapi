@@ -64,3 +64,14 @@ properties:
       against the per-sandbox PTY limit until it ends.
     example: false
 
+  background:
+    type: boolean
+    description: >-
+      When true, the command keeps running after the stream closes. The stream
+      begins with event `started` containing `exec_id` and then carries the
+      output. Reattach with `GET .../exec/{exec_id}/stream`, read its state with
+      `GET .../exec/{exec_id}` and end it with `POST .../exec/{exec_id}/kill`.
+      `timeout_seconds`, when set, is the command's lifetime (at most 4 hours);
+      zero means 4 hours. Cannot be combined with `pty`, `keep_alive`,
+      `keep_stdin_open` or `stdin`.
+    example: false

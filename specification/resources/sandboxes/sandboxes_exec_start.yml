@@ -11,6 +11,12 @@ description: |
   `GET .../exec/{exec_id}/stream` and end it with
   `POST .../exec/{exec_id}/kill`.
 
+  Set `background` to leave the command running when the stream closes. The
+  stream then begins with event `started` containing `exec_id` and carries the
+  output from the start. List background execs with `GET .../exec`, read one
+  with `GET .../exec/{exec_id}`, reattach with `GET .../exec/{exec_id}/stream`
+  and end it with `POST .../exec/{exec_id}/kill`.
+
 tags:
   - Sandboxes
 

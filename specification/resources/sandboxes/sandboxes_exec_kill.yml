@@ -3,8 +3,8 @@ operationId: sandboxes_post_exec_kill
 summary: Kill a Sandbox Exec
 
 description: |
-  Send `SIGKILL` to a PTY exec started with `keep_alive` and free its PTY
-  slot. An attached stream ends with `exit`.
+  Send `SIGKILL` to a background exec, or to a PTY exec started with
+  `keep_alive` and free its PTY slot. An attached stream ends with `exit`.
 
 tags:
   - Sandboxes

@@ -2,7 +2,11 @@ operationId: sandboxes_create_command
 
 summary: Start a Sandbox Command
 
+deprecated: true
+
 description: |
+  **Deprecated:** use `POST /v2/sandboxes/{sandbox_id}/exec` with `background` set instead.
+
   Start a command and return its `pid`. By default the process keeps running
   after this call returns; use the attach stream to read output.
 

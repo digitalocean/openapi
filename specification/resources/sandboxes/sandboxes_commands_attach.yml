@@ -2,7 +2,11 @@ operationId: sandboxes_get_commands_stream
 
 summary: Attach to a Sandbox Command
 
+deprecated: true
+
 description: |
+  **Deprecated:** use `GET /v2/sandboxes/{sandbox_id}/exec/{exec_id}/stream` instead.
+
   Stream output from a running command by `pid`. Unknown or exited pids return
   `404`. Each streamed chunk is a JSON object with either `result` (a command
   event) or `error` (a stream transport error).
