@@ -1,0 +1,123 @@
+type: object
+
+additionalProperties: false
+
+description: >-
+  Mutable fields accepted by `PATCH /v2/sandboxes/{sandbox_id}/agent`. Set at
+  least one. The settings `name`, `keep_warm` and `resume_on_topoff` cannot be
+  combined with any other field in one request.
+
+properties:
+  name:
+    type: string
+    description: A new name for the agent session.
+    example: my-agent
+
+  keep_warm:
+    type: boolean
+    description: Exempt the sandbox from the automatic pause when idle.
+    example: true
+
+  resume_on_topoff:
+    type: boolean
+    description: >-
+      Resume the sandbox automatically when the team's prepayment balance is
+      restored.
+    example: true
+
+  model:
+    type: string
+    description: >-
+      The model the agent uses, as a model id from the inference catalog. It
+      cannot be empty.
+    example: anthropic-claude-sonnet-4
+
+  env_vars:
+    type: object
+    additionalProperties:
+      type: string
+    description: >-
+      Environment variables to add or overwrite. Others are kept. The values
+      are secrets. Use `remove_secrets` to remove one.
+    example:
+      MY_KEY: my-value
+
+  secrets:
+    type: object
+    additionalProperties:
+      $ref: 'sandbox_agent_secret.yml'
+    description: >-
+      Credentials to add or overwrite, keyed by name. Others are kept. A name
+      cannot also be in `env_vars`.
+
+  remove_secrets:
+    type: array
+    items:
+      type: string
+    description: >-
+      Names to remove, from `agent.secrets` in the sandbox response. This
+      removes `env_vars` too. A name the sandbox does not have is refused, and
+      so is an OAuth credential: it is fixed while the sandbox runs.
+    example:
+      - OLD_KEY
+
+  tools:
+    type: array
+    items:
+      $ref: 'sandbox_agent_tool.yml'
+    description: >-
+      Replaces every tool. Use `clear_tools` to remove them all; an empty list
+      changes nothing.
+
+  clear_tools:
+    type: boolean
+    description: Remove every tool. Cannot be combined with `tools`.
+    example: false
+
+  skills:
+    type: array
+    items:
+      $ref: 'sandbox_agent_skill.yml'
+    description: >-
+      Replaces every skill. Use `clear_skills` to remove them all; an empty
+      list changes nothing.
+
+  clear_skills:
+    type: boolean
+    description: Remove every skill. Cannot be combined with `skills`.
+    example: false
+
+  permissions:
+    allOf:
+      - $ref: 'sandbox_agent_permissions.yml'
+    description: Replaces the whole tool-permission policy.
+
+  system_prompt:
+    type: string
+    description: Replaces the standing instructions given to the agent.
+    example: Prefer small, reviewable changes.
+
+  egress:
+    allOf:
+      - $ref: 'sandbox_network.yml'
+    description: >-
+      Replaces the allow lists. The VPC is fixed at create: `vpc_uuid` can only
+      repeat the current one, and omitting it keeps it. Use `clear_egress` to
+      remove the allow lists.
+
+  allow_internet_access:
+    type: boolean
+    description: >-
+      Without `egress`, false blocks everything but the platform file-transfer
+      host. True must be sent with `egress` and does not remove the allow
+      lists; use `clear_egress` for that. Cannot be false with `egress`, or on
+      a sandbox with a VPC.
+    example: false
+
+  clear_egress:
+    type: boolean
+    description: >-
+      Remove the allow lists, allowing all egress (within the VPC, when the
+      sandbox has one). Cannot be combined with `egress` or
+      `allow_internet_access`.
+    example: false

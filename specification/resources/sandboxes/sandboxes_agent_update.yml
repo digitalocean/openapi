@@ -1,0 +1,129 @@
+operationId: sandboxes_update_agent
+
+summary: Update a Sandbox's Agent
+
+description: |
+  Change the managed coding agent of a sandbox created with `agent`. The
+  current values are in `agent` on `GET /v2/sandboxes/{sandbox_id}`.
+
+  Each request makes one of two kinds of change, and the two cannot be combined:
+
+  - **Settings** (`name`, `keep_warm`, `resume_on_topoff`) are applied before
+    the response, with `outcome` `applied`.
+  - **Configuration** (every other field) is applied to the running agent in the
+    background, with `outcome` `ACCEPTED`. Poll
+    `GET /v2/sandboxes/{sandbox_id}/agent/updates/{update_id}` until `state` is
+    no longer `APPLYING`. The agent may restart to load the change.
+
+  Fields you omit are not changed. `env_vars` and `secrets` are merged by name;
+  `tools`, `skills`, `permissions` and `egress` replace the current value.
+
+  What can change while the sandbox runs depends on the agent. A sandbox created
+  with unrestricted egress and no secret bound to a `url` cannot gain either
+  one: the update ends `FAILED` with `error` `requires_new_session`.
+
+tags:
+  - Sandboxes
+
+parameters:
+  - $ref: 'parameters.yml#/sandbox_id'
+
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        $ref: 'models/sandbox_agent_update_request.yml'
+      examples:
+        Change the Model and an Environment Variable:
+          value:
+            model: anthropic-claude-sonnet-4
+            env_vars:
+              MY_KEY: my-value
+            remove_secrets:
+              - OLD_KEY
+        Replace the Allow Lists:
+          value:
+            egress:
+              allow_hosts:
+                - api.github.com
+        Change Settings:
+          value:
+            name: my-agent
+            keep_warm: true
+
+responses:
+  '200':
+    $ref: 'responses/sandbox_agent_patched.yml'
+
+  '400':
+    description: >-
+      The body is not valid JSON, contains an unknown field, sets no field, or
+      sets a value or combination that is not accepted. Also returned when the
+      sandbox was not created with an agent.
+    headers:
+      ratelimit-limit:
+        $ref: '../../shared/headers.yml#/ratelimit-limit'
+      ratelimit-remaining:
+        $ref: '../../shared/headers.yml#/ratelimit-remaining'
+      ratelimit-reset:
+        $ref: '../../shared/headers.yml#/ratelimit-reset'
+    content:
+      application/json:
+        schema:
+          $ref: 'models/error.yml'
+
+  '401':
+    $ref: '../../shared/responses/unauthorized.yml'
+
+  '403':
+    description: >-
+      The caller does not have the required permission, or this kind of update
+      is not enabled for your team.
+    headers:
+      ratelimit-limit:
+        $ref: '../../shared/headers.yml#/ratelimit-limit'
+      ratelimit-remaining:
+        $ref: '../../shared/headers.yml#/ratelimit-remaining'
+      ratelimit-reset:
+        $ref: '../../shared/headers.yml#/ratelimit-reset'
+    content:
+      application/json:
+        schema:
+          $ref: 'models/error.yml'
+
+  '404':
+    $ref: 'responses/errors.yml#/not_found'
+
+  '409':
+    description: >-
+      The agent cannot take this change while it runs, another update is in
+      progress, or the sandbox cannot be updated in its current state. The
+      message gives the reason.
+    headers:
+      ratelimit-limit:
+        $ref: '../../shared/headers.yml#/ratelimit-limit'
+      ratelimit-remaining:
+        $ref: '../../shared/headers.yml#/ratelimit-remaining'
+      ratelimit-reset:
+        $ref: '../../shared/headers.yml#/ratelimit-reset'
+    content:
+      application/json:
+        schema:
+          $ref: 'models/error.yml'
+
+  '429':
+    $ref: '../../shared/responses/too_many_requests.yml'
+
+  '500':
+    $ref: '../../shared/responses/server_error.yml'
+
+  default:
+    $ref: '../../shared/responses/unexpected_error.yml'
+
+x-codeSamples:
+  - $ref: 'examples/curl/sandboxes_agent_update.yml'
+
+security:
+  - bearer_auth:
+      - 'sandbox:update'

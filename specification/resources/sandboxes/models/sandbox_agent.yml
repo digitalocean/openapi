@@ -40,7 +40,8 @@ properties:
       Credentials for the agent, keyed by the environment variable that holds
       each one (uppercase letters, digits and `_`, starting with a letter). A
       name cannot also be in `env_vars`. Values are stored in Secrets Manager
-      and never returned.
+      and never returned: a read lists each name, `env_vars` names included,
+      with its `oauth`, `url` and `scheme` when set.
 
   framework:
     allOf:
@@ -61,6 +62,7 @@ properties:
     description: >-
       For harness `codex-agentapi` only. The OpenAI Agents API create-session
       body (`agent`, `environment`, `input`), stored and passed on unchanged.
+      Never returned.
 
   openai_session_id:
     type: string
@@ -86,3 +88,45 @@ properties:
       $ref: 'sandbox_agent_tool.yml'
     description: >-
       MCP servers and DigitalOcean tool catalogs available to the agent.
+
+  name:
+    type: string
+    readOnly: true
+    description: >-
+      The name of the agent session. Change it with
+      `PATCH /v2/sandboxes/{sandbox_id}/agent`.
+    example: my-agent
+
+  keep_warm:
+    type: boolean
+    readOnly: true
+    description: >-
+      Whether the sandbox is exempt from the automatic pause when idle. Change
+      it with `PATCH /v2/sandboxes/{sandbox_id}/agent`.
+    example: false
+
+  resume_on_topoff:
+    type: boolean
+    readOnly: true
+    description: >-
+      Whether the sandbox resumes automatically when the team's prepayment
+      balance is restored. Change it with
+      `PATCH /v2/sandboxes/{sandbox_id}/agent`.
+    example: false
+
+  egress:
+    allOf:
+      - $ref: 'sandbox_network.yml'
+    readOnly: true
+    description: >-
+      The current allow lists and VPC. Omitted when there are none. Set it at
+      create with `network`.
+
+  allow_internet_access:
+    type: boolean
+    readOnly: true
+    description: >-
+      False when the sandbox can reach only the platform file-transfer host.
+      True otherwise, within the limits of `egress`. Set it at create with
+      `allow_internet_access` on the sandbox.
+    example: true
