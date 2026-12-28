@@ -138,7 +138,9 @@ precondition_failed:
         call_id: ''
 
 payload_too_large:
-  description: The request body is larger than 1 MiB.
+  description: >-
+    The request body is larger than 1 MiB, or the tool output exceeded the
+    gateway's output byte limit.
   content:
     application/json:
       schema:
