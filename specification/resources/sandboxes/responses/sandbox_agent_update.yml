@@ -1,0 +1,30 @@
+description: The response is a JSON object with an `update` key holding the update.
+
+headers:
+  ratelimit-limit:
+    $ref: '../../../shared/headers.yml#/ratelimit-limit'
+  ratelimit-remaining:
+    $ref: '../../../shared/headers.yml#/ratelimit-remaining'
+  ratelimit-reset:
+    $ref: '../../../shared/headers.yml#/ratelimit-reset'
+
+content:
+  application/json:
+    schema:
+      type: object
+      properties:
+        update:
+          $ref: '../models/sandbox_agent_update.yml'
+    examples:
+      Applied Update:
+        value:
+          update:
+            update_id: 019b0000-0000-7000-8000-000000000001
+            sandbox_id: 01a0ef1a-d873-793d-ae6a-5dd6239be62a
+            kind: update
+            sections:
+              - env
+              - secrets
+            state: APPLIED_RESTARTED
+            started_at: "2026-11-20T12:00:00Z"
+            finished_at: "2026-11-20T12:00:20Z"

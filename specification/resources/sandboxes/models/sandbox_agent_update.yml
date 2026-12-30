@@ -1,0 +1,74 @@
+type: object
+
+description: A live configuration update of a sandbox's agent.
+
+properties:
+  update_id:
+    type: string
+    description: The ID of the update.
+    example: 019b0000-0000-7000-8000-000000000001
+
+  sandbox_id:
+    type: string
+    description: The ID of the sandbox.
+    example: 01a0ef1a-d873-793d-ae6a-5dd6239be62a
+
+  kind:
+    type: string
+    description: >-
+      `update` for a change you requested, or `rollback` for one made by rolling
+      back the sandbox.
+    example: update
+
+  sections:
+    type: array
+    items:
+      type: string
+    description: >-
+      The parts of the configuration the request carried. `env_vars` and
+      `secrets` are both reported as `secrets`, and `model` as `env`.
+    example:
+      - secrets
+
+  state:
+    type: string
+    description: >-
+      `APPLYING` while the update runs. `APPLIED` when it is live.
+      `APPLIED_RESTARTED` when it is live and the agent was restarted to load
+      it. `FAILED` when it did not take effect; see `error`, `reverted` and
+      `detail`.
+    example: APPLIED
+
+  error:
+    type: string
+    description: >-
+      Set when `state` is `FAILED`. `update_failed`: the agent refused or did
+      not apply the change. `interrupted`: the update stopped before its
+      outcome was known. `requires_new_session`: this sandbox cannot take the
+      change while it runs; create a new sandbox.
+    example: update_failed
+
+  reverted:
+    type: boolean
+    description: >-
+      True when a `FAILED` update left the agent on its previous configuration.
+      Omitted when false: on a `FAILED` update, the agent may match neither
+      configuration until the next update applies.
+    example: true
+
+  detail:
+    type: string
+    description: A short explanation, usually of a failed update.
+    example: the agent did not apply the change
+
+  started_at:
+    type: string
+    format: date-time
+    description: The time the update started, in ISO 8601 format.
+    example: "2026-11-20T12:00:00Z"
+
+  finished_at:
+    type: string
+    format: date-time
+    description: The time the update ended. Omitted while it runs.
+    example: "2026-11-20T12:00:20Z"

@@ -1,0 +1,7 @@
+lang: cURL
+source: |-
+  curl -X PATCH \
+    -H "Content-Type: application/json" \
+    -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+    -d '{"model":"anthropic-claude-sonnet-4","env_vars":{"MY_KEY":"my-value"},"remove_secrets":["OLD_KEY"]}' \
+    "https://api.digitalocean.com/v2/sandboxes/01a0ef1a-d873-793d-ae6a-5dd6239be62a/agent"

@@ -3512,6 +3512,14 @@ paths:
     get:
       $ref: "resources/sandboxes/sandboxes_exec_attach.yml"
 
+  /v2/sandboxes/{sandbox_id}/agent:
+    patch:
+      $ref: "resources/sandboxes/sandboxes_agent_update.yml"
+
+  /v2/sandboxes/{sandbox_id}/agent/updates/{update_id}:
+    get:
+      $ref: "resources/sandboxes/sandboxes_agent_updates_get.yml"
+
   /v2/sandboxes/{sandbox_id}/agent/events:
     get:
       $ref: "resources/sandboxes/sandboxes_agent_events.yml"

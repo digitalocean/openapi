@@ -231,6 +231,15 @@ file_watch_recursive:
     type: boolean
   example: true
 
+agent_update_id:
+  in: path
+  name: update_id
+  required: true
+  description: The ID of the update, from the response of the agent `PATCH`.
+  schema:
+    type: string
+  example: 019b0000-0000-7000-8000-000000000001
+
 agent_request_id:
   in: path
   name: request_id

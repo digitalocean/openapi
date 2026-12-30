@@ -31,3 +31,29 @@ content:
               - 9090
               - 8000
               - 9000
+      Sandbox With an Agent:
+        value:
+          sandbox:
+            sandbox_id: 01a0ef1a-d873-793d-ae6a-5dd6239be62a
+            template: coding-claude-code
+            state: SANDBOX_STATE_RUNNING
+            size_slug: mars-2vcpu-4gb
+            created_at: "2026-11-20T12:00:00Z"
+            agent:
+              harness: claude-code
+              model: anthropic-claude-sonnet-4
+              name: my-agent
+              keep_warm: false
+              resume_on_topoff: false
+              system_prompt: Prefer small, reviewable changes.
+              secrets:
+                MY_KEY: {}
+                API_TOKEN:
+                  url: https://api.example.com/v1/
+                  scheme: bearer
+              tools:
+                - name: do.actions
+              egress:
+                allow_hosts:
+                  - api.github.com
+              allow_internet_access: true
