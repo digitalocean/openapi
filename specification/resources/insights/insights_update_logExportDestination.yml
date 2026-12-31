@@ -13,6 +13,10 @@ description: |
   should keep headers, send the full list again. To keep a secret header,
   include it with its `name` and `secret` set to `true` and omit `value`.
 
+  A stored secret belongs to the host of the endpoint it was saved for. When
+  the update changes the `endpoint` host, the stored secret is not kept: send a
+  non-empty `value` for every secret header, or the request returns `400`.
+
   Changing the name or endpoint to one already used by another destination in
   your team returns `409`. A concurrent header update may also return `409`
   (retry). Temporary header-encryption failures return `503`.

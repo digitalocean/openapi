@@ -28,8 +28,11 @@ properties:
       For a secret header, a non-empty value replaces the stored secret. On
       update, an empty value keeps the existing secret with the same name, so
       a header list read from the API can be edited and sent back without
-      losing credentials. An empty value is rejected on create, or on update
-      when the header name is new. The value `********` is always rejected.
+      losing credentials. A stored secret belongs to the host of the endpoint
+      it was saved for, so an update that changes the `endpoint` host does not
+      keep it. An empty value is rejected on create, on update when the header
+      name is new, and on update when the endpoint host changes. The value
+      `********` is always rejected.
     example: Bearer example-token
   secret:
     type: boolean
