@@ -4,9 +4,9 @@ description: >-
   An image that DigitalOcean builds and maintains. `version` is the newest
   published version. The fields fall in three groups. `details` describes the
   image. `create.defaults` holds the values a create uses when the request
-  leaves the field out; its keys are keys of the create request, so you can
-  merge them into your request. `create.requirements` holds the rules a
-  create must meet.
+  leaves the field out. `create.requirements` holds the rules a create must
+  meet. To use this image, set `source.microvm_image` to its slug in
+  `POST /v2/microvms`.
 
 properties:
   slug:
@@ -33,8 +33,9 @@ properties:
   versions:
     type: array
     description: >-
-      The versions that you can pin, newest first. Only the response of
-      `GET /v2/microvms/microvm_images/{slug}` carries it.
+      The version history, newest first. Only the response of
+      `GET /v2/microvms/microvm_images/{slug}` carries it. You cannot select
+      a version at creation.
     items:
       $ref: 'microvm_image_version.yml'
 
@@ -179,8 +180,9 @@ properties:
             allOf:
               - $ref: 'microvm_egress_policy.yml'
             description: >-
-              The outbound allow list that a create uses when it sends none.
-              Omitted when the image has no default.
+              The image's default outbound allow list. Omitted when the image
+              has no default. Do not send `egress_policy` with
+              `source.microvm_image`.
 
         required:
           - size
@@ -222,8 +224,8 @@ properties:
           privileged:
             type: boolean
             description: >-
-              True when the image needs the privileged profile. A create is
-              rejected for a team that does not have it enabled.
+              True when the image needs the privileged profile. The API does
+              not yet support creating a MicroVM from these images.
             example: false
 
         required:

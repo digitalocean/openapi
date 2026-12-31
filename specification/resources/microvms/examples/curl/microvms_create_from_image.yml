@@ -1,0 +1,8 @@
+lang: cURL
+label: cURL (MicroVM image)
+source: |-
+  curl -X POST \
+    -H "Content-Type: application/json" \
+    -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+    -d '{"name": "example-python", "region": "mkc1", "source": {"microvm_image": "python-3.14"}}' \
+    "https://api.digitalocean.com/v2/microvms"
